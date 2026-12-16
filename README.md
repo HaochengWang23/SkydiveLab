@@ -10,6 +10,10 @@ The results page reports task completion, subtask completion, wall time and inpu
 
 [Source repository](https://github.com/HaochengWang23/SkydiveLab) · [Agent options and speed](docs/AGENT_OPTIONS.md)
 
+![Original EDS instrument workbench: spectrum, sample and composition table](dist/media/eds-workbench.png)
+
+*MyScope / LabOSBench instrument interface during a developer walkthrough.*
+
 ## Try the website
 
 Requires Node.js 20 or newer; the static website has no npm dependencies.

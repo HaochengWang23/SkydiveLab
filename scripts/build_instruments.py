@@ -34,7 +34,7 @@ if __name__ == '__main__':
         shutil.copytree(source, target, dirs_exist_ok=True)
         for html in target.glob('*.html'):
             text = html.read_text()
-            addition = '<script type="module" src="%s/modules/labos-frame.mjs?rev=20261216c"></script>' % base
+            addition = '<script type="module" src="%s/modules/labos-frame.mjs?rev=20261216d"></script>' % base
             if addition not in text:
                 html.write_text(text.replace('</body>', addition + '</body>'))
         shutil.copy2(SOURCE / ('benchmark_' + instrument + '.js'), destination / 'static' / ('benchmark_' + instrument + '.js'))

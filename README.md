@@ -4,8 +4,8 @@
   <p><strong>Skydive in the science lab.</strong></p>
   <p>Scientific robot tasks, instrument workflows and recorded screen-agent trials.</p>
   <p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
-  <p><a href="https://skydive-lab.limengyang268.chatgpt.site">Preview website</a> · <a href="https://skydive-lab.limengyang268.chatgpt.site/demos.html">Demos</a> · <a href="docs/AGENT_QUICKSTART.md">Run an agent</a> · <a href="docs/SETUP.md">Setup guide</a></p>
-  <p><sub>Private review preview · First public release in preparation</sub></p>
+  <p><a href="https://haochengwang23.github.io/SkydiveLab/">Website</a> · <a href="https://haochengwang23.github.io/SkydiveLab/demos.html">Demos</a> · <a href="docs/AGENT_QUICKSTART.md">Run an agent</a> · <a href="docs/SETUP.md">Setup guide</a></p>
+  <p><sub>v0.1.0 · First public release</sub></p>
 </div>
 
 [![Skydive operates a scientific robot through two camera views and direction buttons](dist/media/skydive-direct-preview.jpg)](dist/media/skydive-direct-pick-seed17-1x.mp4)

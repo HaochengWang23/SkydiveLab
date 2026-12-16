@@ -1,4 +1,4 @@
-import {summarizeRun,groupRuns} from './metrics.mjs?rev=20261216c';
+import {summarizeRun,groupRuns} from './metrics.mjs?rev=20261216d';
 const $=id=>document.getElementById(id), records=new Map();
 let kind='agent_trial',catalog;
 const fmt=(v,suffix='')=>v===null?'—':`${Number(v.toFixed(2))}${suffix}`;

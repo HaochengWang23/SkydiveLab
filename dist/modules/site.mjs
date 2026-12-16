@@ -1,4 +1,4 @@
-import {t,getLanguage,setLanguage,translatePage} from './i18n.mjs?rev=20261216c';
+import {t,getLanguage,setLanguage,translatePage} from './i18n.mjs?rev=20261216d';
 const page=document.body.dataset.page||'home';
 const nav=[['home','Home','./index.html'],['tasks','Tasks','./tasks.html'],['demos','Demos','./demos.html'],['results','Results','./benchmark.html'],['about','About','./about.html']];
 const taskPages=['native','instruments','sandbox','robots'];

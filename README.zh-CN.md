@@ -4,8 +4,8 @@
   <p><strong>让 Skydive 操作科学实验。</strong></p>
   <p>科学场景机器人任务、仪器操作与屏幕代理实测平台。</p>
   <p><a href="README.md">English</a> · <strong>简体中文</strong></p>
-  <p><a href="https://skydive-lab.limengyang268.chatgpt.site">预览网站</a> · <a href="https://skydive-lab.limengyang268.chatgpt.site/demos.html">演示</a> · <a href="docs/AGENT_QUICKSTART.md">运行代理</a> · <a href="docs/SETUP.md">安装说明</a></p>
-  <p><sub>私有检查版 · 正在准备首次公开发布</sub></p>
+  <p><a href="https://haochengwang23.github.io/SkydiveLab/">项目网站</a> · <a href="https://haochengwang23.github.io/SkydiveLab/demos.html">演示</a> · <a href="docs/AGENT_QUICKSTART.md">运行代理</a> · <a href="docs/SETUP.md">安装说明</a></p>
+  <p><sub>v0.1.0 · 首个公开版本</sub></p>
 </div>
 
 [![Skydive 观察双视角相机，通过方向与夹爪按钮完成科学机器人任务](dist/media/skydive-direct-preview.jpg)](dist/media/skydive-direct-pick-seed17-1x.mp4)

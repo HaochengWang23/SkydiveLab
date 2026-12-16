@@ -5,7 +5,7 @@ import zipfile
 root = pathlib.Path(__file__).resolve().parents[1]
 out = root / 'dist/downloads/skydive-lab-v0.2.0.zip'
 out.parent.mkdir(parents=True, exist_ok=True)
-allowed = {'.gitignore', 'README.md', 'LICENSE', 'CONTRIBUTING.md',
+allowed = {'.gitignore', 'README.md', 'README.zh-CN.md', 'LICENSE', 'CONTRIBUTING.md',
            'THIRD_PARTY_NOTICES.md', 'package.json', 'scripts', 'tests',
            'adapters', 'docs', 'dist', 'evidence'}
 files = []

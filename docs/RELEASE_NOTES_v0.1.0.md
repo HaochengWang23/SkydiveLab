@@ -1,28 +1,22 @@
-# SkydiveLab v0.1.0
+# SkydiveLab — first public release draft (v0.1.0)
 
-First release candidate: a scientific environment directory and a browser interface for screen-operating agents.
+Scientific robot tasks, instrument workflows and recorded screen-agent trials. This is a release draft; the current repository remains private.
 
 ## Included
 
-- Five sourced project entries with connected, planned and watched states.
-- AutoBio thermal cycler task using original MuJoCo physics, controller skills and task checker.
-- Real reference video and replayable controller/developer-browser records.
-- Three independent optical-assay sandbox tasks: quantification, serial dilution and instrument recovery.
-- Downloadable source package, task prompts, trial protocol and contribution guide.
+- Actual Skydive-service bottle-pickup trials through Freefall v0.4.2, using direction/gripper controls and, separately, robot skills.
+- Main/top cameras, gripper trail, adjustable Cartesian steps and exported task results.
+- Original AutoBio dual-arm pipetting and thermal-cycler tasks, with reference recordings and original checker results.
+- LabUtopia bottle/beaker task ports and a partial Labimus balance-preparation workflow.
+- Seven LabOSBench scientific instrument workflows and three browser experiments.
+- Shared navigation, Chinese/English website, bilingual README, demo gallery, result import/export and local setup instructions.
 
-## Validation
+## Measured examples
 
-- Six engine tests pass, including unknown samples across 100 seeds.
-- Optical developer record replays with a successful final result.
-- AutoBio reference and browser-operated records replay with the original checker passing.
-- Native reset clears old trajectories and invalid seeds are rejected.
-- Project filter, static replay and live browser control checked.
-- Portable source ZIP extracts and its tests pass without the original checkout.
+Direction-controlled bottle pickup passed at seed 17: 68 robot commands, 121.97 seconds reset-to-submit and 139.26 mm lift. A separate skill-button run passed with four robot commands. Each interface currently has one trial. Full original-speed recording, clearly labeled 3× preview, goal prompts and JSON records are included.
 
-## Current limits
+## Validation and limits
 
-Official Skydive trials have not been recorded. The native task exposes high-level robot skills and needs a local AutoBio server; static hosting provides its recorded reference video. Other upstream projects are directory entries awaiting adapters. This release is an independent project, not an official score or endorsement from the referenced projects.
+Ten automated tests and site asset/link checks pass. Robot trials use proximity-gated grasp assistance and fixed-wrist inverse kinematics; simulation pauses between commands. Model inference/reaction latency and continuous-world realtime control are not measured. Native Isaac Sim LabUtopia visual integration remains incomplete, and the Labimus balance reference has failed checks. Original task ports and upstream environments are labeled separately.
 
-## Attribution
-
-AutoBio provides the connected scene and checker. Public LabDojo descriptions inform the independent sandbox. See THIRD_PARTY_NOTICES.md.
+Before publication, align all release version fields, confirm the intended public audience and rebuild the source archive. See FIRST_RELEASE_CHECKLIST.md.

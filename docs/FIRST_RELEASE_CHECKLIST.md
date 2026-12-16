@@ -1,5 +1,7 @@
 # First release checklist
 
+Review deadline: December 16, 2026, 23:00 Asia/Shanghai. Prepare an accessible review website plus private GitHub repository; reviewer access is still to be confirmed.
+
 Target: a useful, visually clear first release with a few working tasks. Repository and website remain private until the owner reopens publication.
 
 ## Required, in order
@@ -14,3 +16,9 @@ Target: a useful, visually clear first release with a few working tasks. Reposit
 ## Can follow the first release
 
 Original Isaac Sim LabUtopia visual runs; additional Labimus workflow steps; more seeds and agents; smoother continuous simulation and hold-to-move controls; additional scientific environments; deeper latency measurements.
+
+## Before the first public release
+
+Use **v0.1.0** for the first public release; internal preview iterations are not public release history. Align package version, downloadable archive name and archive root, webpage download links, release title/tag and release notes in one pass. Keep upstream client versions and source revisions unchanged. Replace review-only labels with release copy, and verify the packaged artifact after version changes. Historical private preview tags/releases should not be presented as previous public releases.
+
+README.md and README.zh-CN.md must link to each other and describe the same tasks, measured results and setup. Keep preview hosting and GitHub synchronized. Do not add reviewer access until the owner identifies the intended reviewer/access method.

@@ -25,7 +25,7 @@ npm start
 
 Open the AutoBio workbench to watch the real simulation recording and download its reference record. Use the directory filters to inspect connected, planned and watched projects. The optical sandbox runs entirely in the browser.
 
-For GitHub Pages or another static host, publish the contents of `dist/`. The main application uses relative links. Original instrument pages require a domain-root deployment; their upstream asset paths are absolute. For a GitHub Pages project subdirectory, use the directory and robot demo, or serve instruments locally.
+For GitHub Pages or another static host, publish the contents of `dist/`. The main application uses relative links. For instrument pages under a GitHub Pages project path, build with `python3 scripts/build_instruments.py --base-path /SkydiveLab`; the builder rebases original instrument asset paths. For domain-root hosting, omit `--base-path`.
 
 `python3 scripts/package_source.py` generates a portable source ZIP under `dist/downloads/`, excluding downloaded environments, internal handoff notes and hosting identity. The website provides this ZIP as its code download.
 

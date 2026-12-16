@@ -6,6 +6,7 @@ Run setup_labosbench.py first to reproduce them from the pinned upstream.
 import argparse
 import json
 import pathlib
+import re
 import shutil
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -16,7 +17,11 @@ FOLDERS = {'sem':'sem', 'xrd':'xrd', 'eds':'eds', 'spm':'spm'}
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--instruments', nargs='+', choices=list(FOLDERS), default=['xrd','eds'])
+    p.add_argument('--base-path', default='', help='Static host path prefix, e.g. /SkydiveLab for GitHub Pages')
     args = p.parse_args()
+    base = args.base_path.rstrip('/')
+    if not re.fullmatch(r'(?:/[A-Za-z0-9._-]+)*', base) or '..' in base.split('/'):
+        p.error('base-path must be a URL path prefix with safe path segments')
     for instrument in args.instruments:
         folder = FOLDERS[instrument] + '_simulator'
         source = SOURCE / 'simulator' / folder
@@ -26,14 +31,19 @@ if __name__ == '__main__':
         shutil.copytree(source, target, dirs_exist_ok=True)
         for html in target.glob('*.html'):
             text = html.read_text()
-            addition = '<script type="module" src="/modules/labos-frame.mjs"></script>'
+            addition = '<script type="module" src="%s/modules/labos-frame.mjs"></script>' % base
             if addition not in text:
                 html.write_text(text.replace('</body>', addition + '</body>'))
         shutil.copy2(SOURCE / ('benchmark_' + instrument + '.js'), DEST / ('benchmark_' + instrument + '.js'))
         if instrument == 'sem':
             shutil.copy2(SOURCE / 'sem_single_step_api.js', DEST / 'sem_single_step_api.js')
+        if base:
+            # Rebase original absolute asset references for a project Pages site.
+            for file in target.rglob('*'):
+                if file.is_file() and file.suffix in {'.html','.js','.css','.svg'}:
+                    file.write_text(file.read_text().replace('/static/', base + '/static/'))
     runtime = {'schema':'skydive-lab.instrument-runtime.v1',
                'upstream_commit':'1ce7e1bf49f8947d2b91142e573ce6ca653aea63',
-               'instruments':args.instruments}
+               'instruments':args.instruments, 'base_path':base}
     (ROOT / 'dist/instrument-runtime.json').write_text(json.dumps(runtime, indent=2) + '\n')
     print('Static instrument bundle ready:', ', '.join(args.instruments))

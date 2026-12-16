@@ -3,7 +3,9 @@
   "upstream_commit": "1ce7e1bf49f8947d2b91142e573ce6ca653aea63",
   "instruments": [
     "xrd",
-    "eds"
+    "eds",
+    "sem",
+    "spm"
   ],
   "base_path": "/SkydiveLab"
 }

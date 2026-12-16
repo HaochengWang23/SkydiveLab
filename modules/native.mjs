@@ -1,3 +1,5 @@
+const nativeParameters=new URL(location.href).searchParams;document.body.classList.toggle('native-focus',nativeParameters.get('view')==='focus');
+const pipette=document.body.dataset.nativeTask==='pipette';
 const $ = id => document.getElementById(id);
 let live = false, busy = false, state, reference;
 function render(s) {
@@ -5,7 +7,7 @@ function render(s) {
   $('native-time').textContent = `${s.sim_s} s`;
   $('native-actions').textContent = `${s.actions} / ${s.budget}`;
   $('native-result').textContent = s.sealed ? (s.native_success ? 'Passed' : 'Target not reached') : 'Not submitted';
-  $('native-result').textContent += live ? '' : ' · reference';
+  $('native-result').textContent += live ? '' : ' · agent trial';
   $('native-skills').querySelectorAll('button').forEach(b => b.disabled = !live || busy || s.sealed);
   $('native-reset').disabled = !live || busy;
   $('native-seed').disabled = !live || busy;
@@ -15,10 +17,10 @@ function render(s) {
     item.textContent = `${e.after_sim_s.toFixed(3)} s · ${e.action.replaceAll('_', ' ')}`;
     return item;
   }));
-  if (live) $('native-frame').src = `./api/frame.png?t=${Date.now()}`;
+  if (live) $('native-frame').src = `./api/${pipette?'pipette/':''}frame.png?t=${Date.now()}`;
 }
 async function request(route, body) {
-  const r = await fetch(`./api/${route}`, body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {cache:'no-store'});
+  const r = await fetch(`./api/${pipette?'pipette/':''}${route}`, body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {cache:'no-store'});
   if (!r.ok) { const data = await r.json().catch(() => ({})); throw new Error(data.error || `Request failed (${r.status})`); }
   return r.json();
 }
@@ -38,18 +40,20 @@ $('native-export').onclick = async () => {
     const data = live ? await request('export') : reference;
     if (!data) throw new Error('Reference record could not be loaded. Reload the page.');
     const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)], {type:'application/json'}));
-    const a = document.createElement('a'); a.href=url; a.download=`autobio-${live?'run':'reference'}-seed${data.seed}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const a = document.createElement('a'); a.href=url; a.download=`autobio-${live?'run':'agent'}-seed${data.seed}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
   } catch(e) { $('native-feedback').textContent=e.message; }
 };
 try {
   const s = await request('state');
-  if (s.project !== 'AutoBio') throw new Error('No AutoBio server');
+  if (s.project !== 'AutoBio'||s.task!==(pipette?'pipette':'thermal_cycler_close')) throw new Error('No AutoBio server');
   live = true; $('mode').textContent = 'Live native environment';
   $('reference-video').hidden = true; $('native-frame').hidden = false;
   $('connection').textContent = 'Connected to the local MuJoCo server. Every action updates the original scene.';
   $('native-export').textContent = 'Export current run'; $('native-seed').value=s.seed; render(s);
 } catch {
-  $('connection').textContent = 'Reference replay · Start the local server below to operate a new simulation.';
-  try { const r = await fetch('./records/autobio-reference-seed17.json'); if(!r.ok) throw new Error(); reference=await r.json(); render(reference); }
+  $('connection').textContent = 'Recorded agent replay · Start the local server below to operate a new simulation.';
+  try { const r = await fetch(pipette?'./records/skydive-autobio-pipette-seed17.json':'./records/skydive-autobio-thermal-seed17.json'); if(!r.ok) throw new Error(); reference=await r.json(); render(reference); }
   catch { $('native-feedback').textContent='Reference record unavailable. Reload to try again.'; }
 }
+
+$('runtime-notice').hidden=live;document.body.classList.toggle('offline-runtime',!live);

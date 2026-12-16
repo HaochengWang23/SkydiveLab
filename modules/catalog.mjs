@@ -3,7 +3,7 @@ let projects = [];
 const el = (tag, text, cls) => {const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n;};
 function link(label, href) {const a=el('a',label,'text-link');a.href=href;return a;}
 function render(filter='all') {
-  const shown=projects.filter(p=>filter==='all'||p.status===filter);
+  const shown=projects.filter(p=>filter==='all'||p.status===filter||(filter==='native'&&p.status==='ported'));
   grid.replaceChildren(...shown.map(p=>{
     const card=el('article','','project-card');
     card.append(el('span',p.category,'project-category'),el('h3',p.name),el('span',p.status_label,`project-status ${p.status}`),el('p',p.description));

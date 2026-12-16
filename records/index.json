@@ -1,1 +1,16 @@
-{"records":["./records/labosbench-eds-development.json","./records/labosbench-sem-development.json","./records/labosbench-xrd-development.json","./records/labosbench-xrd-empty-check.json"]}
+{
+  "records": [
+    "./records/skydive-autobio-thermal-seed17.json",
+    "./records/skydive-eds-point.json",
+    "./records/skydive-autobio-pipette-seed17.json",
+    "./records/skydive-direct-pick-seed17.json",
+    "./records/skydive-labutopia-pick-seed17.json",
+    "./records/labosbench-eds-development.json",
+    "./records/labosbench-sem-development.json",
+    "./records/labosbench-xrd-development.json",
+    "./records/labosbench-xrd-empty-check.json",
+    "./records/labutopia-pick-port-seed17.json",
+    "./records/labutopia-transport-port-seed17.json",
+    "./records/labimus-balance-port-seed17.json"
+  ]
+}

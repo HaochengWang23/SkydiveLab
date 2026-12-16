@@ -40,7 +40,7 @@ The selector lists seven task variants. Download the matching prompt from the pa
 
 Use `benchmark.html` to import and inspect task results, or `npm run report -- your-run.json` for a JSON summary. The prompt explicitly permits the upstream on-screen tutorial hints. This is a tutorial-assisted interface. Frontend checker output is recorded without claiming independent replay verification.
 
-A static build can also serve XRD and EDS at the hosted domain root. Run `python3 scripts/build_instruments.py` after setup. Static exports are saved in the browser until downloaded.
+A static build can serve all four instrument families. After setup, run `python3 scripts/build_instruments.py --instruments xrd eds spm sem`. For a project GitHub Pages site, add `--base-path /SkydiveLab`. Static exports are saved in the browser until downloaded.
 
 ## Report what actually ran
 

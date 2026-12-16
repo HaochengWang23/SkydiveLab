@@ -44,3 +44,8 @@ test('native Skydive trial reports original success while unmeasured task wall t
  const s=summarizeRun(r);assert.equal(s.success,true);assert.equal(s.robot_commands,8);assert.equal(s.wall_s,null);assert.equal(groupRuns([s])[0].median_wall_s,null);assert.equal(s.model_calls,null);
  assert.throws(()=>summarizeRun({...r,sealed:false}),/Incomplete native/);
 });
+
+test('actual EDS point trial retains selected scope, measured wall time and browser input counts',async()=>{
+ const r=JSON.parse(await readFile('evidence/skydive-eds-point.json','utf8'));const s=summarizeRun(r);
+ assert.equal(s.service,'OpenAI Skydive');assert.equal(s.success,true);assert.equal(s.required,4);assert.equal(s.wall_s,7.72);assert.equal(s.clicks,r.events.filter(e=>e.type==='click').length);assert.equal(r.evaluation.upstream_scope_success,false);assert.equal(s.model_calls,null);
+});

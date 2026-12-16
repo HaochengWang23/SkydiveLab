@@ -36,3 +36,39 @@ Object.assign(zh,{'Cartesian direction steps; proximity-gated grasp weld':'笛�
 Object.assign(zh,{'Skydive agent trial · Original task checker passed · 1×':'Skydive 代理实测 · 原始任务检查通过 · 原速'});
 
 Object.assign(zh,{'Current records include Skydive bottle-pickup and original dual-arm pipetting trials via Freefall, plus controller and instrument checks. Task ports use assisted grasping; AutoBio uses original controller skills. Each task/interface has one trial. Missing time stays blank; reaction latency and continuous-world real-time control are not measured.':'现有记录包括通过 Freefall 运行的 Skydive 抓瓶和原始双臂移液实测，以及控制器与仪器检查。移植任务使用抓取辅助，AutoBio 使用原始控制器技能。每种任务／控制方式目前各一轮，缺失用时留空，尚未测量反应延迟和连续世界下的实时控制。'});
+
+Object.assign(zh,{'Original LabOSBench instrument · Point analysis · 1×':'原始 LabOSBench 仪器 · 点分析 · 原速','4 / 4 task checks · 7.72 s recorded wall time':'4 项任务检查全部通过 · 记录实际用时 7.72 秒'});
+
+Object.assign(zh,{'Four Skydive trials cover bottle pickup with two interfaces, original dual-arm pipetting and EDS point analysis. Task ports use assisted grasping; AutoBio uses original skills; EDS retains visible tutorial hints. Each task/interface has one trial. Missing time stays blank; reaction latency and continuous-world real-time control are not measured.':'四轮 Skydive 实测覆盖两种抓瓶控制方式、原始双臂移液和 EDS 点分析。移植任务使用抓取辅助，AutoBio 使用原始技能，EDS 保留可见教程提示。每种任务／控制方式目前各一轮，缺失用时留空，尚未测量反应延迟和连续世界下的实时控制。'});
+
+Object.assign(zh,{
+'Four trials use the actual OpenAI Skydive service through the unofficial Freefall v0.4.2 client: direction-button bottle pickup, skill-button bottle pickup, original dual-arm pipetting and EDS point analysis. Videos and exported records are available on the Demos and Results pages.':'已通过非官方 Freefall v0.4.2 客户端接入实际 OpenAI Skydive 服务，完成四轮实测：方向按钮抓瓶、技能按钮抓瓶、原始双臂移液和 EDS 点分析。演示与评测结果页提供录像和导出记录。',
+'Original dual-arm pipetting and thermal-cycler environments.':'原始双臂移液与热循环仪机器人环境。',
+'SkydiveLab — Science through the screen':'SkydiveLab — 通过屏幕操作科学实验',
+'Point-analysis task with visible tutorial hints.':'点分析任务，保留原界面的可见教程提示。'
+});
+
+Object.assign(zh,{
+  "Prepare the diffractometer": "准备 X 射线衍射仪",
+  "X-ray diffraction": "X 射线衍射",
+  "Select a specimen, load it through the chamber doors, close the chamber and bring the instrument to its ready power state. Stop before scanning and submit.": "选择样品，打开样品室并装入样品，关门后将仪器电源调至就绪状态。扫描前停止并提交。",
+  "Acquire a diffraction pattern": "采集衍射图谱",
+  "Choose a specimen and complete an XRD acquisition. Load the sample, prepare power, set valid scan angles, step size and scan rate, run the scan and save the resulting pattern. Then submit.": "选择并装入样品，准备电源，设置有效的扫描角度、步长和速率，完成 XRD 扫描并保存图谱，然后提交。",
+  "Read an elemental spectrum": "读取元素能谱",
+  "Energy-dispersive spectroscopy": "能量色散 X 射线谱",
+  "Select point analysis, choose a point on the sample micrograph, inspect the labelled spectrum and open the semi-quantitative composition table. Then submit.": "选择点分析，在样品显微图上选点，查看带元素标注的能谱，并打开半定量成分表，然后提交。",
+  "Explore an elemental map": "查看元素分布图",
+  "Complete the point-analysis workflow, inspect labels and the semi-quantitative table, open the elemental maps, display the silicon map, inspect the composite and return to the main sample view. Then submit.": "完成点分析，查看元素标注与半定量成分表，打开元素分布图，显示硅元素图，查看合成图后返回样品主视图，然后提交。",
+  "Prepare the electron microscope": "准备扫描电子显微镜",
+  "Scanning electron microscopy": "扫描电子显微镜",
+  "Prepare the SEM chamber for imaging using the visible instrument workflow: vent, open and close the chamber, evacuate it and select a sample. Stop before image acquisition and submit.": "通过可见仪器流程准备 SEM 样品室：放气、开关样品室、抽真空并选择样品。图像采集前停止并提交。",
+  "Acquire an electron micrograph": "采集电子显微图像",
+  "Complete the SEM workflow from chamber preparation through image export. Select a sample, enable high tension, set the accelerating voltage to 10 kV, adjust contrast and coarse clarity, start a slow scan and save the image. Then submit.": "完成从样品室准备到图像导出的 SEM 流程。选择样品，开启高压，将加速电压设为 10 kV，调整对比度和粗清晰度，进行慢扫描并保存图像，然后提交。",
+  "Scan with an atomic force microscope": "原子力显微镜扫描",
+  "Scanning probe microscopy": "扫描探针显微镜",
+  "Complete a tapping-mode AFM scan: align the laser and photodiode, set target amplitude to 500 mV and frequency range to 200–500 kHz, auto-tune, configure the scan and feedback, approach, engage, scan and save. Then submit.": "完成轻敲模式 AFM 扫描：对准激光和光电二极管，将目标振幅设为 500 mV、频率范围设为 200–500 kHz，自动调谐，设置扫描与反馈，接近并接合样品，扫描和保存后提交。",
+  "EDS spectrum and composition table": "EDS 能谱与成分表",
+  "Browser record · export to keep a copy": "浏览器中的记录 · 请导出保存副本"
+});
+
+Object.assign(zh,{"Controller reference runs and instrument integration checks. Download each record to inspect its task version and assistance.": "控制器参考运行与仪器接入检查。可下载每轮记录查看任务版本和辅助条件。", "Inspect the run records for operator, task version and assistance": "可下载每轮记录查看操作者、任务版本与辅助条件"});

@@ -29,6 +29,8 @@ SkydiveLab 让屏幕代理使用人也能操作的界面完成科学任务：选
 
 原始 **AutoBio 双臂移液**任务也已完成一轮 Skydive 实测：8 个机器人技能动作，原始检查器通过，仿真用时 14.23 秒。[观看原速录像](dist/media/skydive-autobio-pipette-seed17-1x.mp4) · [查看记录](evidence/skydive-autobio-pipette-seed17.json)。该轮没有单独记录任务实际用时，结果页相应留空。
 
+原始 **LabOSBench EDS 点分析**流程也已实测通过：所选任务的 4 项检查全部完成，6 次仪器界面点击，从开始到提交用时 7.72 秒。[观看录像](dist/media/skydive-eds-point-1x.mp4) · [查看记录](evidence/skydive-eds-point.json)。本轮保留原界面的可见教程提示，覆盖点分析，不包含完整元素面扫描流程。
+
 ## 现有哪些任务
 
 | 类别 | 可用任务 | 实现方式 |

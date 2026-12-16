@@ -8,7 +8,7 @@ function render(){
   const entries=selected(), rows=groupRuns(entries.map(x=>x.summary));
   const titles={development:'Integration checks',agent_trial:'Agent trials',human_trial:'Human trials'};
   $('results-title').textContent=titles[kind];
-  $('results-note').textContent=kind==='development'?'Actual agent trial plus controller reference runs. Download each record to inspect its task version and assistance.':'Self-reported run metadata · inspect the raw records for operator and assistance';
+  $('results-note').textContent=kind==='development'?'Controller reference runs and instrument integration checks. Download each record to inspect its task version and assistance.':'Inspect the run records for operator, task version and assistance';
   $('benchmark-empty').hidden=entries.length>0;$('benchmark-table').hidden=!entries.length;
   $('benchmark-stats').replaceChildren();
   for(const [value,label] of [[new Set(entries.map(x=>x.summary.task_id)).size,'tasks with records'],[entries.length,'recorded attempts'],[entries.filter(x=>x.summary.success).length,'completed attempts'],[entries.filter(x=>x.summary.service==='OpenAI Skydive').length,'Skydive-service trials']]){

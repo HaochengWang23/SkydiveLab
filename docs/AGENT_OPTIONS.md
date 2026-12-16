@@ -56,3 +56,7 @@ Watch the [complete 1× recording](../dist/media/skydive-direct-pick-seed17-1x.m
 The [native pipette trial](../evidence/skydive-autobio-pipette-seed17.json) also passed via the same Skydive service and client: 8 original controller skills plus Submit, 14.23 simulated seconds, original stateful checker passed. The agent goal described the scientific task but did not provide a button sequence. No person intervened. The [1x screen recording](../dist/media/skydive-autobio-pipette-seed17-1x.mp4) preserves the complete interaction. The scene, liquid system, controllers and checker are original AutoBio components.
 
 The evaluator logged client-session lifetime including shutdown, but did not independently freeze task wall time at submission. That session lifetime is not used as task wall time. The dashboard leaves the time cell blank, while reporting original success and robot commands. This is a high-level skill trial, not another Cartesian spatial-control trial.
+
+## Original EDS point analysis
+
+The [EDS point-analysis trial](../evidence/skydive-eds-point.json) passed all four selected upstream checks through the same Skydive service and client. It recorded six instrument clicks and 7.72 seconds from Start to Submit. The original visible tutorial hints were permitted. [Original-speed recording](../dist/media/skydive-eds-point-1x.mp4) and [goal prompt](../dist/prompts/skydive-eds-point.txt) are included. This is the declared point-analysis subset; the full elemental-mapping workflow was not completed or claimed.

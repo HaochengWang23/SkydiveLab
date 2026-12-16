@@ -34,7 +34,7 @@ export function summarizeRun(record) {
   const inputTokens = calls?.every(c=>Number.isInteger(c.input_tokens)&&c.input_tokens>=0) ? calls.reduce((s,c)=>s+c.input_tokens,0) : null;
   const outputTokens = calls?.every(c=>Number.isInteger(c.output_tokens)&&c.output_tokens>=0) ? calls.reduce((s,c)=>s+c.output_tokens,0) : null;
   return {run_id:record.run_id,task_id:record.task_id,operator:m.operator,
-    trial_kind:m.trial_kind || 'unassigned',official_skydive:m.official_skydive === true,
+    trial_kind:m.trial_kind || 'unassigned',official_skydive:m.official_skydive === true,service:m.service||null,client:m.client||null,
     upstream_commit:record.upstream_commit,assistance:m.assistance || 'Not recorded',
     success:e.success,passed:passed.length,required:required.length,wall_s:record.wall_s,
     clicks:record.events.filter(x=>x.type==='click').length,
@@ -56,7 +56,7 @@ export function groupRuns(runs) {
     if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);
   }
   return [...groups.values()].map(rows=>({task_id:rows[0].task_id,operator:rows[0].operator,
-    trial_kind:rows[0].trial_kind,official_skydive:rows[0].official_skydive,
+    trial_kind:rows[0].trial_kind,official_skydive:rows[0].official_skydive,service:rows[0].service,client:rows[0].client,control_mode:rows[0].control_mode,
     upstream_commit:rows[0].upstream_commit,assistance:rows[0].assistance,implementation:rows[0].implementation,implementation_sha256:rows[0].implementation_sha256,
     attempts:rows.length,successes:rows.filter(r=>r.success).length,
     success_rate:rows.filter(r=>r.success).length/rows.length,

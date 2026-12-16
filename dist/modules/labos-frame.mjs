@@ -4,6 +4,12 @@ const events = [];
 const started = performance.now();
 let sealed = false;
 const send = payload => parent.postMessage({source:'skydive-lab-frame',run,...payload}, location.origin);
+// The upstream pages link to their own localhost landing page. Return to this
+// deployment's workbench instead, including on project-path static hosting.
+for(const link of document.querySelectorAll('a[href="http://localhost"],a[href="http://localhost/"]')){
+  link.href=new URL('../instruments.html',import.meta.url).href;
+  link.target='_top';
+}
 for (const type of ['click','change','pointerup','keydown']) {
   document.addEventListener(type, event => {
     if (sealed || !event.isTrusted || events.length >= 10000) return;

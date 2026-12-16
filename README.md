@@ -29,6 +29,8 @@ Each interface currently has one trial at seed 17. These are working demonstrati
 
 The original **AutoBio dual-arm pipetting** task has also passed a Skydive trial: 8 robot skills, original checker passed, 14.23 simulated seconds. [Watch the original-speed run](dist/media/skydive-autobio-pipette-seed17-1x.mp4) · [Inspect the record](evidence/skydive-autobio-pipette-seed17.json). Its task wall time was not separately recorded and is left blank on the dashboard.
 
+The original **LabOSBench EDS point-analysis** workflow also passed: all 4 selected task checks, 6 instrument clicks and 7.72 seconds from Start to Submit. [Watch the run](dist/media/skydive-eds-point-1x.mp4) · [Inspect the record](evidence/skydive-eds-point.json). This uses visible upstream tutorial hints and covers point analysis, rather than the full elemental-mapping workflow.
+
 ## Explore the tasks
 
 | Area | Available tasks | Implementation |

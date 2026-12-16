@@ -10,3 +10,5 @@ Current GitHub repository: https://github.com/HaochengWang23/SkydiveLab . Keep i
 6. Use RELEASE_NOTES_v0.1.0.md after its final review. Change public access only when requested by the owner, then verify the public website/repository links.
 
 Static hosting serves dist/. Live MuJoCo tasks need their local bridges; a static reference recording must not be labeled a remotely running robot. For GitHub Pages paths, build instrument assets using python3 scripts/build_instruments.py --base-path /SkydiveLab. Use no base-path argument for domain-root hosting.
+
+The intended public website address is https://haochengwang23.github.io/SkydiveLab/ . The temporary private preview host is not the final address. GitHub Pages requires a compatible plan for a private source repository; website access is public on personal accounts. Resolve this with the owner before enabling Pages while the project is under private review.

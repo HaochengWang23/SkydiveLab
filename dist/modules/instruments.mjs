@@ -1,8 +1,12 @@
+const instrumentParameters=new URL(location.href).searchParams;document.body.classList.toggle('instrument-focus',instrumentParameters.get('view')==='focus');
 const $=id=>document.getElementById(id);
 let catalog,task,available=[],live=false,backend='none',active=false,ready=false,run,record,started,timer;
 const frame=$('instrument-frame');
+for(const key of ['operator','assistance'])if(instrumentParameters.get(key))$(`instrument-${key}`).value=instrumentParameters.get(key).slice(0,key==='operator'?100:200);
+if(['agent_trial','human_trial','development'].includes(instrumentParameters.get('kind')))$('instrument-kind').value=instrumentParameters.get('kind');
 function choose(id){
   if(active && !record && !confirm('End the active run and choose another task?'))return;
+  document.body.classList.remove('instrument-running');
   task=catalog.tasks.find(t=>t.id===id)||catalog.tasks[0];active=false;ready=false;record=null;
   frame.hidden=true;frame.removeAttribute('src');$('instrument-placeholder').hidden=false;
   $('instrument-title').textContent=task.name;$('instrument-category').textContent=task.category;
@@ -37,6 +41,7 @@ async function saveRecord(draft){
 $('instrument-prompt').onclick=()=>download(task.id+'.txt',prompt(),'text/plain');
 $('instrument-start').onclick=()=>{
   if(active&&!record&&!confirm('Replace the active run? Export a submitted run first to keep it.'))return;
+  document.body.classList.add('instrument-running');
   run=crypto.randomUUID();record=null;active=true;ready=false;started=Date.now();
   $('instrument-operator').disabled=true;$('instrument-kind').disabled=true;$('instrument-assistance').disabled=true;
   frame.src=`./static/simulator/${task.path}?skydive_run=${encodeURIComponent(run)}`;

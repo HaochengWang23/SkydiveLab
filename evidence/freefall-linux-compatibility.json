@@ -1,0 +1,15 @@
+{
+  "schema": "skydive-lab.client-compatibility.v1",
+  "checked_at": "2026-12-16",
+  "client": "colonelpanic8/freefall",
+  "release": "v0.4.2",
+  "asset": "freefall-v0.4.2-linux-x86_64.tar.gz",
+  "sha256": "b6c20752ad7b35f418985ff8a6f912db4b84393e2c752e9493be5b0005e9795b",
+  "host": "Ubuntu 20.04.6 amd64",
+  "host_glibc": "2.31",
+  "binary_glibc_max_required": "2.35",
+  "version_command_exit": 127,
+  "missing_library": "libpipewire-0.3.so.0",
+  "result": "package_load_failed",
+  "official_skydive_session_started": false
+}

@@ -8,7 +8,7 @@ Two adapters connect **AutoBio’s thermal cycler manipulation** and **seven Lab
 
 The results page reports task completion, subtask completion, wall time and input counts. Published records currently show development checks; official Skydive trials are still to come.
 
-[Source repository](https://github.com/HaochengWang23/SkydiveLab) · [Agent options and speed](docs/AGENT_OPTIONS.md)
+[Live website](https://haochengwang23.github.io/SkydiveLab/) · [Task results](https://haochengwang23.github.io/SkydiveLab/benchmark.html) · [Source repository](https://github.com/HaochengWang23/SkydiveLab) · [Agent options and speed](docs/AGENT_OPTIONS.md)
 
 ![Original EDS instrument workbench: spectrum, sample and composition table](dist/media/eds-workbench.png)
 

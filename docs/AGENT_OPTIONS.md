@@ -60,3 +60,7 @@ The evaluator logged client-session lifetime including shutdown, but did not ind
 ## Original EDS point analysis
 
 The [EDS point-analysis trial](../evidence/skydive-eds-point.json) passed all four selected upstream checks through the same Skydive service and client. It recorded six instrument clicks and 7.72 seconds from Start to Submit. The original visible tutorial hints were permitted. [Original-speed recording](../dist/media/skydive-eds-point-1x.mp4) and [goal prompt](../dist/prompts/skydive-eds-point.txt) are included. This is the declared point-analysis subset; the full elemental-mapping workflow was not completed or claimed.
+
+## Original AutoBio thermal cycler
+
+The [thermal-cycler trial](../evidence/skydive-autobio-thermal-seed17.json) passed via the same Skydive service and client: seven original controller skills plus Submit, 21.2 simulated seconds and the original lid-closure checker passed. [Original-speed recording](../dist/media/skydive-autobio-thermal-seed17-1x.mp4) and [goal prompt](../dist/prompts/skydive-autobio-thermal.txt) are included. It uses original controller skills, not direction control. The recorded client-session duration includes startup and teardown; task wall time stays blank.

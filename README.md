@@ -31,6 +31,8 @@ The original **AutoBio dual-arm pipetting** task has also passed a Skydive trial
 
 The original **LabOSBench EDS point-analysis** workflow also passed: all 4 selected task checks, 6 instrument clicks and 7.72 seconds from Start to Submit. [Watch the run](dist/media/skydive-eds-point-1x.mp4) · [Inspect the record](evidence/skydive-eds-point.json). This uses visible upstream tutorial hints and covers point analysis, rather than the full elemental-mapping workflow.
 
+The original **AutoBio thermal-cycler lid-closure** task also passed: 7 robot skills plus Submit, original checker passed, 21.2 simulated seconds. [Watch the run](dist/media/skydive-autobio-thermal-seed17-1x.mp4) · [Inspect the record](evidence/skydive-autobio-thermal-seed17.json). The four featured demo scenes now all include actual Skydive trials.
+
 ## Explore the tasks
 
 | Area | Available tasks | Implementation |

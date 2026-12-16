@@ -7,7 +7,7 @@ function render(s) {
   $('native-time').textContent = `${s.sim_s} s`;
   $('native-actions').textContent = `${s.actions} / ${s.budget}`;
   $('native-result').textContent = s.sealed ? (s.native_success ? 'Passed' : 'Target not reached') : 'Not submitted';
-  $('native-result').textContent += live ? '' : (pipette?' · agent trial':' · reference');
+  $('native-result').textContent += live ? '' : ' · agent trial';
   $('native-skills').querySelectorAll('button').forEach(b => b.disabled = !live || busy || s.sealed);
   $('native-reset').disabled = !live || busy;
   $('native-seed').disabled = !live || busy;
@@ -40,7 +40,7 @@ $('native-export').onclick = async () => {
     const data = live ? await request('export') : reference;
     if (!data) throw new Error('Reference record could not be loaded. Reload the page.');
     const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)], {type:'application/json'}));
-    const a = document.createElement('a'); a.href=url; a.download=`autobio-${live?'run':(pipette?'agent':'reference')}-seed${data.seed}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const a = document.createElement('a'); a.href=url; a.download=`autobio-${live?'run':'agent'}-seed${data.seed}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
   } catch(e) { $('native-feedback').textContent=e.message; }
 };
 try {
@@ -51,8 +51,8 @@ try {
   $('connection').textContent = 'Connected to the local MuJoCo server. Every action updates the original scene.';
   $('native-export').textContent = 'Export current run'; $('native-seed').value=s.seed; render(s);
 } catch {
-  $('connection').textContent = pipette?'Recorded agent replay · Start the local server below to operate a new simulation.':'Reference replay · Start the local server below to operate a new simulation.';
-  try { const r = await fetch(pipette?'./records/skydive-autobio-pipette-seed17.json':'./records/autobio-reference-seed17.json'); if(!r.ok) throw new Error(); reference=await r.json(); render(reference); }
+  $('connection').textContent = 'Recorded agent replay · Start the local server below to operate a new simulation.';
+  try { const r = await fetch(pipette?'./records/skydive-autobio-pipette-seed17.json':'./records/skydive-autobio-thermal-seed17.json'); if(!r.ok) throw new Error(); reference=await r.json(); render(reference); }
   catch { $('native-feedback').textContent='Reference record unavailable. Reload to try again.'; }
 }
 

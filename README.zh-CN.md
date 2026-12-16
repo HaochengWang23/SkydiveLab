@@ -31,6 +31,8 @@ SkydiveLab 让屏幕代理使用人也能操作的界面完成科学任务：选
 
 原始 **LabOSBench EDS 点分析**流程也已实测通过：所选任务的 4 项检查全部完成，6 次仪器界面点击，从开始到提交用时 7.72 秒。[观看录像](dist/media/skydive-eds-point-1x.mp4) · [查看记录](evidence/skydive-eds-point.json)。本轮保留原界面的可见教程提示，覆盖点分析，不包含完整元素面扫描流程。
 
+原始 **AutoBio 热循环仪关盖**任务也已实测通过：7 个机器人技能动作加提交，原始检查器通过，仿真用时 21.2 秒。[观看录像](dist/media/skydive-autobio-thermal-seed17-1x.mp4) · [查看记录](evidence/skydive-autobio-thermal-seed17.json)。演示页的四种场景现在都包含 Skydive 实际运行。
+
 ## 现有哪些任务
 
 | 类别 | 可用任务 | 实现方式 |

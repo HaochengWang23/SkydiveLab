@@ -1,0 +1,55 @@
+const $ = id => document.getElementById(id);
+let live = false, busy = false, state, reference;
+function render(s) {
+  state = s;
+  $('native-time').textContent = `${s.sim_s} s`;
+  $('native-actions').textContent = `${s.actions} / ${s.budget}`;
+  $('native-result').textContent = s.sealed ? (s.native_success ? 'Passed' : 'Target not reached') : 'Not submitted';
+  $('native-result').textContent += live ? '' : ' · reference';
+  $('native-skills').querySelectorAll('button').forEach(b => b.disabled = !live || busy || s.sealed);
+  $('native-reset').disabled = !live || busy;
+  $('native-seed').disabled = !live || busy;
+  $('native-export').disabled = busy;
+  $('native-history').replaceChildren(...s.history.map(e => {
+    const item = document.createElement('li');
+    item.textContent = `${e.after_sim_s.toFixed(3)} s · ${e.action.replaceAll('_', ' ')}`;
+    return item;
+  }));
+  if (live) $('native-frame').src = `./api/frame.png?t=${Date.now()}`;
+}
+async function request(route, body) {
+  const r = await fetch(`./api/${route}`, body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {cache:'no-store'});
+  if (!r.ok) { const data = await r.json().catch(() => ({})); throw new Error(data.error || `Request failed (${r.status})`); }
+  return r.json();
+}
+async function act(route, body) {
+  if (!live || busy) return;
+  busy = true; render(state); $('native-feedback').textContent = 'Running in the original simulator…';
+  try { state = await request(route, body); $('native-feedback').textContent = state.sealed ? `Submitted. ${state.native_success ? 'Original task grader passed.' : 'Target not reached.'}` : 'Action completed. Inspect the updated camera.'; }
+  catch (e) { $('native-feedback').textContent = e.message; try { state = await request('state'); } catch {} }
+  finally { busy = false; render(state); }
+}
+document.querySelectorAll('[data-skill]').forEach(b => b.onclick = () => act('action', {action:b.dataset.skill}));
+$('native-reset').onclick = () => {
+  if (!state.actions || state.sealed || confirm('Replace the current run? Export it first to keep a copy.')) act('reset',{seed:Number($('native-seed').value)});
+};
+$('native-export').onclick = async () => {
+  try {
+    const data = live ? await request('export') : reference;
+    if (!data) throw new Error('Reference record could not be loaded. Reload the page.');
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)], {type:'application/json'}));
+    const a = document.createElement('a'); a.href=url; a.download=`autobio-${live?'run':'reference'}-seed${data.seed}.json`; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+  } catch(e) { $('native-feedback').textContent=e.message; }
+};
+try {
+  const s = await request('state');
+  if (s.project !== 'AutoBio') throw new Error('No AutoBio server');
+  live = true; $('mode').textContent = 'Live native environment';
+  $('reference-video').hidden = true; $('native-frame').hidden = false;
+  $('connection').textContent = 'Connected to the local MuJoCo server. Every action updates the original scene.';
+  $('native-export').textContent = 'Export current run'; $('native-seed').value=s.seed; render(s);
+} catch {
+  $('connection').textContent = 'Reference replay · Start the local server below to operate a new simulation.';
+  try { const r = await fetch('./records/autobio-reference-seed17.json'); if(!r.ok) throw new Error(); reference=await r.json(); render(reference); }
+  catch { $('native-feedback').textContent='Reference record unavailable. Reload to try again.'; }
+}

@@ -72,3 +72,13 @@ Object.assign(zh,{
 });
 
 Object.assign(zh,{"Controller reference runs and instrument integration checks. Download each record to inspect its task version and assistance.": "控制器参考运行与仪器接入检查。可下载每轮记录查看任务版本和辅助条件。", "Inspect the run records for operator, task version and assistance": "可下载每轮记录查看操作者、任务版本与辅助条件"});
+
+Object.assign(zh,{"original AutoBio controller and motion-planner skills": "原始 AutoBio 控制器与运动规划技能", "Visible upstream tutorial hints": "原界面可见教程提示", "Result type": "结果类型", "Choose a scientific task": "选择科学任务", "Original LabOSBench scientific instrument interface": "原始 LabOSBench 科学仪器界面"});
+
+Object.assign(zh,{"Recorded preview": "录像预览", "Watch the recording here. To operate the robot, start the local simulator on your computer.": "这里可观看已录制的运行。要亲自操作机器人，请在自己的电脑上启动本机仿真服务。", "Run locally": "本机启动", "Recorded Skydive trial": "Skydive 实测回放", "Download agent record": "下载代理实测记录", "Workflow preview: the reference currently passes 2 of 4 checks.": "流程预览：当前参考运行通过了 4 项检查中的 2 项。", "Passed · agent trial": "通过 · 代理实测", "The hosted page plays a recorded run. For new actions, start the local MuJoCo server and open its printed URL.": "线上页面播放已录制的运行。要执行新动作，请启动本机 MuJoCo 服务并打开其显示的网址。", "The original checker detects tip immersion, plunger release and tip withdrawal; it does not grade a specified aspirated volume. The recording shows Skydive choosing the original robot skills through visible controls. The original checker passed; task wall time was not separately recorded.": "原始检查器检测移液器尖端浸入液体、释放活塞和撤离尖端，不判定指定吸液体积。录像展示 Skydive 通过可见控件选择原始机器人技能，并通过原始检查；本轮未单独记录任务实际用时。", "Skydive dual-arm pipetting recording": "Skydive 双臂移液实测录像"});
+
+Object.assign(zh,{"Recorded agent replay · Start the local server below to operate a new simulation.": "代理实测回放 · 启动下方本机服务后可操作新的仿真。"});
+
+Object.assign(zh,{"Recorded replay · Start the local server for a new run.": "运行录像回放 · 启动本机服务后可开始新一轮操作。", "Requires Python 3.11, uv and an EGL/OpenGL driver.": "需要 Python 3.11、uv 和可用的 EGL/OpenGL 驱动。", "Get code and full setup guide": "获取代码与完整安装说明", "Developer reference recordings and Skydive trials are labeled separately.": "开发者参考录像和 Skydive 实测分别标明。"});
+
+Object.assign(zh,{"GitHub repository":"GitHub 代码仓库"});

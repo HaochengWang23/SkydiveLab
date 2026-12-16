@@ -1,4 +1,4 @@
-import {t} from './i18n.mjs';
+import {t} from './i18n.mjs?rev=20261216b';
 const $=id=>document.getElementById(id);
 const parameters=new URL(location.href).searchParams;document.body.classList.toggle('locked-trial',parameters.get('trial')==='1');document.body.classList.toggle('focus-task',parameters.get('view')==='focus');
 if(parameters.get('operator'))$('robot-operator').value=parameters.get('operator').slice(0,100);
@@ -27,7 +27,7 @@ function render(){
   $('robot-command-count').textContent=state.history.filter(x=>x.action!=='submit').length;
   $('robot-grip-status').textContent=state.grasped?'Holding':(state.gripper_open===false?'Closed':'Open');
   $('robot-last-action').textContent=state.sealed?(state.success?'Task passed':'Task incomplete'):(busy?'Executing movement…':(state.history.at(-1)?.label||'Observe → decide → act'));$('robot-last-action').classList.toggle('task-passed',state.sealed&&state.success);
-  $('robot-title').textContent=task.name;$('robot-goal').textContent=task.goal;$('robot-project').textContent=task.project;$('robot-source').href=task.source;
+  $('robot-task-note').hidden=task.id!=='labimus-balance';$('robot-title').textContent=task.name;$('robot-goal').textContent=task.goal;$('robot-project').textContent=task.project;$('robot-source').href=task.source;
   $('robot-time').textContent=`${state.sim_s} s simulated`;$('robot-actions').textContent=`${state.actions} / ${state.budget} actions`;
   $('robot-outcome').textContent=state.sealed?(state.success?'Task passed':'Task incomplete'):'Not submitted';
   $('robot-checks').replaceChildren(...state.checks.map(c=>{const row=el('div','',c.passed?'robot-check passed':'robot-check');const text=el('span',c.label);row.append(el('b',c.passed?'✓':'○'),text);if(c.value!==undefined)row.append(el('small',`${c.value} ${c.unit||''}`));return row;}));
@@ -44,7 +44,7 @@ async function choose(id){
   if(live&&state?.actions&&!state.sealed&&!confirm(t('Replace the current run? Export it first to keep a copy.')))return;
   task=next;const nextUrl=new URL(location.href);nextUrl.searchParams.set('task',task.id);history.replaceState(null,'',nextUrl);controls();
   if(live)await newRun();
-  else{record=await (await fetch(task.record)).json();remember(record);$('robot-video').src=task.video;render();}
+  else{const agent=task.id==='labutopia-pick',direct=mode==='direct';const recordUrl=agent?(direct?'./records/skydive-direct-pick-seed17.json':'./records/skydive-labutopia-pick-seed17.json'):task.record;record=await (await fetch(recordUrl)).json();remember(record);$('robot-video').src=agent?(direct?'./media/skydive-direct-pick-seed17-1x.mp4':'./media/skydive-labutopia-pick-seed17.mp4'):task.video;$('robot-mode').textContent=agent?'Recorded Skydive trial':'Reference demonstration';$('robot-export').textContent=agent?'Download agent record':'Download reference record';if(agent&&direct)$('robot-video').poster='./media/skydive-direct-preview.jpg';else $('robot-video').removeAttribute('poster');render();}
 }
 async function newRun(){
   if(busy)return;busy=true;render();$('robot-feedback').textContent='Starting a new simulation…';
@@ -60,17 +60,18 @@ async function act(action){
 $('robot-reset').onclick=()=>{if(!state.actions||state.sealed||confirm(t('Replace the current run? Export it first to keep a copy.')))newRun();};
 $('robot-submit').onclick=()=>act('submit');
 $('robot-stop').onclick=async()=>{try{await api('stop',{});$('robot-feedback').textContent='Motion stopped';}catch(e){$('robot-feedback').textContent=e.message;}};
-for(const x of ['direct','skills'])$(`mode-${x}`).onclick=async()=>{if(x===mode||busy)return;if(state.actions&&!state.sealed&&!confirm(t('Changing control mode starts a new run. Export this run first.')))return;mode=x;const u=new URL(location.href);u.searchParams.set('control',mode);history.replaceState(null,'',u);if(live)await newRun();else render();};
+for(const x of ['direct','skills'])$(`mode-${x}`).onclick=async()=>{if(x===mode||busy)return;if(state.actions&&!state.sealed&&!confirm(t('Changing control mode starts a new run. Export this run first.')))return;mode=x;const u=new URL(location.href);u.searchParams.set('control',mode);history.replaceState(null,'',u);if(live)await newRun();else await choose(task.id);};
 $('robot-export').onclick=async()=>{try{const data=live?await api('export'):record;const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=el('a','');a.href=url;a.download=`${task.id}-${data.run_id}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){$('robot-feedback').textContent=e.message;}};
 try{
   tasks=(await (await fetch('./robots.json')).json()).tasks;
   $('robot-picker').replaceChildren(...tasks.map(x=>{const b=el('button','','robot-task-card');b.dataset.robotTask=x.id;b.append(el('span',x.project,'project-category'),el('strong',x.name),el('small','MuJoCo task port'));b.onclick=()=>choose(x.id);return b;}));
   try{const s=await api('state');if(s.schema!=='skydive-lab.task-port.v1')throw new Error();remember(s);live=true;}catch{}
+  $('runtime-notice').hidden=live;document.body.classList.toggle('offline-runtime',!live);
   const desired=new URL(location.href).searchParams.get('task');
   task=tasks.find(x=>x.id===(live?state.task:desired))||tasks[0];controls();
   if(live&&desired&&desired!==task.id&&tasks.some(x=>x.id===desired))await choose(desired);
   if(live){if(parameters.get('control')==='direct'&&state.control_mode!=='direct'&&(!state.actions||state.sealed))await newRun();else mode=state.control_mode||'skills';}
   if(live){$('robot-mode').textContent='Live simulation';$('robot-top-view').hidden=false;$('robot-camera-hud').hidden=false;$('robot-video').hidden=true;$('robot-frame').hidden=false;$('robot-export').textContent='Export current run';$('robot-connection').textContent='Connected · Live robot simulation';$('robot-seed').value=state.seed;render();refreshFrame();}
-  else{$('robot-connection').textContent='Reference replay · Start the local server for a new run.';await choose(task.id);}
+  else{$('robot-connection').textContent='Recorded replay · Start the local server for a new run.';await choose(task.id);}
 }catch(e){$('robot-connection').textContent=`Could not load robot task: ${e.message}`;}
 window.addEventListener('languagechange',()=>render());

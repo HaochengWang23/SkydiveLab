@@ -33,3 +33,7 @@ The website requests DM Sans and Space Grotesk through Google Fonts; system font
 ## Skydive client used in recorded trials
 
 Actual service trials used [colonelpanic8/freefall](https://github.com/colonelpanic8/freefall), version v0.4.2, an unofficial client for the OpenAI Skydive service. The client binaries, account credentials and raw service traces are not distributed in this repository. Client provenance and task assistance are recorded with each trial. OpenAI Skydive is not a model released by this project.
+
+## Navigation icon
+
+The GitHub mark is from [GitHub Octicons](https://github.com/primer/octicons), under the MIT license. Its notice is included in `dist/licenses/github-octicons-MIT.txt`.

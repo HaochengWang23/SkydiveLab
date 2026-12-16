@@ -23,7 +23,7 @@ function controls(){
 function render(){
   if(!state)return;
   $('robot-direct').hidden=mode!=='direct';$('robot-skill-panel').hidden=mode==='direct';document.querySelector('.robot-jog').hidden=mode==='direct';
-  for(const x of ['direct','skills']){$(`mode-${x}`).classList.toggle('active',mode===x);$(`mode-${x}`).setAttribute('aria-pressed',String(mode===x));$(`mode-${x}`).disabled=busy;}
+  for(const x of ['direct','skills']){$(`mode-${x}`).classList.toggle('active',mode===x);$(`mode-${x}`).setAttribute('aria-pressed',String(mode===x));$(`mode-${x}`).disabled=busy||(!live&&task.id==='labutopia-transport'&&x==='direct');}
   $('robot-command-count').textContent=state.history.filter(x=>x.action!=='submit').length;
   $('robot-grip-status').textContent=state.grasped?'Holding':(state.gripper_open===false?'Closed':'Open');
   $('robot-last-action').textContent=state.sealed?(state.success?'Task passed':'Task incomplete'):(busy?'Executing movement…':(state.history.at(-1)?.label||'Observe → decide → act'));$('robot-last-action').classList.toggle('task-passed',state.sealed&&state.success);
@@ -44,7 +44,18 @@ async function choose(id){
   if(live&&state?.actions&&!state.sealed&&!confirm(t('Replace the current run? Export it first to keep a copy.')))return;
   task=next;const nextUrl=new URL(location.href);nextUrl.searchParams.set('task',task.id);history.replaceState(null,'',nextUrl);controls();
   if(live)await newRun();
-  else{const agent=task.id==='labutopia-pick',direct=mode==='direct';const recordUrl=agent?(direct?'./records/skydive-direct-pick-seed17.json':'./records/skydive-labutopia-pick-seed17.json'):task.record;record=await (await fetch(recordUrl)).json();remember(record);$('robot-video').src=agent?(direct?'./media/skydive-direct-pick-seed17-1x.mp4':'./media/skydive-labutopia-pick-seed17.mp4'):task.video;$('robot-mode').textContent=agent?'Recorded Skydive trial':'Reference demonstration';$('robot-export').textContent=agent?'Download agent record':'Download reference record';if(agent&&direct)$('robot-video').poster='./media/skydive-direct-preview.jpg';else $('robot-video').removeAttribute('poster');render();}
+  else{
+    const transport=task.id==='labutopia-transport',agent=task.id==='labutopia-pick'||transport;
+    if(transport)mode='skills';const direct=mode==='direct';
+    const recordUrl=transport?'./records/skydive-beaker-transport-seed17.json':agent?(direct?'./records/skydive-direct-pick-seed17.json':'./records/skydive-labutopia-pick-seed17.json'):task.record;
+    record=await (await fetch(recordUrl)).json();remember(record);
+    $('robot-video').src=transport?'./media/beaker-transport-preview.mp4':agent?(direct?'./media/bottle-pickup-preview.mp4':'./media/skydive-labutopia-pick-seed17.mp4'):'./media/balance-reference-preview.mp4';
+    $('robot-mode').textContent=agent?(transport||direct?'Skydive command replay':'Recorded Skydive trial'):'2× reference preview · Partial workflow';
+    $('robot-export').textContent=agent?'Download agent record':'Download reference record';
+    if(transport||direct)$('robot-video').poster=transport?'./media/beaker-transport-preview.jpg':'./media/bottle-pickup-preview.jpg';else $('robot-video').removeAttribute('poster');
+    $('robot-original').hidden=false;$('robot-original').href=transport?'./media/skydive-beaker-transport-seed17-1x.mp4':agent?(direct?'./media/skydive-direct-pick-seed17-1x.mp4':'./media/skydive-labutopia-pick-seed17.mp4'):task.video;
+    render();if(transport)$('mode-direct').disabled=true;
+  }
 }
 async function newRun(){
   if(busy)return;busy=true;render();$('robot-feedback').textContent='Starting a new simulation…';

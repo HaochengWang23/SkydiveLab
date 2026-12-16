@@ -52,7 +52,7 @@ try {
   $('connection').textContent = 'Connected to the local MuJoCo server. Every action updates the original scene.';
   $('native-export').textContent = 'Export current run'; $('native-seed').value=s.seed; render(s);
 } catch {
-  $('connection').textContent = 'Recorded agent replay · Start the local server below to operate a new simulation.';
+  $('mode').textContent='Skydive command replay'; $('connection').textContent = 'Motion replay of logged commands · Agent waiting omitted. Start the local server for new actions.';
   try { const r = await fetch(pipette?'./records/skydive-autobio-pipette-seed17.json':'./records/skydive-autobio-thermal-seed17.json'); if(!r.ok) throw new Error(); reference=await r.json(); render(reference); }
   catch { $('native-feedback').textContent='Reference record unavailable. Reload to try again.'; }
 }

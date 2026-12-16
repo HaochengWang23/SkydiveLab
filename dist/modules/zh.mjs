@@ -112,3 +112,5 @@ Object.assign(zh,{
 Object.assign(zh,{'BROWSER EXPERIMENTS':'浏览器实验','LabOSBench · Original instrument':'LabOSBench · 原始仪器','Beaker transport motion replay':'烧杯搬运动作回放','Beaker transport preview':'烧杯搬运预览','Dual-arm pipetting preview':'双臂移液预览','Thermal cycler lid closure preview':'热循环仪关盖预览','Bottle pickup through the screen preview':'方向控制抓瓶预览','Read an elemental spectrum preview':'EDS 点分析预览'});
 
 Object.assign(zh,{'Close this unfinished run? Submit and export it first to keep a record.':'关闭尚未完成的运行？如需保留记录，请先提交并导出。'});
+
+Object.assign(zh,{'Original screen recording':'原始实测录屏','Original recording':'原始录像','Skydive command replay':'Skydive 指令动作回放','2× reference preview · Partial workflow':'2 倍速参考预览 · 未完整通过','Motion replay of logged commands · Agent waiting omitted. Start the local server for new actions.':'按记录指令回放动作，省略代理等待。执行新动作需要启动本机服务。'});

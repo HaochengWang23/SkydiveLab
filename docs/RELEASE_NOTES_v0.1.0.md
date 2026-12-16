@@ -1,4 +1,4 @@
-# SkydiveLab — v0.1.0
+# SkydivetoLab — v0.1.0
 
 Scientific robot tasks, instrument workflows and recorded screen-agent trials. First public release, with four featured scenes and five actual Skydive-service trials.
 
@@ -19,6 +19,6 @@ Direction-controlled bottle pickup passed at seed 17: 68 robot commands, 121.97 
 
 Twelve automated tests and site asset/link checks pass. Robot trials use proximity-gated grasp assistance and fixed-wrist inverse kinematics; simulation pauses between commands. Model inference/reaction latency and continuous-world realtime control are not measured. Native Isaac Sim LabUtopia visual integration remains incomplete, and the Labimus balance reference has failed checks. Original task ports and upstream environments are labeled separately.
 
-Website: https://haochengwang23.github.io/SkydiveLab/
+Website: https://haochengwang23.github.io/SkydivetoLab/
 
-Source: https://github.com/HaochengWang23/SkydiveLab
+Source: https://github.com/HaochengWang23/SkydivetoLab

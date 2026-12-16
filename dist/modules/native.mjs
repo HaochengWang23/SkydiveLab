@@ -2,6 +2,7 @@ const nativeParameters=new URL(location.href).searchParams;document.body.classLi
 const pipette=document.body.dataset.nativeTask==='pipette';
 const $ = id => document.getElementById(id);
 let live = false, busy = false, state, reference;
+function refreshFrame(){if(live&&$('native-frame').complete)$('native-frame').src=`./api/${pipette?'pipette/':''}frame.png?t=${Date.now()}`;}
 function render(s) {
   state = s;
   $('native-time').textContent = `${s.sim_s} s`;
@@ -26,10 +27,10 @@ async function request(route, body) {
 }
 async function act(route, body) {
   if (!live || busy) return;
-  busy = true; render(state); $('native-feedback').textContent = 'Running in the original simulator…';
+  busy = true; render(state); const frameTimer=setInterval(refreshFrame,70); $('native-feedback').textContent = 'Running in the original simulator…';
   try { state = await request(route, body); $('native-feedback').textContent = state.sealed ? `Submitted. ${state.native_success ? 'Original task grader passed.' : 'Target not reached.'}` : 'Action completed. Inspect the updated camera.'; }
   catch (e) { $('native-feedback').textContent = e.message; try { state = await request('state'); } catch {} }
-  finally { busy = false; render(state); }
+  finally { clearInterval(frameTimer); busy = false; render(state); }
 }
 document.querySelectorAll('[data-skill]').forEach(b => b.onclick = () => act('action', {action:b.dataset.skill}));
 $('native-reset').onclick = () => {

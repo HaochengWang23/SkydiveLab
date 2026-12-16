@@ -1,6 +1,6 @@
 # Third-party notices
 
-The MIT license in this repository applies to original SkydiveLab code and documentation. It does not relicense third-party software, instrument/robot assets, rendered depictions or linked research projects.
+The MIT license in this repository applies to original SkydivetoLab code and documentation. It does not relicense third-party software, instrument/robot assets, rendered depictions or linked research projects.
 
 ## AutoBio
 
@@ -12,7 +12,7 @@ Reference: [AutoBio paper](https://arxiv.org/abs/2505.14030). Dependencies (incl
 
 The instrument adapter uses [LabOSBench](https://github.com/Su-ISE-2001/LABOSBENCH), pinned to `1ce7e1bf49f8947d2b91142e573ce6ca653aea63`. Downloaded source is kept under ignored `.local/labosbench/`. Optional static builds copy the selected instrument pages into ignored `dist/static/` with their original notices. These assets are excluded from the portable source ZIP.
 
-Instrument simulations include MyScope material by Andres Vasquez / Microscopy Australia, with CC BY 4.0 notices in the source files. Original notices and attribution are preserved. LabOSBench checker and other upstream code remain subject to their own upstream terms. SkydiveLab adds a workbench and record export; it does not claim authorship of these simulations.
+Instrument simulations include MyScope material by Andres Vasquez / Microscopy Australia, with CC BY 4.0 notices in the source files. Original notices and attribution are preserved. LabOSBench checker and other upstream code remain subject to their own upstream terms. SkydivetoLab adds a workbench and record export; it does not claim authorship of these simulations.
 
 ## LabUtopia and Labimus task ports
 

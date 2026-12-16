@@ -1,25 +1,25 @@
 """AutoBio original dual-UR5e pipetting task, controller skills and checker."""
 import argparse,hashlib,json,os,pathlib,sys,time
 from functools import partial
-from http.server import HTTPServer
-from autobio_bridge import NativeLab,Handler,ROOT,COMMIT
+from http.server import ThreadingHTTPServer
+from autobio_bridge import NativeLab,NativeWorker,Handler,ROOT,COMMIT
 SKILLS=('approach_tube','grip_tube','present_tube','align_pipette','press_plunger','lower_tip','aspirate','withdraw_tip','submit')
 class PipetteLab(NativeLab):
- def __init__(self,source,seed=17,video=None):
+ def __init__(self,source,seed=17,video=None,fps=30):
   self.source=pathlib.Path(source).resolve();os.environ.setdefault('MUJOCO_GL','egl');os.chdir(self.source);sys.path.insert(0,str(self.source))
   import mujoco
   from mani_pipette import Pipette
-  self.mj=mujoco;self.expert=Pipette.Expert(Pipette.load());self.renderer=None;self.writer=None;self.video=video
+  self.mj=mujoco;self.expert=Pipette.Expert(Pipette.load());self.renderer=None;self.writer=None;self.video=video;self.fps=fps;self.publish_frame=None
   self.source_hash=hashlib.sha256((self.source/'mani_pipette.py').read_bytes()).hexdigest();self.original_step=self.expert.step_and_log;self.expert.step_and_log=self.step;self.reset(seed)
  def reset(self,seed=17):
   if type(seed)is not int or not 0<=seed<=4294967295:raise ValueError('Invalid seed')
   if self.writer:self.writer.close();self.writer=None
   self.seed=seed;self.expert.reset(seed);x=self.expert
   for arm in [x.arm1,x.arm2]:arm.ik.initial_qpos=x.data.qpos[arm.jnt_span].copy()
-  self.events=[];self.sealed=False;self.started=time.time();self.last_frame=-1;self.eef=None;self.goal=None
+  self.events=[];self.sealed=False;self.started=time.time();self.last_frame=-1;self.next_frame=0;self.eef=None;self.goal=None
   if self.video:
    import imageio_ffmpeg
-   self.video.parent.mkdir(parents=True,exist_ok=True);self.writer=imageio_ffmpeg.write_frames(str(self.video),(800,600),fps=20,codec='libx264',pix_fmt_out='yuv420p',output_params=['-movflags','+faststart']);self.writer.send(None)
+   self.video.parent.mkdir(parents=True,exist_ok=True);self.writer=imageio_ffmpeg.write_frames(str(self.video),(800,600),fps=self.fps,codec='libx264',pix_fmt_out='yuv420p',output_params=['-movflags','+faststart']);self.writer.send(None)
   self.step({})
   from kinematics import Pose
   import numpy as np
@@ -29,7 +29,7 @@ class PipetteLab(NativeLab):
   return self.state()
  def step(self,info):
   self.original_step(info);self.expert.check() # Preserve upstream stateful below-liquid / draw detection at every physics step.
-  if self.writer and self.expert.data.time-self.last_frame>=.05-1e-8:self.capture_frame()
+  if (self.writer or self.publish_frame) and self.expert.data.time>=self.next_frame-1e-8:self.capture_frame()
  def render(self):
   if self.renderer is None:self.renderer=self.mj.Renderer(self.expert.model,height=600,width=800)
   self.renderer.update_scene(self.expert.data,camera='table_cam_front');return self.renderer.render()
@@ -69,5 +69,6 @@ if __name__=='__main__':
    for skill in SKILLS:
     s=lab.action(skill);print(skill,s['native_success'],s['sim_s'],s['below_liquid'],s['liquid_drawn'],flush=True)
    r=lab.export();r['metadata'].update(operator='reference-controller',trial_kind='development',assistance='fixed sequence of original controller skills',official_skydive=False);output.parent.mkdir(parents=True,exist_ok=True);output.write_text(json.dumps(r,indent=2));print('native_success',r['native_success'])
-  else:print(f'AutoBio pipetting: http://127.0.0.1:{a.port}/pipette.html',flush=True);HTTPServer(('127.0.0.1',a.port),partial(PipetteHandler,lab=lab)).serve_forever()
+  else:
+   lab.close();lab=NativeWorker(lambda:PipetteLab(a.source,a.seed,video));print(f'AutoBio pipetting: http://127.0.0.1:{a.port}/pipette.html',flush=True);ThreadingHTTPServer(('127.0.0.1',a.port),partial(PipetteHandler,lab=lab)).serve_forever()
  finally:lab.close()

@@ -1,18 +1,22 @@
 <div align="center">
-  <img src="dist/mark.svg" width="48" alt="SkydiveLab logo">
-  <h1>SkydiveLab</h1>
+  <img src="dist/mark.svg" width="48" alt="SkydivetoLab logo">
+  <h1>SkydivetoLab</h1>
   <p><strong>Skydive in the science lab.</strong></p>
   <p>Scientific robot tasks, instrument workflows and recorded screen-agent trials.</p>
   <p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
-  <p><a href="https://haochengwang23.github.io/SkydiveLab/">Website</a> · <a href="https://haochengwang23.github.io/SkydiveLab/demos.html">Demos</a> · <a href="docs/AGENT_QUICKSTART.md">Run an agent</a> · <a href="docs/SETUP.md">Setup guide</a></p>
-  <p><sub>v0.1.0 · First public release</sub></p>
+  <p><a href="https://haochengwang23.github.io/SkydivetoLab/">Website</a> · <a href="https://haochengwang23.github.io/SkydivetoLab/demos.html">Demos</a> · <a href="docs/AGENT_QUICKSTART.md">Run an agent</a> · <a href="docs/SETUP.md">Setup guide</a></p>
+  <p><sub>v0.1.1 · Open scientific task platform</sub></p>
 </div>
 
-[![Skydive operates a scientific robot through two camera views and direction buttons](dist/media/skydive-direct-preview.jpg)](dist/media/skydive-direct-pick-seed17-1x.mp4)
+[![Skydive completes beaker pickup, transport, placement and withdrawal](dist/media/beaker-transport-preview.jpg)](dist/media/beaker-transport-preview.mp4)
 
-SkydiveLab lets screen-operating agents complete scientific tasks through the same visible controls a person uses. Choose a task, observe the cameras or instrument display, act, and export the result.
+SkydivetoLab lets screen-operating agents complete scientific tasks through the same visible controls a person uses. Choose a task, observe the cameras or instrument display, act, and export the result.
 
 The platform currently offers **5 robot tasks**, **7 scientific instrument workflows** and **3 browser experiments**, with a shared task directory, Chinese/English interface, recorded demonstrations and a results dashboard.
+
+The current release has **15 task entries, 5 tested tasks and 6 actual Skydive runs**. A single-page showcase groups instrument families and opens workbenches in place. Robot previews replay logged commands at 60 fps in 10–20 seconds, omitting agent waiting; original screen recordings remain available.
+
+The new **beaker transport** trial completes pickup, transport, placement and withdrawal and passes all four checks. [Run record](evidence/skydive-beaker-transport-seed17.json) · [Original screen recording](dist/media/skydive-beaker-transport-seed17-1x.mp4).
 
 ## Watch Skydive operate a robot
 
@@ -31,7 +35,7 @@ The original **AutoBio dual-arm pipetting** task has also passed a Skydive trial
 
 The original **LabOSBench EDS point-analysis** workflow also passed: all 4 selected task checks, 6 instrument clicks and 7.72 seconds from Start to Submit. [Watch the run](dist/media/skydive-eds-point-1x.mp4) · [Inspect the record](evidence/skydive-eds-point.json). This uses visible upstream tutorial hints and covers point analysis, rather than the full elemental-mapping workflow.
 
-The original **AutoBio thermal-cycler lid-closure** task also passed: 7 robot skills plus Submit, original checker passed, 21.2 simulated seconds. [Watch the run](dist/media/skydive-autobio-thermal-seed17-1x.mp4) · [Inspect the record](evidence/skydive-autobio-thermal-seed17.json). The four featured demo scenes now all include actual Skydive trials.
+The original **AutoBio thermal-cycler lid-closure** task also passed: 7 robot skills plus Submit, original checker passed, 21.2 simulated seconds. [Watch the run](dist/media/skydive-autobio-thermal-seed17-1x.mp4) · [Inspect the record](evidence/skydive-autobio-thermal-seed17.json). Five featured scenes now include actual Skydive trials, with beaker transport covering pickup, placement and withdrawal.
 
 ## Explore the tasks
 
@@ -50,8 +54,8 @@ The [project catalog](dist/catalog.json) tracks connected, planned and watched e
 The website requires **Node.js 20+** and has no npm dependencies.
 
 ```bash
-git clone https://github.com/HaochengWang23/SkydiveLab.git
-cd SkydiveLab
+git clone https://github.com/HaochengWang23/SkydivetoLab.git
+cd SkydivetoLab
 npm start
 # http://127.0.0.1:8765
 ```
@@ -87,4 +91,4 @@ See [metric definitions](docs/METRICS.md), [trial protocol](docs/TRIAL_PROTOCOL.
 
 Tasks and checks use [AutoBio](https://github.com/autobio-bench/AutoBio), [LabOSBench](https://github.com/Su-ISE-2001/LABOSBENCH), [LabUtopia](https://github.com/Rui-li023/LabUtopia) and the published [Labimus workflow](https://labimus.github.io/). Original environments, task ports and planned integrations are labeled separately.
 
-Add tasks, adapters and recorded trials through [CONTRIBUTING.md](CONTRIBUTING.md). SkydiveLab's original code is MIT-licensed; upstream software, assets and rendered depictions retain their own terms. See [third-party notices](THIRD_PARTY_NOTICES.md).
+Add tasks, adapters and recorded trials through [CONTRIBUTING.md](CONTRIBUTING.md). SkydivetoLab's original code is MIT-licensed; upstream software, assets and rendered depictions retain their own terms. See [third-party notices](THIRD_PARTY_NOTICES.md).

@@ -1,18 +1,22 @@
 <div align="center">
-  <img src="dist/mark.svg" width="48" alt="SkydiveLab 标志">
-  <h1>SkydiveLab</h1>
-  <p><strong>让 Skydive 操作科学实验。</strong></p>
+  <img src="dist/mark.svg" width="48" alt="SkydivetoLab 标志">
+  <h1>SkydivetoLab</h1>
+  <p><strong>让 Skydive 空降到实验室。</strong></p>
   <p>科学场景机器人任务、仪器操作与屏幕代理实测平台。</p>
   <p><a href="README.md">English</a> · <strong>简体中文</strong></p>
-  <p><a href="https://haochengwang23.github.io/SkydiveLab/">项目网站</a> · <a href="https://haochengwang23.github.io/SkydiveLab/demos.html">演示</a> · <a href="docs/AGENT_QUICKSTART.md">运行代理</a> · <a href="docs/SETUP.md">安装说明</a></p>
-  <p><sub>v0.1.0 · 首个公开版本</sub></p>
+  <p><a href="https://haochengwang23.github.io/SkydivetoLab/">项目网站</a> · <a href="https://haochengwang23.github.io/SkydivetoLab/demos.html">演示</a> · <a href="docs/AGENT_QUICKSTART.md">运行代理</a> · <a href="docs/SETUP.md">安装说明</a></p>
+  <p><sub>v0.1.1 · 开放科学任务平台</sub></p>
 </div>
 
-[![Skydive 观察双视角相机，通过方向与夹爪按钮完成科学机器人任务](dist/media/skydive-direct-preview.jpg)](dist/media/skydive-direct-pick-seed17-1x.mp4)
+[![Skydive 烧杯抓取、搬运、放置与撤离完整任务链](dist/media/beaker-transport-preview.jpg)](dist/media/beaker-transport-preview.mp4)
 
-SkydiveLab 让屏幕代理使用人也能操作的界面完成科学任务：选择场景，观察相机或仪器画面，执行操作，再导出结果。
+SkydivetoLab 让屏幕代理使用人也能操作的界面完成科学任务：选择场景，观察相机或仪器画面，执行操作，再导出结果。
 
 目前提供 **5 项机器人任务、7 项科学仪器流程和 3 项浏览器实验**，包含统一任务目录、中英文界面、演示录像和评测结果页。
+
+首版现有 **15 个任务入口、5 个已实测任务、6 轮实际 Skydive 运行**。网站采用单页导航，仪器按家族分组。机器人短预览按原始指令记录以 60 帧重新渲染、省略代理等待，均控制在 10–20 秒，并保留原始实测录屏。
+
+新增 **烧杯搬运**实测：抓取、搬运、放置、撤离后提交，4 项任务检查全部通过。[运行记录](evidence/skydive-beaker-transport-seed17.json) · [原始录屏](dist/media/skydive-beaker-transport-seed17-1x.mp4)。
 
 ## 看 Skydive 操作机器人
 
@@ -31,7 +35,7 @@ SkydiveLab 让屏幕代理使用人也能操作的界面完成科学任务：选
 
 原始 **LabOSBench EDS 点分析**流程也已实测通过：所选任务的 4 项检查全部完成，6 次仪器界面点击，从开始到提交用时 7.72 秒。[观看录像](dist/media/skydive-eds-point-1x.mp4) · [查看记录](evidence/skydive-eds-point.json)。本轮保留原界面的可见教程提示，覆盖点分析，不包含完整元素面扫描流程。
 
-原始 **AutoBio 热循环仪关盖**任务也已实测通过：7 个机器人技能动作加提交，原始检查器通过，仿真用时 21.2 秒。[观看录像](dist/media/skydive-autobio-thermal-seed17-1x.mp4) · [查看记录](evidence/skydive-autobio-thermal-seed17.json)。演示页的四种场景现在都包含 Skydive 实际运行。
+原始 **AutoBio 热循环仪关盖**任务也已实测通过：7 个机器人技能动作加提交，原始检查器通过，仿真用时 21.2 秒。[观看录像](dist/media/skydive-autobio-thermal-seed17-1x.mp4) · [查看记录](evidence/skydive-autobio-thermal-seed17.json)。五个演示场景现已包含 Skydive 实测，新增烧杯抓取、搬运、放置与撤离的完整任务链。
 
 ## 现有哪些任务
 
@@ -50,8 +54,8 @@ SkydiveLab 让屏幕代理使用人也能操作的界面完成科学任务：选
 网页需要 **Node.js 20 以上版本**，无需安装 npm 依赖。
 
 ```bash
-git clone https://github.com/HaochengWang23/SkydiveLab.git
-cd SkydiveLab
+git clone https://github.com/HaochengWang23/SkydivetoLab.git
+cd SkydivetoLab
 npm start
 # http://127.0.0.1:8765
 ```

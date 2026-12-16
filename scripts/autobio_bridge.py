@@ -3,9 +3,10 @@
 The button interface exposes high-level controller skills. Reference runs are
 controller demonstrations, not autonomous agent or official Skydive scores.
 """
-import argparse, hashlib, io, json, os, pathlib, sys, time
+import argparse, hashlib, io, json, os, pathlib, sys, time, queue, threading
+from concurrent.futures import Future
 from functools import partial
-from http.server import HTTPServer, SimpleHTTPRequestHandler
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 COMMIT = '08504213356cbfe9a82bcd33a43cd282945a45df'
@@ -13,7 +14,7 @@ SKILLS = ('approach_handle', 'grip_handle', 'lower_lid', 'release_handle',
           'approach_knob', 'grip_knob', 'tighten_knob', 'submit')
 
 class NativeLab:
-    def __init__(self, source, seed=17, video=None):
+    def __init__(self, source, seed=17, video=None, fps=30):
         self.source = pathlib.Path(source).resolve()
         if not (self.source / 'mani_thermal_cycler.py').exists():
             raise RuntimeError('Run python3 scripts/setup_autobio.py first')
@@ -23,7 +24,7 @@ class NativeLab:
         from mani_thermal_cycler import ThermalCyclerManipulate
         self.mj = mujoco
         self.expert = ThermalCyclerManipulate.Expert(ThermalCyclerManipulate.load())
-        self.renderer = None; self.writer = None; self.video = video
+        self.renderer = None; self.writer = None; self.video = video; self.fps=fps; self.publish_frame=None
         self.source_hash = hashlib.sha256((self.source / 'mani_thermal_cycler.py').read_bytes()).hexdigest()
         self.original_step = self.expert.step_and_log
         self.expert.step_and_log = self.step
@@ -35,11 +36,11 @@ class NativeLab:
         if hasattr(self, 'handle_path'): del self.handle_path
         self.seed = seed; self.expert.reset(seed)
         self.expert.arm.ik.initial_qpos = self.expert.data.qpos[self.expert.arm.jnt_span].copy()
-        self.events = []; self.sealed = False; self.started = time.time(); self.last_frame = -1
+        self.events = []; self.sealed = False; self.started = time.time(); self.last_frame = -1; self.next_frame=0
         if self.video:
             import imageio_ffmpeg
             self.video.parent.mkdir(parents=True, exist_ok=True)
-            self.writer = imageio_ffmpeg.write_frames(str(self.video), (800, 600), fps=20,
+            self.writer = imageio_ffmpeg.write_frames(str(self.video), (800, 600), fps=self.fps,
                 codec='libx264', pix_fmt_out='yuv420p', output_params=['-movflags', '+faststart'])
             self.writer.send(None)
             self.capture_frame()
@@ -47,7 +48,7 @@ class NativeLab:
 
     def step(self, info):
         self.original_step(info)
-        if self.writer and self.expert.data.time - self.last_frame >= 0.05 - 1e-8:
+        if (self.writer or self.publish_frame) and self.expert.data.time >= self.next_frame - 1e-8:
             self.capture_frame()
 
     def render(self):
@@ -57,7 +58,11 @@ class NativeLab:
         return self.renderer.render()
 
     def capture_frame(self):
-        self.writer.send(self.render().tobytes()); self.last_frame = float(self.expert.data.time)
+        frame=self.render(); self.last_frame = float(self.expert.data.time); self.next_frame=max(self.next_frame+1/self.fps,self.last_frame)
+        if self.writer: self.writer.send(frame.tobytes())
+        if self.publish_frame:
+            from PIL import Image
+            out=io.BytesIO(); Image.fromarray(frame).save(out,format="PNG"); self.publish_frame(self.state(),out.getvalue())
 
     def png(self):
         from PIL import Image
@@ -112,6 +117,40 @@ class NativeLab:
     def close(self):
         if self.writer: self.writer.close(); self.writer = None
         if self.renderer: self.renderer.close(); self.renderer = None
+
+class NativeWorker:
+    """Own MuJoCo and its renderer on one thread; serve cached frames during actions."""
+    def __init__(self, factory):
+        self.commands=queue.Queue(); self.lock=threading.Lock(); self.ready=threading.Event()
+        self.current={}; self.frame=b''; self.error=None
+        self.thread=threading.Thread(target=self.run,args=(factory,),daemon=True); self.thread.start()
+        if not self.ready.wait(60): raise RuntimeError('Native environment startup timed out')
+        if self.error: raise RuntimeError(self.error)
+    def publish(self,state,frame):
+        with self.lock: self.current=state; self.frame=frame
+    def run(self,factory):
+        try:
+            lab=factory(); lab.publish_frame=self.publish; lab.capture_frame(); self.ready.set()
+        except Exception as error: self.error=error; self.ready.set(); return
+        try:
+            while True:
+                name,args,future=self.commands.get()
+                try:
+                    if name=='close': future.set_result(None); break
+                    value=getattr(lab,name)(*args); lab.capture_frame(); future.set_result(value)
+                except Exception as error: future.set_exception(error)
+        finally: lab.close()
+    def call(self,name,*args):
+        result=Future(); self.commands.put((name,args,result)); return result.result(timeout=120)
+    def state(self):
+        with self.lock: return dict(self.current)
+    def png(self):
+        with self.lock: return self.frame
+    def action(self,name): return self.call('action',name)
+    def reset(self,seed): return self.call('reset',seed)
+    def export(self): return self.call('export')
+    def close(self):
+        if self.thread.is_alive(): self.call('close'); self.thread.join(timeout=10)
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, lab, **kwargs):
@@ -184,5 +223,5 @@ if __name__ == '__main__':
                 print(json.dumps({'file': str(reference), 'native_success': run['native_success'], 'sim_s': run['sim_s']}))
         else:
             print(f'AutoBio native panel: http://127.0.0.1:{args.port}/native.html', flush=True)
-            HTTPServer(('127.0.0.1', args.port), partial(Handler, lab=lab)).serve_forever()
+            lab.close(); lab=NativeWorker(lambda: NativeLab(args.source,args.seed,video)); ThreadingHTTPServer(('127.0.0.1', args.port), partial(Handler, lab=lab)).serve_forever()
     finally: lab.close()

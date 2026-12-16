@@ -1,9 +1,21 @@
 import { readFile, readdir, access } from 'node:fs/promises';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
 import {summarizeRun} from '../dist/modules/metrics.mjs';
 const root = path.resolve('dist');
 const failures = [];
 const entries = await readdir(root);
+const landing=await readFile(path.join(root,'index.html'),'utf8');
+const ids=[...landing.matchAll(/\sid="([^"]+)"/g)].map(x=>x[1]);
+if(new Set(ids).size!==ids.length)failures.push('Landing page contains duplicate element IDs');
+for(const [,anchor] of landing.matchAll(/href="#([^"]+)"/g))if(!ids.includes(anchor))failures.push(`Missing landing anchor: ${anchor}`);
+const previews=JSON.parse(await readFile(path.join(root,'media/previews.json'),'utf8'));
+for(const preview of Object.values(previews)){
+  for(const file of [preview.preview,preview.poster,preview.source_record])try{await access(path.join(root,file));}catch{failures.push(`Missing preview asset: ${file}`);}
+  const record=await readFile(path.join(root,preview.source_record));
+  if(createHash('sha256').update(record).digest('hex')!==preview.source_record_sha256)failures.push(`Preview references a changed run: ${preview.id}`);
+  if(!(preview.duration_s>=10&&preview.duration_s<=20&&preview.reproduced_success))failures.push(`Invalid preview: ${preview.id}`);
+}
 for (const file of entries.filter(f=>f.endsWith('.html'))) {
   const html=await readFile(path.join(root,file),'utf8');
   for(const [,href] of html.matchAll(/(?:href|src)="([^"#]+)"/g)) {

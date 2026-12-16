@@ -119,10 +119,10 @@ def scene(task, seed):
  return ET.tostring(root,encoding='unicode'),target
 
 class TaskPort:
- def __init__(self,task='labutopia-pick',seed=17,video=None,publish=None,realtime=False,control_mode='skills',stop_event=None):
+ def __init__(self,task='labutopia-pick',seed=17,video=None,publish=None,realtime=False,control_mode='skills',stop_event=None,fps=20):
   if task not in TASKS:raise ValueError('Unknown task')
   self.implementation_hash=hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest();self.task=task;self.spec=TASKS[task];self.video=video;self.publish=publish;self.realtime=realtime
-  self.renderer=None;self.writer=None;self.control_mode=control_mode;self.stop_event=stop_event;self.reset(seed)
+  self.renderer=None;self.writer=None;self.fps=fps;self.control_mode=control_mode;self.stop_event=stop_event;self.reset(seed)
  def reset(self,seed=17):
   if type(seed)is not int or not 0<=seed<=4294967295:raise ValueError('Invalid seed')
   self.close();self.seed=seed;xml,self.target=scene(self.task,seed)
@@ -133,12 +133,12 @@ class TaskPort:
   self.grip=self.model.site('grip').id;self.sample=self.model.body('sample').id
   self.data.qpos[self.model.joint('finger_joint1').qposadr[0]]=.04;self.data.qpos[self.model.joint('finger_joint2').qposadr[0]]=.04
   mj.mj_forward(self.model,self.data)
-  self.events=[];self.trail=[];self.first_action_wall_s=None;self.sealed=False;self.submitted_wall_s=None;self.stage=0;self.grasped=False;self.lifted=False;self.tared=False;self.started=time.monotonic();self.started_at=time.time();self.run_id=str(uuid.uuid4());self.last_capture=-1;self.last_publish=-1
+  self.events=[];self.trail=[];self.first_action_wall_s=None;self.sealed=False;self.submitted_wall_s=None;self.stage=0;self.grasped=False;self.lifted=False;self.tared=False;self.started=time.monotonic();self.started_at=time.time();self.run_id=str(uuid.uuid4());self.last_capture=-1;self.next_capture=0;self.last_publish=-1
   self.metadata={'operator':'unassigned','trial_kind':'development','assistance':'high-level skills; proximity-gated grasp weld','official_skydive':False}
   if self.video:
    import imageio_ffmpeg
    pathlib.Path(self.video).parent.mkdir(parents=True,exist_ok=True)
-   self.writer=imageio_ffmpeg.write_frames(str(self.video),(960,640),fps=20,codec='libx264',pix_fmt_out='yuv420p',output_params=['-movflags','+faststart']);self.writer.send(None)
+   self.writer=imageio_ffmpeg.write_frames(str(self.video),(960,640),fps=self.fps,codec='libx264',pix_fmt_out='yuv420p',output_params=['-movflags','+faststart']);self.writer.send(None)
   self.initial=self.data.xpos[self.sample].copy();self.advance(.4);self.initial=self.data.xpos[self.sample].copy();self.clock_start=time.monotonic();self.sim_start=self.data.time
   self.snapshot(force=True);return self.state()
  def render(self,view='main'):
@@ -157,11 +157,11 @@ class TaskPort:
    geom=scene.geoms[scene.ngeom];mj.mjv_initGeom(geom,mj.mjtGeom.mjGEOM_CAPSULE,np.zeros(3),np.zeros(3),np.eye(3).flatten(),np.array(color));mj.mjv_connector(geom,mj.mjtGeom.mjGEOM_CAPSULE,width,np.array(a),np.array(b));scene.ngeom+=1
   return self.renderer.render()
  def snapshot(self,force=False):
-  needs_video=self.writer and (force or self.data.time-self.last_capture>=.05-1e-8)
+  needs_video=self.writer and (force or self.data.time>=self.next_capture-1e-8)
   needs_publish=self.publish and (force or self.data.time-self.last_publish>=.1-1e-8)
   if not needs_video and not needs_publish:return
   frame=self.render()
-  if needs_video:self.writer.send(frame.tobytes());self.last_capture=self.data.time
+  if needs_video:self.writer.send(frame.tobytes());self.last_capture=self.data.time;self.next_capture=max(self.next_capture+1/self.fps,self.data.time)
   if needs_publish:
    b=io.BytesIO();Image.fromarray(frame).save(b,format='JPEG',quality=86)
    top=io.BytesIO();Image.fromarray(self.render('top')).resize((480,320)).save(top,format='JPEG',quality=82)

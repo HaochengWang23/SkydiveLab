@@ -50,7 +50,7 @@ This is a format example, not measured data. Real telemetry should retain the pr
 
 ## References
 
-[OSWorld-Human](https://github.com/WukLab/osworld-human) is an efficiency-focused computer-use benchmark. [RoboDive](https://github.com/OpenDCAI/Robodive) publishes task success and execution-time comparisons alongside demonstrations. These inform our choice of simple metrics; SkydiveLab does not reproduce their reported results.
+[OSWorld-Human](https://github.com/WukLab/osworld-human) is an efficiency-focused computer-use benchmark. [RoboDive](https://github.com/OpenDCAI/Robodive) publishes task success and execution-time comparisons alongside demonstrations. These inform our choice of simple metrics; SkydivetoLab does not reproduce their reported results.
 
 ## Robot task records
 

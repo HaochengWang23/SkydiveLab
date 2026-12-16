@@ -1,6 +1,6 @@
 # Prepare the first public release
 
-Source repository: https://github.com/HaochengWang23/SkydiveLab . Public website: https://haochengwang23.github.io/SkydiveLab/
+Source repository: https://github.com/HaochengWang23/SkydivetoLab . Public website: https://haochengwang23.github.io/SkydivetoLab/
 
 1. Keep the website, README.md, README.zh-CN.md, recordings and result records synchronized in the source repository.
 2. Finish the review checklist in FIRST_RELEASE_CHECKLIST.md. Verify access to the preview and intended repository.
@@ -9,8 +9,8 @@ Source repository: https://github.com/HaochengWang23/SkydiveLab . Public website
 5. Run npm test and npm run check:site; inspect the actual homepage, demo playback, language links and task setup.
 6. Use RELEASE_NOTES_v0.1.0.md after its final review. Change public access only when requested by the owner, then verify the public website/repository links.
 
-Static hosting serves dist/. Live MuJoCo tasks need their local bridges; a static reference recording must not be labeled a remotely running robot. For GitHub Pages paths, build instrument assets using python3 scripts/build_instruments.py --base-path /SkydiveLab. Use no base-path argument for domain-root hosting.
+Static hosting serves dist/. Live MuJoCo tasks need their local bridges; a static reference recording must not be labeled a remotely running robot. For GitHub Pages paths, build instrument assets using python3 scripts/build_instruments.py --base-path /SkydivetoLab. Use no base-path argument for domain-root hosting.
 
-The public website address is https://haochengwang23.github.io/SkydiveLab/ . GitHub Pages requires a compatible plan for a private source repository; website access is public on personal accounts. Select the intended audience before enabling Pages.
+The public website address is https://haochengwang23.github.io/SkydivetoLab/ . GitHub Pages requires a compatible plan for a private source repository; website access is public on personal accounts. Select the intended audience before enabling Pages.
 
 Frontend entry scripts, shared module imports and stylesheet links carry a matching asset revision query. Refresh it when changing shared frontend assets so existing visitors receive the update; it is a cache key, not the release version.

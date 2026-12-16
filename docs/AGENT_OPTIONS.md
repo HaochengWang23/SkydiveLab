@@ -4,7 +4,7 @@ Checked on December 16, 2026. The actual Skydive service has now passed skill-bu
 
 ## Keep the task layer separate
 
-SkydiveLab supplies scientific interfaces, task prompts, checker output and run records. It currently does not change the agent inference or desktop-control implementation. This makes retaining an upstream agent's speed plausible, but does not establish an actual latency result. Model service, screen capture, network, desktop input and instrument waiting can each affect wall time.
+SkydivetoLab supplies scientific interfaces, task prompts, checker output and run records. It currently does not change the agent inference or desktop-control implementation. This makes retaining an upstream agent's speed plausible, but does not establish an actual latency result. Model service, screen capture, network, desktop input and instrument waiting can each affect wall time.
 
 Official OpenAI documentation describes Skydive as observing live screen video and microphone audio in voice mode, with actions possible while the user is speaking: [official guide](https://learn.chatgpt.com/docs/features/skydive).
 
@@ -37,7 +37,7 @@ The record wall time is **45.28 seconds from environment reset to submission**, 
 
 This trial used high-level skills and proximity-gated grasp assistance. It establishes a working Skydive-service integration, not Cartesian spatial reasoning or a stable success rate. Direction controls are available for a separate test.
 
-The launcher flags were `--mode linux --transport rust --no-mic --no-overlay --no-planner --timeout 70 --prompt "<goal>" --trace "<private file>"`. The model, capture and input implementation come from the upstream client; SkydiveLab supplies the scientific interface and evaluator. Keep service traces and account information private. See the [compatibility result](../evidence/freefall-linux-compatibility.json).
+The launcher flags were `--mode linux --transport rust --no-mic --no-overlay --no-planner --timeout 70 --prompt "<goal>" --trace "<private file>"`. The model, capture and input implementation come from the upstream client; SkydivetoLab supplies the scientific interface and evaluator. Keep service traces and account information private. See the [compatibility result](../evidence/freefall-linux-compatibility.json).
 
 `official_skydive: false` on these records denotes that the **official desktop client was not used**. The additional service field identifies the actual OpenAI Skydive service, and `official_client: false` explicitly identifies the unofficial Freefall client. Do not interpret client provenance as a model identity claim.
 
@@ -64,3 +64,5 @@ The [EDS point-analysis trial](../evidence/skydive-eds-point.json) passed all fo
 ## Original AutoBio thermal cycler
 
 The [thermal-cycler trial](../evidence/skydive-autobio-thermal-seed17.json) passed via the same Skydive service and client: seven original controller skills plus Submit, 21.2 simulated seconds and the original lid-closure checker passed. [Original-speed recording](../dist/media/skydive-autobio-thermal-seed17-1x.mp4) and [goal prompt](../dist/prompts/skydive-autobio-thermal.txt) are included. It uses original controller skills, not direction control. The recorded client-session duration includes startup and teardown; task wall time stays blank.
+
+A sixth actual trial completes the LabUtopia beaker-transport task port at seed 17: eight robot skills plus Submit; pickup, target position, height and release checks all pass. The exported wall time includes environment/browser/client startup. Motion previews are rendered separately from recorded commands and omit agent waiting; use original screen recordings for inspecting the actual interaction timeline.

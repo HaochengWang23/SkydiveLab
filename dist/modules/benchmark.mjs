@@ -1,4 +1,4 @@
-import {summarizeRun,groupRuns} from './metrics.mjs?rev=20261216d';
+import {summarizeRun,groupRuns} from './metrics.mjs?rev=20261217a';
 const $=id=>document.getElementById(id), records=new Map();
 let kind='agent_trial',catalog;
 const fmt=(v,suffix='')=>v===null?'—':`${Number(v.toFixed(2))}${suffix}`;
@@ -41,7 +41,7 @@ $('run-import').onchange=async event=>{
 };
 $('export-summary').onclick=()=>{
   const value={schema:'skydive-lab.task-summary.v1',trial_kind:kind,groups:groupRuns(selected().map(x=>x.summary)),runs:selected().map(x=>x.summary)};
-  const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));const a=element('a','');a.href=url;a.download='skydive-lab-task-summary.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));const a=element('a','');a.href=url;a.download='skydivetolab-task-summary.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 try{
   catalog=await (await fetch('./instruments.json')).json();const robots=await (await fetch('./robots.json')).json();catalog.tasks.push(...robots.tasks,{id:'autobio-pipette',name:'Dual-arm pipetting'},{id:'autobio-thermal_cycler_close',name:'Thermal cycler lid closure'});

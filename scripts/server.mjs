@@ -22,4 +22,4 @@ http.createServer(async (req, res) => {
     const data = await readFile(file);
     res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }); res.end(data);
   } catch { res.writeHead(404).end('Not found'); }
-}).listen(Number(process.env.PORT || 8765), '127.0.0.1', () => console.log(`SkydiveLab: http://127.0.0.1:${process.env.PORT || 8765}`));
+}).listen(Number(process.env.PORT || 8765), '127.0.0.1', () => console.log(`SkydivetoLab: http://127.0.0.1:${process.env.PORT || 8765}`));

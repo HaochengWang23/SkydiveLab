@@ -11,7 +11,7 @@ npm start
 
 Open the AutoBio workbench to watch the real simulation recording and download its reference record. Use the directory filters to inspect connected, planned and watched projects. The optical sandbox runs entirely in the browser.
 
-For GitHub Pages or another static host, publish the contents of `dist/`. The main application uses relative links. Build original instrument pages for the target path with `python3 scripts/build_instruments.py --base-path /SkydiveLab`. Use no base-path argument for a domain-root site or localhost.
+For GitHub Pages or another static host, publish the contents of `dist/`. The main application uses relative links. Build original instrument pages for the target path with `python3 scripts/build_instruments.py --base-path /SkydivetoLab`. Use no base-path argument for a domain-root site or localhost.
 
 `python3 scripts/package_source.py` generates a portable source ZIP under `dist/downloads/`, excluding downloaded environments, internal handoff notes and hosting identity. The website provides this ZIP as its code download.
 
@@ -93,3 +93,13 @@ Generate a fresh native reference record and video:
 | `evidence/development-quantify-seed17.json` | Developer browser operation of the independent optical task; replayable |
 
 **Skydive service is connected through the unofficial Freefall v0.4.2 client.** The direction-control trial passed bottle pickup at seed 17 using 68 Cartesian/gripper commands in 121.97 seconds reset-to-submit. A separate skill-button trial passed with four robot skills and Submit. Both use proximity-gated grasp assistance, and the simulator pauses between commands. Each interface has one trial; no stable success rate or continuous-world real-time claim is made. See [the direction-control record](../evidence/skydive-direct-pick-seed17.json) and [client details](AGENT_OPTIONS.md). Fixed controller demonstrations and developer browser checks remain separate. See [the trial protocol](TRIAL_PROTOCOL.md) for reporting requirements and [agent quickstart](AGENT_QUICKSTART.md) for task URLs and prompts.
+
+## Rebuild the short motion previews
+
+After installing the original AutoBio and task-port environments, run:
+
+```bash
+.venv/bin/python scripts/render_previews.py transport pipette thermal pickup
+```
+
+The renderer replays recorded agent commands, checks that submitted outcomes and simulation timestamps match, then renders 60 fps motion clips. Agent waiting is omitted and playback speeds are documented in `dist/media/previews.json`. Original screen recordings and benchmark records are unchanged. This is a visualization replay, not another agent trial.

@@ -17,7 +17,7 @@ FOLDERS = {'sem':'sem', 'xrd':'xrd', 'eds':'eds', 'spm':'spm'}
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--instruments', nargs='+', choices=list(FOLDERS), default=['xrd','eds'])
-    p.add_argument('--base-path', default='', help='Static host path prefix, e.g. /SkydiveLab for GitHub Pages')
+    p.add_argument('--base-path', default='', help='Static host path prefix, e.g. /SkydivetoLab for GitHub Pages')
     p.add_argument('--output-dir', type=pathlib.Path, default=DEST, help='Website output directory (default: dist)')
     args = p.parse_args()
     destination = args.output_dir.resolve()
@@ -34,7 +34,7 @@ if __name__ == '__main__':
         shutil.copytree(source, target, dirs_exist_ok=True)
         for html in target.glob('*.html'):
             text = html.read_text()
-            addition = '<script type="module" src="%s/modules/labos-frame.mjs?rev=20261216d"></script>' % base
+            addition = '<script type="module" src="%s/modules/labos-frame.mjs?rev=20261217a"></script>' % base
             if addition not in text:
                 html.write_text(text.replace('</body>', addition + '</body>'))
         shutil.copy2(SOURCE / ('benchmark_' + instrument + '.js'), destination / 'static' / ('benchmark_' + instrument + '.js'))

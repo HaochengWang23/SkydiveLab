@@ -1,6 +1,6 @@
 {
-  "name": "skydive-lab",
-  "version": "0.1.0",
+  "name": "skydivetolab",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Independent scientific tasks for screen-operating agents",

@@ -59,7 +59,7 @@ $('new-run').onclick=()=>{if(!session.steps||session.sealed||confirm('Start a ne
 document.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>{if(b.dataset.task!==currentTask){if(!session.steps||session.sealed||confirm('Switch experiment and start a new run?'))start(b.dataset.task);}});
 function download(data,name){const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('export').onclick=()=>download(session.export({...metadata,elapsed_wall_s:Math.round((Date.now()-startedAt)/1000),ended_at:new Date().toISOString()}),`skydive-lab-${currentTask}-seed${session.seed}.json`);
-$('language').onclick=()=>{location.href='./about.html#zh';};
+
 
 let restored=false;
 try {
@@ -72,4 +72,3 @@ try {
   }
 }catch{}
 if(!restored)start(currentTask,params.has('seed')?Number(params.get('seed')):17);
-if(params.get('view')==='lab'){for(const selector of ['#intro','#catalog','#evidence','#experiments .section-heading','.task-picker','.how','.scope','footer'])document.querySelector(selector).hidden=true;document.querySelector('.site-header .wordmark').href='./index.html';document.querySelector('.site-header nav a').href='./index.html#catalog';}

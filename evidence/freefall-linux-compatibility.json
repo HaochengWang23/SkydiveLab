@@ -8,8 +8,18 @@
   "host": "Ubuntu 20.04.6 amd64",
   "host_glibc": "2.31",
   "binary_glibc_max_required": "2.35",
-  "version_command_exit": 127,
-  "missing_library": "libpipewire-0.3.so.0",
-  "result": "package_load_failed",
-  "official_skydive_session_started": false
+  "version_command_exit": 0,
+  "result": "skydive_service_scientific_task_passed",
+  "official_skydive_session_started": true,
+  "compatibility_runtime": "private glibc 2.35 and PipeWire extraction; host unchanged",
+  "account_access_verified": true,
+  "official_client": false,
+  "sandbox_task_passed": true,
+  "scientific_task_passed": true,
+  "scientific_task_record": "skydive-labutopia-pick-seed17.json",
+  "initial_host_load_failure": {
+    "exit": 127,
+    "missing_library": "libpipewire-0.3.so.0",
+    "required_glibc": "2.35"
+  }
 }

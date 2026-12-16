@@ -4,7 +4,7 @@
 
 ## 产品
 
-参考 Awesome Skydive Robotics 的社区收录方式，提供项目目录、少量可运行的上游任务、实际操作录像、任务提示词和运行记录。首版以原生科学环境为主；现有三个独立浏览器任务作为补充。每个项目分别标注已收录、已接入和已有代理实测。
+提供项目目录、少量可运行的上游任务、实际操作录像、任务提示词和运行记录。首版以原生科学环境为主；现有三个独立浏览器任务作为补充。每个项目分别标注已收录、已接入和已有代理实测。
 
 ## 首批项目
 
@@ -53,7 +53,6 @@
 
 ## 来源
 
-- 社区平台参考：https://github.com/LambdaHumanoid/Awesome-skydive-robotics
 - 细粒度机器人操作面板：https://github.com/MuQY1818/Skydive-Robot-Use
 - 远程仿真、桌面操作与回放：https://github.com/by-luckk/skydive-robot-harness
 - AutoBio：https://github.com/autobio-bench/AutoBio
@@ -65,3 +64,14 @@
 - SafeLab：https://changwinde.github.io/SafeLab/
 - Freefall：https://github.com/walidboulanouar/freefall/releases/tag/v0.2.0
 - 官方 Skydive 使用说明：https://learn.chatgpt.com/docs/features/skydive
+
+## 12 月 16 日机器人扩展
+
+LabUtopia 抓瓶、搬运烧杯两个 MuJoCo 任务移植已跑通；Labimus 天平准备任务移植可运行，参考序列尚未通过去皮，失败记录保留。源码、场景、控制器是否原生必须按实际记录。LabUtopia 的 Isaac Sim 5.1 在启智服务器独立环境试装中，不把安装状态当成任务成功。
+
+
+## December 16 execution update
+
+Actual Skydive-service access through Freefall v0.4.2 is verified and one screen-only skill-button bottle pickup passed. AutoBio original dual-arm pipetting also passes its original stateful checker; it supplies a distinct scientific manipulation demonstration. A separate Cartesian-direction interface now exposes two camera views and an actual gripper trail, with high-level task skills disabled by the backend.
+
+Isaac Sim 5.1 installed on the current GPU server. SimulationApp starts and a World completes 20 physics steps. Original LabUtopia source plus selected scene assets were downloaded and checked at the pinned revision. Camera rendering and an original LabUtopia task have not passed yet; driver/library issues remain. This path is deferred behind already runnable demonstrations.

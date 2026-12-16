@@ -1,3 +1,4 @@
+const pipette=document.body.dataset.nativeTask==='pipette';
 const $ = id => document.getElementById(id);
 let live = false, busy = false, state, reference;
 function render(s) {
@@ -15,10 +16,10 @@ function render(s) {
     item.textContent = `${e.after_sim_s.toFixed(3)} s · ${e.action.replaceAll('_', ' ')}`;
     return item;
   }));
-  if (live) $('native-frame').src = `./api/frame.png?t=${Date.now()}`;
+  if (live) $('native-frame').src = `./api/${pipette?'pipette/':''}frame.png?t=${Date.now()}`;
 }
 async function request(route, body) {
-  const r = await fetch(`./api/${route}`, body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {cache:'no-store'});
+  const r = await fetch(`./api/${pipette?'pipette/':''}${route}`, body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {cache:'no-store'});
   if (!r.ok) { const data = await r.json().catch(() => ({})); throw new Error(data.error || `Request failed (${r.status})`); }
   return r.json();
 }
@@ -43,13 +44,13 @@ $('native-export').onclick = async () => {
 };
 try {
   const s = await request('state');
-  if (s.project !== 'AutoBio') throw new Error('No AutoBio server');
+  if (s.project !== 'AutoBio'||s.task!==(pipette?'pipette':'thermal_cycler_close')) throw new Error('No AutoBio server');
   live = true; $('mode').textContent = 'Live native environment';
   $('reference-video').hidden = true; $('native-frame').hidden = false;
   $('connection').textContent = 'Connected to the local MuJoCo server. Every action updates the original scene.';
   $('native-export').textContent = 'Export current run'; $('native-seed').value=s.seed; render(s);
 } catch {
   $('connection').textContent = 'Reference replay · Start the local server below to operate a new simulation.';
-  try { const r = await fetch('./records/autobio-reference-seed17.json'); if(!r.ok) throw new Error(); reference=await r.json(); render(reference); }
+  try { const r = await fetch(pipette?'./records/autobio-pipette-reference-seed17.json':'./records/autobio-reference-seed17.json'); if(!r.ok) throw new Error(); reference=await r.json(); render(reference); }
   catch { $('native-feedback').textContent='Reference record unavailable. Reload to try again.'; }
 }

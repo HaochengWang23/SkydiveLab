@@ -2,17 +2,11 @@
 
 **Scientific environments for screen-operating agents.**
 
-SkydiveLab collects existing scientific simulation projects and connects selected tasks to a shared browser interface. It is inspired by [Awesome Skydive Robotics](https://github.com/LambdaHumanoid/Awesome-skydive-robotics).
+SkydiveLab collects existing scientific simulation projects and connects selected tasks to a shared browser interface.
 
-Two adapters connect **AutoBio’s thermal cycler manipulation** and **seven LabOSBench instrument workflows**. A small independent optical-assay sandbox provides three additional browser tasks. The project directory tracks seven scientific environments.
+The platform connects **AutoBio’s dual-arm pipetting and thermal cycler manipulation**, **seven LabOSBench instrument workflows**, and **three portable robot tasks from LabUtopia and Labimus**. A small independent optical-assay sandbox provides three additional browser tasks. The project directory tracks seven scientific environments.
 
-The results page reports task completion, subtask completion, wall time and input counts. Published records currently show development checks; official Skydive trials are still to come.
-
-[Live website](https://haochengwang23.github.io/SkydiveLab/) · [Task results](https://haochengwang23.github.io/SkydiveLab/benchmark.html) · [Source repository](https://github.com/HaochengWang23/SkydiveLab) · [Agent options and speed](docs/AGENT_OPTIONS.md)
-
-![Original EDS instrument workbench: spectrum, sample and composition table](dist/media/eds-workbench.png)
-
-*MyScope / LabOSBench instrument interface during a developer walkthrough.*
+The results page reports task completion, subtask completion, wall time and input counts. Actual Skydive-service trials through the Freefall client have passed bottle pickup using direction/gripper buttons and, separately, skill buttons. Reference controller and development checks remain separately labeled.
 
 ## Try the website
 
@@ -25,9 +19,22 @@ npm start
 
 Open the AutoBio workbench to watch the real simulation recording and download its reference record. Use the directory filters to inspect connected, planned and watched projects. The optical sandbox runs entirely in the browser.
 
-For GitHub Pages or another static host, publish the contents of `dist/`. The main application uses relative links. For instrument pages under a GitHub Pages project path, build with `python3 scripts/build_instruments.py --base-path /SkydiveLab`; the builder rebases original instrument asset paths. For domain-root hosting, omit `--base-path`.
+For GitHub Pages or another static host, publish the contents of `dist/`. The main application uses relative links. Build original instrument pages for the target path with `python3 scripts/build_instruments.py --base-path /SkydiveLab`. Use no base-path argument for a domain-root site or localhost.
 
 `python3 scripts/package_source.py` generates a portable source ZIP under `dist/downloads/`, excluding downloaded environments, internal handoff notes and hosting identity. The website provides this ZIP as its code download.
+
+## Run LabUtopia and Labimus task ports
+
+```bash
+python3 scripts/setup_task_ports.py
+uv pip install --python .venv/bin/python -r adapters/task-ports/requirements.txt
+.venv/bin/python scripts/task_ports.py
+# http://127.0.0.1:8769/robots.html
+```
+
+Bottle pickup and beaker transport use positional criteria from LabUtopia. Balance preparation implements the first four operations of Labimus's published weighing workflow. All three use a locally authored MuJoCo lab, the Menagerie Panda arm and proximity-gated assisted grasps. They are task ports, not original upstream simulators or official benchmark scores. The balance reference currently fails during tare; the failed checks and collision error remain in its record. No powder or precise-mass weighing is implemented.
+
+The live interface offers a main camera, top view, gripper trail, direction buttons with 10/20/50 mm steps and a separate skill mode. Direction mode accepts only Cartesian moves, gripper open/close and Submit. It streams camera updates during each command and exports progress, simulation time, robot command count and operator metadata. `npm start` forwards robot and instrument requests to their running local bridges, keeping navigation on one origin. See [task port details](adapters/task-ports/README.md).
 
 ## Run scientific instrument tasks
 
@@ -43,7 +50,7 @@ For a static site with playable XRD and EDS pages, run `python3 scripts/build_in
 
 ## Task results
 
-Open `benchmark.html` to view published development records, import exported JSON and compare tasks. Imports stay in the browser. To summarize records offline:
+Open `benchmark.html` to view agent trials and development records, import exported JSON and compare tasks. Imports stay in the browser. To summarize records offline:
 
 ```bash
 npm run report -- evidence/labosbench-eds-development.json evidence/labosbench-xrd-development.json
@@ -51,7 +58,7 @@ npm run report -- evidence/labosbench-eds-development.json evidence/labosbench-x
 
 The summary groups by task version, operator, run type and assistance. Missing model telemetry stays missing. See [metric definitions](docs/METRICS.md) for optional call logs and reporting details.
 
-## Run the live AutoBio task
+## Run the live AutoBio tasks
 
 Tested on Ubuntu 20.04, Python 3.11 and MuJoCo 3.3.0 with EGL rendering. Requires a working OpenGL/EGL driver. This component runs locally; static hosting serves its reference video, not a remote MuJoCo session.
 
@@ -61,6 +68,9 @@ uv venv --python 3.11
 uv pip install --python .venv/bin/python -r adapters/autobio/requirements.txt
 .venv/bin/python scripts/autobio_bridge.py
 # http://127.0.0.1:8766/native.html
+# Dual-arm pipetting (separate terminal):
+.venv/bin/python scripts/autobio_pipette.py
+# http://127.0.0.1:8770/pipette.html
 ```
 
 The setup script downloads a SHA-256-checked source archive pinned to commit `08504213356cbfe9a82bcd33a43cd282945a45df`. It stores upstream files in ignored `.local/autobio/`. To use an existing download, pass `--archive /absolute/path/to/source.tar.gz`. Read the upstream terms before reusing third-party assets.
@@ -90,7 +100,7 @@ Generate a fresh native reference record and video:
 | `dist/media/autobio-reference-seed17.mp4` | Frames rendered from that native controller run |
 | `evidence/development-quantify-seed17.json` | Developer browser operation of the independent optical task; replayable |
 
-**Official Skydive trials have not been recorded.** Fixed controller demonstrations and developer browser checks are not autonomous agent scores. See [the trial protocol](docs/TRIAL_PROTOCOL.md) for reporting requirements and [agent quickstart](docs/AGENT_QUICKSTART.md) for task URLs and prompts.
+**Skydive service is connected through the unofficial Freefall v0.4.2 client.** The direction-control trial passed bottle pickup at seed 17 using 68 Cartesian/gripper commands in 121.97 seconds reset-to-submit. A separate skill-button trial passed with four robot skills and Submit. Both use proximity-gated grasp assistance, and the simulator pauses between commands. Each interface has one trial; no stable success rate or continuous-world real-time claim is made. See [the direction-control record](evidence/skydive-direct-pick-seed17.json) and [client details](docs/AGENT_OPTIONS.md). Fixed controller demonstrations and developer browser checks remain separate. See [the trial protocol](docs/TRIAL_PROTOCOL.md) for reporting requirements and [agent quickstart](docs/AGENT_QUICKSTART.md) for task URLs and prompts.
 
 ## Project directory
 
@@ -98,10 +108,10 @@ Generate a fresh native reference record and video:
 | --- | --- | --- |
 | LabOSBench | Seven instrument workflows connected | [Repository](https://github.com/Su-ISE-2001/LABOSBENCH) |
 | SafeLab | Watching code release | [Project](https://changwinde.github.io/SafeLab/) |
-| AutoBio | Thermal cycler task connected | [Repository](https://github.com/autobio-bench/AutoBio) |
-| LabUtopia | Adapter planned | [Repository](https://github.com/Rui-li023/LabUtopia) |
+| AutoBio | Dual-arm pipetting and thermal cycler connected | [Repository](https://github.com/autobio-bench/AutoBio) |
+| LabUtopia | Two MuJoCo task ports; native Isaac Sim environment under validation | [Repository](https://github.com/Rui-li023/LabUtopia) |
 | EmbodiedLab | Adapter planned | [Repository](https://github.com/HexaFuture/EmbodiedLab) |
-| Labimus | Watching for source release; project page checked December 16, 2026 | [Project](https://labimus.github.io/) |
+| Labimus | Balance preparation task port; reference currently incomplete | [Project](https://labimus.github.io/) |
 | LabDojo | Watching full simulator release; independent sandbox adapts public task themes | [Project repository](https://github.com/LabDojo/LabDojo) |
 
 The maintained catalog is `dist/catalog.json`. A directory listing does not imply a successful local installation or a measured agent result. Source availability changes; each entry records its check date.
@@ -120,6 +130,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for adding projects, adapters and trial r
 
 ## 中文
 
-这是面向 Skydive 等屏幕代理的科学场景集合与测试平台。首版接入 AutoBio 原生热循环仪关盖任务、LabOSBench 四类仪器的七个工作流，以及三个独立浏览器试验任务。结果页支持任务完成情况、步骤完成度、用时和输入次数统计，支持导入与导出运行记录。
+这是面向 Skydive 等屏幕代理的科学场景集合与测试平台。当前接入 AutoBio 原生双臂移液与热循环仪关盖任务、LabOSBench 四类仪器的七个工作流、LabUtopia 抓瓶与搬运烧杯任务移植、Labimus 天平准备任务移植，以及三个独立浏览器试验任务。结果页支持任务完成情况、步骤完成度、用时和输入次数统计，支持导入与导出运行记录。
 
-目前还没有官方 Skydive 实测成绩。参考控制器、开发者操作和自主代理实验必须分别记录。其他项目先进入目录，再逐步接入。目标是可持续维护的小规模首发，不把目录条目冒充已完成的接入。
+已通过 Freefall v0.4.2 客户端接入实际 Skydive 服务，分别完成方向按钮和技能按钮抓瓶实测。方向模式使用 68 条移动／夹爪指令，约两分钟完成。两种模式均有抓取辅助，指令间仿真暂停，当前每种模式各一轮。参考控制器、开发者操作和自主代理实验分别记录。其他项目先进入目录，再逐步接入。目标是可持续维护的小规模首发，不把目录条目冒充已完成的接入。

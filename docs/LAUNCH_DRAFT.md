@@ -38,7 +38,7 @@ Label the instrument footage as a developer walkthrough and the AutoBio recordin
 ## Still needed before announcing an agent result
 
 - Actual operator recording and its original exported run.
-- Public repository: https://github.com/HaochengWang23/SkydiveLab (initial source release).
+- Public GitHub repository destination and publication.
 - Replace local/private preview links with the final public URLs in the announcement.
 
 This is a draft for review, not a post that has been sent or published on social media.

@@ -25,4 +25,4 @@ Official Skydive trials have not been recorded. The native task exposes high-lev
 
 ## Attribution
 
-AutoBio provides the connected scene and checker. Public LabDojo descriptions inform the independent sandbox. Awesome Skydive Robotics inspires the collection format. See THIRD_PARTY_NOTICES.md.
+AutoBio provides the connected scene and checker. Public LabDojo descriptions inform the independent sandbox. See THIRD_PARTY_NOTICES.md.

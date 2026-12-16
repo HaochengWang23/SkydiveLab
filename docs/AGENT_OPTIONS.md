@@ -1,6 +1,6 @@
 # Agent options and speed
 
-Checked on December 16, 2026. These are integration candidates, not agents behind the published developer records.
+Checked on December 16, 2026. The actual Skydive service has now passed skill-button and direction-control scientific trials through the Freefall client. Additional options remain integration candidates.
 
 ## Keep the task layer separate
 
@@ -12,7 +12,7 @@ Official OpenAI documentation describes Skydive as observing live screen video a
 
 | Candidate | What the upstream project describes | First-release use |
 | --- | --- | --- |
-| [colonelpanic8/freefall](https://github.com/colonelpanic8/freefall) | Unofficial Rust client for the actual Skydive WebRTC protocol, with Linux/Windows/Android support. Requires an account with Skydive access; service is undocumented. | First candidate for testing the original realtime service on Linux. Release v0.4.2 failed to load on this Ubuntu 20.04 host: missing PipeWire library and GLIBC 2.35 required versus host 2.31. Account access is not verified. |
+| [colonelpanic8/freefall](https://github.com/colonelpanic8/freefall) | Unofficial Rust client for the actual Skydive WebRTC protocol, with Linux/Windows/Android support. Requires an account with Skydive access; service is undocumented. | Verified v0.4.2 with a private GLIBC 2.35 / PipeWire runtime on Ubuntu 20.04, isolated X11 display and existing signed-in account. Synthetic screen test and a scientific bottle-pickup task both passed against the actual service. |
 | [saadkamal/opensky](https://github.com/saadkamal/opensky) | Cross-platform desktop app with several providers; Gemini Live supports ongoing audio and screen updates. Its own timings use different start/end points from official Skydive. | Backup agent if original Skydive access is unavailable; requires a suitable configured provider. |
 | [walidboulanouar/freefall](https://github.com/walidboulanouar/freefall) | A separate, same-name project: model-independent planner/decider/executor design, focused on macOS, Linux/Windows previews. | Architecture reference. Its available Linux package did not run on this Ubuntu 20.04 host during the earlier probe. |
 | [icodehq/icode-dive](https://github.com/icodehq/icode-dive) | Cross-platform Go/Electron agent with generic model endpoints and local run logs. The documented control loop uses screenshots per step. | Useful for a basic runnable agent, without assuming official realtime speed. |
@@ -27,12 +27,26 @@ Project descriptions above are upstream claims, not our performance validation. 
 
 Use the same task version and initial condition when comparing operators. Record load/setup separately when claiming reaction speed. Keep failures and waits visible. The first release can focus on actual task demonstrations and add measured latency once a real operator is connected.
 
-## Practical order
+## Verified scientific trial
 
-Finish the public task platform, then check the Linux realtime client in an isolated session. Verify compatibility and account access before attempting a scientific task. If that route cannot be made usable quickly, configure Opensky with an available provider. Do not rebuild a desktop agent from scratch for this release.
+[Record](../evidence/skydive-labutopia-pick-seed17.json), [goal prompt](../dist/prompts/skydive-bottle-pick.txt), and [original-speed screen clip](../dist/media/skydive-labutopia-pick-seed17.mp4).
 
-## Shared client check
+The client received screen video and clicked five visible controls: four robot skills and Submit. The task port reported a 168.61 mm bottle lift and success. No person intervened during the run, and the prompt did not give the skill sequence. The 16-second clip begins before the service connection and retains the full task interaction without cuts or speed changes. The client connection remained open until its 70-second cap; that cap is not the task duration.
 
-The verified v0.4.2 archive loaded no live session: `--version` exited at the dynamic loader. `readelf` confirms a GLIBC 2.35 requirement. Installing PipeWire alone would not resolve the host mismatch. See [machine-readable result](../evidence/freefall-linux-compatibility.json). The next client check should reuse an isolated compatible runtime with the parallel G1-D project, rather than duplicate an installation or change the host libraries.
+The record wall time is **45.28 seconds from environment reset to submission**, including browser/client startup. Service command batches arrived about 3.44, 5.72, 7.83, 9.22 and 11.22 seconds after client launch. These are arrival timestamps, not inference latency or observation-to-action latency. No model ID or model-call telemetry was exposed.
+
+This trial used high-level skills and proximity-gated grasp assistance. It establishes a working Skydive-service integration, not Cartesian spatial reasoning or a stable success rate. Direction controls are available for a separate test.
+
+The launcher flags were `--mode linux --transport rust --no-mic --no-overlay --no-planner --timeout 70 --prompt "<goal>" --trace "<private file>"`. The model, capture and input implementation come from the upstream client; SkydiveLab supplies the scientific interface and evaluator. Keep service traces and account information private. See the [compatibility result](../evidence/freefall-linux-compatibility.json).
+
+`official_skydive: false` on these records denotes that the **official desktop client was not used**. The additional service field identifies the actual OpenAI Skydive service, and `official_client: false` explicitly identifies the unofficial Freefall client. Do not interpret client provenance as a model identity claim.
 
 For shared reports keep `metadata.operator`, `trial_kind`, `assistance` and `official_skydive`; add `client`, `client_version` and the actual `model`/`service` when known. Robot command counts and browser clicks remain separate quantities. Action gaps are not model inference time.
+
+## Direction-control trial
+
+The separate [direction-control record](../evidence/skydive-direct-pick-seed17.json) passed at seed 17: **68 Cartesian / gripper commands, 139.26 mm lift, 121.97 seconds reset-to-submit and 116.262 seconds first-action-to-submit**. The service selected the directions and step sizes from main/top camera views, retried after empty grasps and submitted without human intervention. The fixed-wrist inverse-kinematics controller still executes each Cartesian command and uses proximity-gated grasp assistance.
+
+The simulator advances during each command and pauses between commands. This is a screen-feedback direction-control test, not a continuous-world realtime-control benchmark. Service input requests are preserved separately from robot commands and model calls: the trace contains 77 click commands, including step selection and clicks that did not produce a robot action. Input-to-video NTP timestamps were zero in this client trace, so reaction latency cannot be recovered reliably.
+
+Watch the [complete 1× recording](../dist/media/skydive-direct-pick-seed17-1x.mp4), [3× preview](../dist/media/skydive-direct-pick-seed17-3x.mp4) and [goal/interface prompt](../dist/prompts/skydive-direct-bottle-pick.txt). No movement sequence or target coordinates were supplied. One trial is not a success-rate estimate.

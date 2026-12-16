@@ -1,6 +1,18 @@
 // Shared by the browser dashboard and the offline report command.
 const finite = x => typeof x === 'number' && Number.isFinite(x) && x >= 0;
 export function summarizeRun(record) {
+  if (record?.schema === 'skydive-lab.task-port.v1') {
+    const m=record.metadata, checks=record.checks;
+    if(!record.run_id||!record.task||!m?.operator||!record.sealed||!finite(record.wall_s)||!finite(record.sim_s)||!Array.isArray(record.history)||!Array.isArray(checks)||!checks.length||checks.some(c=>typeof c.passed!=='boolean')||typeof record.success!=='boolean')throw new Error('Incomplete robot task record');
+    if(record.success!==checks.every(c=>c.passed))throw new Error('Outcome and checks disagree');
+    if(!['development','agent_trial','human_trial'].includes(m.trial_kind))throw new Error('Unknown run type');
+    if(record.upstream_native!==false||record.implementation!=='mujoco-task-port')throw new Error('Invalid task port provenance');
+    return {run_id:record.run_id,task_id:record.task,operator:m.operator,trial_kind:m.trial_kind,official_skydive:m.official_skydive===true,
+      service:m.service||null,client:m.client||null,control_mode:record.control_mode||'skills',upstream_commit:record.task_source_revision,implementation:'mujoco-task-port',implementation_sha256:record.implementation_sha256,
+      assistance:m.assistance||'Not recorded',success:record.success,passed:checks.filter(c=>c.passed).length,required:checks.length,
+      wall_s:record.wall_s,sim_s:record.sim_s,robot_commands:record.history.filter(e=>e.action!=='submit').length,
+      clicks:null,keydowns:null,input_events:null,model_calls:null,model_latency_s:null,input_tokens:null,output_tokens:null};
+  }
   if (record?.schema !== 'skydive-lab.instrument-run.v1') throw new Error('Unsupported instrument record');
   const e = record.evaluation, m = record.metadata;
   if (!record.run_id || !record.task_id || !m?.operator || !Array.isArray(record.events) ||
@@ -34,18 +46,19 @@ export function groupRuns(runs) {
   const groups=new Map();
   for(const r of runs){
     // Different task versions, operators and assistance conditions stay separate.
-    const key=JSON.stringify([r.task_id,r.operator,r.trial_kind,r.official_skydive,r.upstream_commit,r.assistance]);
+    const key=JSON.stringify([r.task_id,r.operator,r.trial_kind,r.official_skydive,r.upstream_commit,r.assistance,r.implementation,r.implementation_sha256,r.control_mode,r.service,r.client]);
     if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);
   }
   return [...groups.values()].map(rows=>({task_id:rows[0].task_id,operator:rows[0].operator,
     trial_kind:rows[0].trial_kind,official_skydive:rows[0].official_skydive,
-    upstream_commit:rows[0].upstream_commit,assistance:rows[0].assistance,
+    upstream_commit:rows[0].upstream_commit,assistance:rows[0].assistance,implementation:rows[0].implementation,implementation_sha256:rows[0].implementation_sha256,
     attempts:rows.length,successes:rows.filter(r=>r.success).length,
     success_rate:rows.filter(r=>r.success).length/rows.length,
     check_fraction:rows.reduce((s,r)=>s+r.passed/r.required,0)/rows.length,
     median_wall_s:median(rows.map(r=>r.wall_s)),
     median_success_wall_s:median(rows.filter(r=>r.success).map(r=>r.wall_s)),
-    median_clicks:median(rows.map(r=>r.clicks)),median_keydowns:median(rows.map(r=>r.keydowns)),
+    median_clicks:rows.every(r=>finite(r.clicks))?median(rows.map(r=>r.clicks)):null,median_keydowns:rows.every(r=>finite(r.keydowns))?median(rows.map(r=>r.keydowns)):null,
+    median_robot_commands:rows.every(r=>finite(r.robot_commands))?median(rows.map(r=>r.robot_commands)):null,median_sim_s:rows.every(r=>finite(r.sim_s))?median(rows.map(r=>r.sim_s)):null,
     median_model_calls:rows.every(r=>r.model_calls!==null)?median(rows.map(r=>r.model_calls)):null,
     median_model_latency_s:rows.every(r=>r.model_latency_s!==null)?median(rows.flatMap(r=>r.model_latency_s)):null}));
 }

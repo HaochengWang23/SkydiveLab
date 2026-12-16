@@ -8,12 +8,12 @@
       "category": "Biology & instruments",
       "status": "native",
       "status_label": "Native task connected",
-      "description": "MuJoCo laboratory manipulation with a browser interface for the thermal cycler task.",
-      "tasks": "Thermal cycler lid closure; upstream also includes pipetting and instrument manipulation.",
+      "description": "Original MuJoCo dual-arm pipetting and thermal cycler manipulation through a browser interface.",
+      "tasks": "Dual-arm pipetting and thermal cycler lid closure.",
       "scope": "Original physics + controller + grader. Local live interface; hosted reference video.",
       "source": "https://github.com/autobio-bench/AutoBio",
       "website": "https://github.com/autobio-bench/AutoBio",
-      "demo": "./native.html",
+      "demo": "./pipette.html",
       "checked": "2026-12-16"
     },
     {
@@ -34,14 +34,15 @@
       "id": "labutopia",
       "name": "LabUtopia",
       "category": "Chemistry & manipulation",
-      "status": "planned",
-      "status_label": "Adapter planned",
-      "description": "High-fidelity scientific laboratory simulation and a hierarchical task benchmark.",
-      "tasks": "Grasping, placing, pouring, shaking and instrument operations.",
-      "scope": "Public upstream source. Screen interface and local integration have not been validated here.",
+      "status": "ported",
+      "status_label": "Two MuJoCo task ports",
+      "description": "Scientific robot tasks for bottle pickup and beaker transport.",
+      "tasks": "Two task ports with positional criteria from the public LabUtopia controllers.",
+      "scope": "Local MuJoCo scene and Panda controller; original Isaac Sim environment installation is being tested separately.",
       "source": "https://github.com/Rui-li023/LabUtopia",
       "website": "https://rui-li023.github.io/labutopia-site/",
-      "checked": "2026-12-16"
+      "checked": "2026-12-16",
+      "demo": "./robots.html?task=labutopia-pick"
     },
     {
       "id": "embodiedlab",
@@ -60,14 +61,15 @@
       "id": "labimus",
       "name": "Labimus",
       "category": "Dexterous chemistry",
-      "status": "watch",
-      "status_label": "Watching source release",
+      "status": "ported",
+      "status_label": "Balance preparation task port",
       "description": "Humanoid dexterous manipulation in a chemical laboratory, including a solid weighing workflow.",
-      "tasks": "Balance doors, tare, tool pickup, powder scooping and weighing.",
-      "scope": "Project and paper are public. No source repository link found on the checked project page.",
+      "tasks": "Balance door, weighing boat placement and tare; preparation subset of the published workflow.",
+      "scope": "Local MuJoCo scene and Panda controller. Reference run currently incomplete. Original Labimus simulator source is not available from the checked project page.",
       "source": null,
       "website": "https://labimus.github.io/",
-      "checked": "2026-12-16"
+      "checked": "2026-12-16",
+      "demo": "./robots.html?task=labimus-balance"
     },
     {
       "id": "labdojo",

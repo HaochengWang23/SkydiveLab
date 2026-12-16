@@ -30,7 +30,7 @@ The instrument frontend supplies the checker report. Records are browser-reporte
 3. Open `benchmark.html` and import one or more files. Imports stay in memory in that browser tab. Reload restores only the published set. Export the summary to retain the comparison.
 4. To publish a record, copy the reviewed original JSON into `dist/records/` and add its relative URL to `dist/records/index.json`.
 
-The default instrument export has `metadata.official_skydive: false`. Only set this true in an annotated copy when an actual official Skydive run has been recorded. Preserve the original export and record the application/model version and recording location. Do not relabel developer runs.
+The default instrument export has `metadata.official_skydive: false`. Only set this true in an annotated copy when a run through the official Skydive desktop client has been recorded. A Freefall trial keeps this false and records service and client separately. Preserve the original export and record the application/model version and recording location. Do not relabel developer runs.
 
 ## Optional model log
 
@@ -51,3 +51,13 @@ This is a format example, not measured data. Real telemetry should retain the pr
 ## References
 
 [OSWorld-Human](https://github.com/WukLab/osworld-human) is an efficiency-focused computer-use benchmark. [RoboDive](https://github.com/OpenDCAI/Robodive) publishes task success and execution-time comparisons alongside demonstrations. These inform our choice of simple metrics; SkydiveLab does not reproduce their reported results.
+
+## Robot task records
+
+Task ports export `skydive-lab.task-port.v1` with the task source revision, local scene and controller hashes, control mode, assistance, seed, actions, checks, simulation time and sealed result. Direction mode and skill mode remain separate groups. Robot commands exclude Submit; they are not automatically counted as browser clicks. Public service traces may separately support actual mouse-input counts.
+
+Robot wall time starts at environment reset and freezes at Submit, including setup and pauses. New records additionally expose `first_action_at_wall_s` and `active_wall_s`; active control includes the waits and decisions between the first command and Submit. The first Skydive-service trial reports 45.28 seconds reset-to-submit, including browser/client startup, four robot commands and one Submit click. No reaction or inference latency is claimed.
+
+The original AutoBio dual-arm pipetting and thermal-cycler reference records retain their native schema and graders and are available alongside the videos; they are not silently converted into instrument/robot-port metrics.
+
+The direction-controlled Skydive trial reports 121.97 seconds reset-to-submit, 116.262 seconds active control and 68 Cartesian/gripper commands. It is a separate interface group from the skill-button trial. The client service trace contains 77 requested clicks; these include step selectors and clicks that did not lead to a robot action, and are kept in the evaluation annotation rather than conflated with instrument browser event counts.

@@ -6,9 +6,9 @@ Use the same visible task interface for humans and agents. The environment does 
 
 Start `npm start`, then open one of these URLs:
 
-- Unknown sample: `http://127.0.0.1:8765/?task=quantify&seed=17&view=lab#lab`
-- Serial dilution: `http://127.0.0.1:8765/?task=dilution&seed=17&view=lab#lab`
-- Instrument recovery: `http://127.0.0.1:8765/?task=recovery&seed=17&view=lab#lab`
+- Unknown sample: `http://127.0.0.1:8765/sandbox.html?task=quantify&seed=17&view=lab#lab`
+- Serial dilution: `http://127.0.0.1:8765/sandbox.html?task=dilution&seed=17&view=lab#lab`
+- Instrument recovery: `http://127.0.0.1:8765/sandbox.html?task=recovery&seed=17&view=lab#lab`
 
 Use a clean browser profile or start a new run. If an old session was restored, confirm the intended task and seed before starting the timed attempt. Record any reset. Give the operator the matching plain-text prompt in `dist/prompts/`, record the screen, then export the result. For a screen-only trial, the operator sees the rendered task interface; direct state/API/console access would change the interface level and must be reported.
 
@@ -44,4 +44,12 @@ A static build can also serve XRD and EDS at the hosted domain root. Run `python
 
 ## Report what actually ran
 
-Use `docs/TRIAL_PROTOCOL.md`. Record actual agent, model/application version when available, task, seed, wall time, simulated time, interface level, assistance and attempts. A developer-guided reference sequence is a development check. Only label a run official Skydive when it actually used official Skydive.
+Use `docs/TRIAL_PROTOCOL.md`. Record actual agent, model/application version when available, task, seed, wall time, simulated time, interface level, assistance and attempts. A developer-guided reference sequence is a development check. Use `service: OpenAI Skydive` for a verified actual service trial and record the client separately. The legacy `official_skydive` flag is true only for the official desktop client, not Freefall.
+
+## Direction-controlled scientific robot
+
+Start the task-port server and `npm start` as in README. Open `http://127.0.0.1:8765/robots.html?task=labutopia-pick&control=direct&view=focus`. Select Direction control if an earlier run is restored. Use 10/20/50 mm XYZ moves and gripper controls. The backend rejects high-level robot skills in direction mode. The main view, top view and gripper trail are visible to the operator. Proximity-gated grasp assistance is still used; report it.
+
+For an evaluator-prepared run, append `trial=1&operator=YOUR_AGENT&kind=agent_trial` after selecting the intended mode and seed. This hides reset, task selection and mode switching during the attempt. Start the actual screen agent separately and provide only the goal. A Linux Freefall example is documented in [Agent options](AGENT_OPTIONS.md).
+
+Dual-arm pipetting runs at `http://127.0.0.1:8770/pipette.html` after `.venv/bin/python scripts/autobio_pipette.py`. When using `npm start`, the shared navigation and proxy keep the page at `http://127.0.0.1:8765/pipette.html`.

@@ -10,7 +10,7 @@ A trial names the task, upstream version, interface, operator, model, seed, budg
 | `developer_browser` | Developer-operated or DOM-assisted browser QA |
 | `human_screen` | A human operating the visible interface |
 | `agent_screen` | A named autonomous agent acting through screenshots and ordinary mouse/keyboard input |
-| `official_skydive` | An actual official Skydive run; record available application/model identifiers |
+| `official_skydive` | A run through the official Skydive desktop client; record available application/model identifiers |
 
 These kinds must not be combined in one success-rate column. A single reference success is an integration check, not an estimate of agent performance.
 
@@ -30,3 +30,7 @@ AutoBio exposes high-level robot skills. Report this interface level alongside a
 The native export initially uses `unassigned` operator/trial fields. Copy the export and annotate metadata with the actual operator, trial kind and assistance. Do not change the action history, seed, grader result or source hash. Browser exports similarly need the operator and assistance identified before being published as a measured trial.
 
 A report should include: project/task, trial kind, actual agent/model/version, platform, interface level, seed list, per-run outcome, action budget, wall seconds, simulated seconds, interventions, record path, video path, verifier result and known limitations.
+
+Current instrument and robot-port exports encode `trial_kind` as `development`, `agent_trial` or `human_trial`. Fixed controller references are `development` with an explicit controller operator and assistance. `official_skydive` is a legacy client-provenance flag, not the trial kind: it remains false for the unofficial Freefall client even when `service` is `OpenAI Skydive`. Record `client`, `client_version`, `service` and the model identifier when exposed. Never invent a missing model ID.
+
+The first scientific Skydive-service record preserves the original export privately and adds public evaluation notes, the goal prompt, anonymized command timestamps and trace hashes in a separate `evaluation` field. The action history and checker output are unchanged. Its wall clock starts at environment reset; setup time is included and explicitly labeled. New robot-port records additionally record first-action time and active-control duration.

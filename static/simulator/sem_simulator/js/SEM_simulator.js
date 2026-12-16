@@ -29,8 +29,8 @@ if (!SAMPLE_CONFIG.length) {
         {
             id: "sample1",
             label: "sample1",
-            seImage: "/SkydiveLab/static/simulator/sem_simulator/images/simulator/SEM/wood_SE.jpg",
-            bseImage: "/SkydiveLab/static/simulator/sem_simulator/images/simulator/SEM/wood_BSE.jpg",
+            seImage: "/SkydivetoLab/static/simulator/sem_simulator/images/simulator/SEM/wood_SE.jpg",
+            bseImage: "/SkydivetoLab/static/simulator/sem_simulator/images/simulator/SEM/wood_BSE.jpg",
             chamberTopFrame: 76,
             scaleBarSize: 5.4,
             scaleBarUnit: 20

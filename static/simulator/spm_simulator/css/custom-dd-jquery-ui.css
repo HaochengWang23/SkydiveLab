@@ -183,7 +183,7 @@ a.ui-button:active,
 .ui-button:active,
 .ui-button.ui-state-active:hover {
     border: 1px solid #b9b0a4;
-    background: #f4f0ec url("/SkydiveLab/static/simulator/spm_simulator/images/simulator/APT/ui-bg_highlight-hard_100_f4f0ec_1x100.png") 50% 50% repeat-x;
+    background: #f4f0ec url("/SkydivetoLab/static/simulator/spm_simulator/images/simulator/APT/ui-bg_highlight-hard_100_f4f0ec_1x100.png") 50% 50% repeat-x;
     font-weight: 700;
     color: #7b664b;
     cursor: pointer;

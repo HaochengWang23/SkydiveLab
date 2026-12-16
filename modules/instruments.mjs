@@ -91,10 +91,17 @@ try{
   try{const r=await fetch('./api/labos/status');if(r.ok){const s=await r.json();live=s.project==='LabOSBench'&&s.commit===catalog.upstream_commit;available=s.instruments||[];if(live)backend='local';}}catch{}
   if(!live)try{const r=await fetch('./instrument-runtime.json');if(r.ok){const s=await r.json();live=s.upstream_commit===catalog.upstream_commit;available=s.instruments||[];if(live)backend='static';}}catch{}
   $('instrument-connection').textContent=live?`${backend==='local'?'Local adapter connected':'Browser instruments ready'} · ${available.length} instrument families available`:'Task directory · Start the local adapter for live instruments';
-  for(const t of catalog.tasks){const b=document.createElement('button');b.className='instrument-task';b.dataset.instrumentTask=t.id;
-    const family=document.createElement('span');family.textContent=t.instrument.toUpperCase();
-    const name=document.createElement('strong');name.textContent=t.name;
-    const label=document.createElement('small');label.textContent=`${t.required.length} checks · ${available.includes(t.instrument)?'Ready to run':'Local setup'}`;
-    b.append(family,name,label);b.onclick=()=>choose(t.id);$('instrument-picker').append(b);}
+  for(const family of [...new Set(catalog.tasks.map(x=>x.instrument))]){
+    const group=document.createElement('section');group.className='instrument-family';
+    const heading=document.createElement('h3');heading.className='family-code';heading.textContent=family.toUpperCase();
+    const workflows=document.createElement('div');workflows.className='family-workflows';
+    for(const task of catalog.tasks.filter(x=>x.instrument===family)){
+      const b=document.createElement('button');b.className='instrument-task';b.dataset.instrumentTask=task.id;
+      const name=document.createElement('strong');name.textContent=task.name;
+      const label=document.createElement('small');label.textContent=`${task.required.length} checks · ${available.includes(task.instrument)?'Ready to run':'Local setup'}`;
+      b.append(name,label);b.onclick=()=>choose(task.id);workflows.append(b);
+    }
+    group.append(heading,workflows);$('instrument-picker').append(group);
+  }
   choose(new URLSearchParams(location.search).get('task'));
 }catch(error){$('instrument-connection').textContent=error.message;}

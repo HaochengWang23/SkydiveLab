@@ -11,8 +11,8 @@ var canvas = document.getElementById('micrograph-canvas');
 var ctx = canvas.getContext('2d');
 let bufferC = document.createElement("canvas");
 let bufferCtx = bufferC.getContext("2d");
-let BSE_micrograph = "/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/micrograph.jpg";
-let colour_map = "/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/phases_colour.svg";
+let BSE_micrograph = "/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/micrograph.jpg";
+let colour_map = "/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/phases_colour.svg";
 var image = new Image();
 image.src = BSE_micrograph;
 var image_colour = new Image();
@@ -47,7 +47,7 @@ const i_promise_jpg = (path_str, id_str) => {
         console.error("Rejected!", error);
     });
 }
-i_promise_jpg(`/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/`, `img`);
+i_promise_jpg(`/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/`, `img`);
 // =======================  END END  ==================== //
 $(document).ready(function () {
     $(".modal-reconstruct").draggable();
@@ -324,13 +324,13 @@ $("#btn-label").click(() => {
     $("#info-area").html("The elements to be mapped can be selected as desired. Here they have been selected for you.");
     toogle_fn("#modal-area", "totally-hidden", true);
     if (analysis_mode == "area") {
-        $("#elements-div").css("background-image", "url(/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/elements_sum.jpg)");
+        $("#elements-div").css("background-image", "url(/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/elements_sum.jpg)");
         toogle_fn("#btn-maps", "btn-disabled", true);
         $('#btn-maps').prop('disabled', false);
     }
     if (analysis_mode == "point") {
         $("#label").html(element_labels);
-        $("#elements-div").css("background-image", "url(/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/elements_" + spectrum_id + ".jpg)");
+        $("#elements-div").css("background-image", "url(/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/elements_" + spectrum_id + ".jpg)");
         toogle_fn("#btn-semiquant", "btn-disabled", true);
         $('#btn-semiquant').prop('disabled', false);
     }
@@ -342,7 +342,7 @@ $("#btn-maps").click(() => {
     toogle_fn("#top-instructions", "top-instructions-on", true);
     $("#info-area").html("A number of small thumbnail images appear in the Minimised Maps window, including the scanning electron microscope image itself.<br>These maps use a grey scale or colour scale to display element concentrations.");
     toogle_fn("#modal-area", "totally-hidden", true);
-    $("#minimaps-div").css("background-image", "url(/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/minimaps.jpg)");
+    $("#minimaps-div").css("background-image", "url(/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/minimaps.jpg)");
     toogle_fn("#inner-minimaps", "totally-hidden", true);
     toogle_fn("#btn-maps", "btn-disabled", false);
     $('#btn-maps').prop('disabled', true);
@@ -364,8 +364,8 @@ $("#btn-elements").click(() => {
         toogle_fn("#mini-si", "map", true);
         toogle_fn("#mini-si", "mini-btn-invisible", false);
         toogle_fn("#mini-si", "mini-btn", true);
-        $("#elements-div").css("background-image", "url(/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/elements_no_Si.jpg)");
-        $("#minimaps-div").css("background-image", "url(/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/interest.jpg)");
+        $("#elements-div").css("background-image", "url(/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/elements_no_Si.jpg)");
+        $("#minimaps-div").css("background-image", "url(/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/interest.jpg)");
         toogle_fn("#btn-composite", "btn-disabled", true);
         $('#btn-composite').prop('disabled', false);
     } else {
@@ -376,8 +376,8 @@ $("#btn-elements").click(() => {
         toogle_fn("#mini-si", "map", false);
         toogle_fn("#mini-si", "mini-btn", false);
         toogle_fn("#mini-si", "mini-btn-invisible", true);
-        $("#elements-div").css("background-image", "url(/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/elements_sum.jpg)");
-        $("#minimaps-div").css("background-image", "url(/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/minimaps.jpg)");
+        $("#elements-div").css("background-image", "url(/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/elements_sum.jpg)");
+        $("#minimaps-div").css("background-image", "url(/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/minimaps.jpg)");
         toogle_fn("#btn-composite", "btn-disabled", false);
         $('#btn-composite').prop('disabled', true);
     }
@@ -390,9 +390,9 @@ $("#btn-composite").click(() => {
     toogle_fn("#top-instructions", "top-instructions-on", true);
     $("#info-area").html("A composite map combines the colour values of the maps to show multiple element concentrations in a single image.");
     toogle_fn("#modal-area", "totally-hidden", true);
-    $("#minimaps-div").css("background-image", "url(/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/minimaps-composite.jpg)");
-    $("#map-div").css("background-image", "url(/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/composite.jpg)");
-    $("#zoomed-img").attr("src", "/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/composite.jpg");
+    $("#minimaps-div").css("background-image", "url(/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/minimaps-composite.jpg)");
+    $("#map-div").css("background-image", "url(/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/composite.jpg)");
+    $("#zoomed-img").attr("src", "/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/composite.jpg");
     toogle_fn("#mini-composite", "mini-btn-invisible", true);
     toogle_fn("#mini-composite", "mini-btn", false);
     select_minimised("mini-composite");
@@ -418,51 +418,51 @@ $('.map').click(function (e) {
     let layered_image = "";
     switch (my_id) {
         case "mini-al":
-            layered_image = "/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/Al-map.jpg";
+            layered_image = "/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/Al-map.jpg";
             $("#map-title").html("Al K&#945;1");
             break;
         case "mini-ca":
-            layered_image = "/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/Ca-map.jpg";
+            layered_image = "/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/Ca-map.jpg";
             $("#map-title").html("Ca K&#945;1");
             break;
         case "mini-fe":
-            layered_image = "/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/Fe-map.jpg";
+            layered_image = "/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/Fe-map.jpg";
             $("#map-title").html("Fe K&#945;1");
             break;
         case "mini-mg":
-            layered_image = "/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/Mg-map.jpg";
+            layered_image = "/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/Mg-map.jpg";
             $("#map-title").html("Mg K&#945;1");
             break;
         case "mini-bse":
-            layered_image = "/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/bse.jpg";
+            layered_image = "/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/bse.jpg";
             $("#map-title").html("BSE Image");
             break;
         case "mini-na":
-            layered_image = "/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/Na-map.jpg";
+            layered_image = "/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/Na-map.jpg";
             $("#map-title").html("Na K&#945;1");
             break;
         case "mini-o":
-            layered_image = "/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/O-map.jpg";
+            layered_image = "/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/O-map.jpg";
             $("#map-title").html("O K&#945;1");
             break;
         case "mini-p":
-            layered_image = "/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/P-map.jpg";
+            layered_image = "/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/P-map.jpg";
             $("#map-title").html("P K&#945;1");
             break;
         case "mini-s":
-            layered_image = "/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/S-map.jpg";
+            layered_image = "/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/S-map.jpg";
             $("#map-title").html("S K&#945;1");
             break;
         case "mini-si":
-            layered_image = "/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/Si-map.jpg";
+            layered_image = "/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/Si-map.jpg";
             $("#map-title").html("Si K&#945;1");
             break;
         case "mini-ti":
-            layered_image = "/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/Ti-map.jpg";
+            layered_image = "/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/Ti-map.jpg";
             $("#map-title").html("Ti K&#945;1");
             break;
         case "mini-composite":
-            layered_image = "/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/composite.jpg";
+            layered_image = "/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/composite.jpg";
             $("#map-title").html("Composite");
             break;
         default:
@@ -476,7 +476,7 @@ $('#btn-semiquant').click(function (e) {
     toogle_fn("#top-instructions", "top-instructions-on", true);
     $("#info-area").html("The results in the table are from standardless semi-quantitative (semi-quant) analysis that only uses factory-calibrated matrix correction (e.g. ZAF correction).");
     toogle_fn("#modal-area", "totally-hidden", true);
-    $("#minimaps-div").css("background-image", "url(/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/semiquant_" + spectrum_id + ".jpg)");
+    $("#minimaps-div").css("background-image", "url(/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/semiquant_" + spectrum_id + ".jpg)");
     toogle_fn("#btn-semiquant", "btn-disabled", false);
     $('#btn-semiquant').prop('disabled', true);
 });
@@ -496,8 +496,8 @@ $('#bottom-right').click(function (e) {
         y_ranges.innerHTML = "";
         $("#label").html("");
         $("#bottom-right").css("cursor", "default");
-        $("#elements-div").css("background-image", "url(/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/elements.jpg)");
-        $("#minimaps-div").css("background-image", "url(/SkydiveLab/static/simulator/eds_simulator/images/simulator/microanalysis/minimaps_win.jpg)");
+        $("#elements-div").css("background-image", "url(/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/elements.jpg)");
+        $("#minimaps-div").css("background-image", "url(/SkydivetoLab/static/simulator/eds_simulator/images/simulator/microanalysis/minimaps_win.jpg)");
         clickable_bse_map = false;
     }
 });

@@ -29,7 +29,7 @@
      * 可选：你拍摄的 GT 图（建议与 SAVE 导出同尺寸 1024×726；否则会拉伸到该尺寸再比对）。
      * 有值时不再用「gt 平移 + 当前画布导出」生成 GT，只用于判分；拼图仍由 tileUrls 生成。
      */
-    gtExportImageUrl: "/SkydiveLab/static/simulator/sem_simulator/images/simulator/SEM/sem_gt_01.jpg"
+    gtExportImageUrl: "/SkydivetoLab/static/simulator/sem_simulator/images/simulator/SEM/sem_gt_01.jpg"
   };
 
   function loadImage(url, cb) {

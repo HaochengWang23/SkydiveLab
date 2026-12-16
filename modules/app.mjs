@@ -1,5 +1,5 @@
-import { LabSession, TASKS, VERSION, replay } from './engine.mjs?rev=20261216d';
-import { benchSVG, chartSVG } from './bench.mjs?rev=20261216d';
+import { LabSession, TASKS, VERSION, replay } from './engine.mjs?rev=20261217a';
+import { benchSVG, chartSVG } from './bench.mjs?rev=20261217a';
 const $ = id => document.getElementById(id);
 const escape = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let session, selected = 'A1', startedAt, metadata;

@@ -11,6 +11,7 @@
     "./records/labosbench-xrd-empty-check.json",
     "./records/labutopia-pick-port-seed17.json",
     "./records/labutopia-transport-port-seed17.json",
-    "./records/labimus-balance-port-seed17.json"
+    "./records/labimus-balance-port-seed17.json",
+    "./records/skydive-beaker-transport-seed17.json"
   ]
 }

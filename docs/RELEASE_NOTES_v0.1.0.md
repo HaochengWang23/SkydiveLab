@@ -13,10 +13,10 @@ Scientific robot tasks, instrument workflows and recorded screen-agent trials. T
 
 ## Measured examples
 
-Direction-controlled bottle pickup passed at seed 17: 68 robot commands, 121.97 seconds reset-to-submit and 139.26 mm lift. A separate skill-button run passed with four robot commands. Each interface currently has one trial. Full original-speed recording, clearly labeled 3× preview, goal prompts and JSON records are included.
+Direction-controlled bottle pickup passed at seed 17: 68 robot commands, 121.97 seconds reset-to-submit and 139.26 mm lift. A separate bottle skill-button run passed with four robot commands. Original AutoBio dual-arm pipetting also passed with eight robot commands and 14.23 simulated seconds. Each interface currently has one trial. Full original-speed recording, clearly labeled 3× preview, goal prompts and JSON records are included.
 
 ## Validation and limits
 
-Ten automated tests and site asset/link checks pass. Robot trials use proximity-gated grasp assistance and fixed-wrist inverse kinematics; simulation pauses between commands. Model inference/reaction latency and continuous-world realtime control are not measured. Native Isaac Sim LabUtopia visual integration remains incomplete, and the Labimus balance reference has failed checks. Original task ports and upstream environments are labeled separately.
+Eleven automated tests and site asset/link checks pass. Robot trials use proximity-gated grasp assistance and fixed-wrist inverse kinematics; simulation pauses between commands. Model inference/reaction latency and continuous-world realtime control are not measured. Native Isaac Sim LabUtopia visual integration remains incomplete, and the Labimus balance reference has failed checks. Original task ports and upstream environments are labeled separately.
 
 Before publication, align all release version fields, confirm the intended public audience and rebuild the source archive. See FIRST_RELEASE_CHECKLIST.md.

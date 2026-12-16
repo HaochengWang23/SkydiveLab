@@ -50,3 +50,9 @@ The separate [direction-control record](../evidence/skydive-direct-pick-seed17.j
 The simulator advances during each command and pauses between commands. This is a screen-feedback direction-control test, not a continuous-world realtime-control benchmark. Service input requests are preserved separately from robot commands and model calls: the trace contains 77 click commands, including step selection and clicks that did not produce a robot action. Input-to-video NTP timestamps were zero in this client trace, so reaction latency cannot be recovered reliably.
 
 Watch the [complete 1× recording](../dist/media/skydive-direct-pick-seed17-1x.mp4), [3× preview](../dist/media/skydive-direct-pick-seed17-3x.mp4) and [goal/interface prompt](../dist/prompts/skydive-direct-bottle-pick.txt). No movement sequence or target coordinates were supplied. One trial is not a success-rate estimate.
+
+## Original AutoBio dual-arm pipetting
+
+The [native pipette trial](../evidence/skydive-autobio-pipette-seed17.json) also passed via the same Skydive service and client: 8 original controller skills plus Submit, 14.23 simulated seconds, original stateful checker passed. The agent goal described the scientific task but did not provide a button sequence. No person intervened. The [1x screen recording](../dist/media/skydive-autobio-pipette-seed17-1x.mp4) preserves the complete interaction. The scene, liquid system, controllers and checker are original AutoBio components.
+
+The evaluator logged client-session lifetime including shutdown, but did not independently freeze task wall time at submission. That session lifetime is not used as task wall time. The dashboard leaves the time cell blank, while reporting original success and robot commands. This is a high-level skill trial, not another Cartesian spatial-control trial.

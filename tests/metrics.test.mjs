@@ -38,3 +38,9 @@ test('Skydive direction and skill trials keep their interfaces separate without 
  const rows=[summarizeRun(direct),summarizeRun(skills)];
  assert.equal(groupRuns(rows).length,2);assert.equal(rows[0].robot_commands,68);assert.equal(rows[0].service,'OpenAI Skydive');assert.equal(rows[0].control_mode,'direct');assert.equal(rows[0].clicks,null);assert.equal(rows[0].model_calls,null);assert.equal(rows[0].official_skydive,false);
 });
+
+test('native Skydive trial reports original success while unmeasured task wall time stays missing',async()=>{
+ const r=JSON.parse(await readFile('evidence/skydive-autobio-pipette-seed17.json','utf8'));
+ const s=summarizeRun(r);assert.equal(s.success,true);assert.equal(s.robot_commands,8);assert.equal(s.wall_s,null);assert.equal(groupRuns([s])[0].median_wall_s,null);assert.equal(s.model_calls,null);
+ assert.throws(()=>summarizeRun({...r,sealed:false}),/Incomplete native/);
+});

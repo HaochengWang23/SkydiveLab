@@ -44,7 +44,7 @@ $('export-summary').onclick=()=>{
   const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));const a=element('a','');a.href=url;a.download='skydive-lab-task-summary.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 try{
-  catalog=await (await fetch('./instruments.json')).json();const robots=await (await fetch('./robots.json')).json();catalog.tasks.push(...robots.tasks);
+  catalog=await (await fetch('./instruments.json')).json();const robots=await (await fetch('./robots.json')).json();catalog.tasks.push(...robots.tasks,{id:'autobio-pipette',name:'Dual-arm pipetting'},{id:'autobio-thermal_cycler_close',name:'Thermal cycler lid closure'});
   const manifest=await (await fetch('./records/index.json')).json();
   const settled=await Promise.allSettled(manifest.records.map(async url=>{const response=await fetch(url);if(!response.ok)throw new Error(url);const r=await response.json(),summary=summarizeRun(r);records.set(summary.run_id,{summary,url});}));
   const errors=settled.filter(r=>r.status==='rejected');$('benchmark-status').textContent=errors.length?`${errors.length} records could not be loaded.`:'Published records loaded. Import an export to inspect your own run.';render();

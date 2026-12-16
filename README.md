@@ -27,6 +27,8 @@ Skydive has completed reagent-bottle pickup through the actual OpenAI Skydive se
 
 Each interface currently has one trial at seed 17. These are working demonstrations, not a stable success-rate or speed comparison. Both use proximity-gated grasp assistance and inverse kinematics; simulation pauses between commands. Wall time includes setup. See [the actual client and test conditions](docs/AGENT_OPTIONS.md).
 
+The original **AutoBio dual-arm pipetting** task has also passed a Skydive trial: 8 robot skills, original checker passed, 14.23 simulated seconds. [Watch the original-speed run](dist/media/skydive-autobio-pipette-seed17-1x.mp4) · [Inspect the record](evidence/skydive-autobio-pipette-seed17.json). Its task wall time was not separately recorded and is left blank on the dashboard.
+
 ## Explore the tasks
 
 | Area | Available tasks | Implementation |

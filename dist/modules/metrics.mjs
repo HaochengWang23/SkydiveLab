@@ -1,6 +1,12 @@
 // Shared by the browser dashboard and the offline report command.
 const finite = x => typeof x === 'number' && Number.isFinite(x) && x >= 0;
 export function summarizeRun(record) {
+  if(record?.schema==='skydive-lab.native.v1') {
+    const m=record.metadata;
+    if(record.project!=='AutoBio'||!record.run_id||!record.task||!record.sealed||typeof record.native_success!=='boolean'||!finite(record.sim_s)||!Array.isArray(record.history)||!m?.operator||!['development','agent_trial','human_trial'].includes(m.trial_kind))throw new Error('Incomplete native task record');
+    return {run_id:record.run_id,task_id:`autobio-${record.task}`,operator:m.operator,trial_kind:m.trial_kind,official_skydive:m.official_skydive===true,service:m.service||null,client:m.client||null,control_mode:'skills',upstream_commit:record.upstream_commit,implementation:'autobio-native',implementation_sha256:record.implementation_sha256,assistance:m.assistance||'Not recorded',success:record.native_success,passed:record.native_success?1:0,required:1,wall_s:finite(record.wall_s)?record.wall_s:null,sim_s:record.sim_s,robot_commands:record.history.filter(e=>e.action!=='submit').length,clicks:null,keydowns:null,input_events:null,model_calls:null,model_latency_s:null,input_tokens:null,output_tokens:null};
+  }
+
   if (record?.schema === 'skydive-lab.task-port.v1') {
     const m=record.metadata, checks=record.checks;
     if(!record.run_id||!record.task||!m?.operator||!record.sealed||!finite(record.wall_s)||!finite(record.sim_s)||!Array.isArray(record.history)||!Array.isArray(checks)||!checks.length||checks.some(c=>typeof c.passed!=='boolean')||typeof record.success!=='boolean')throw new Error('Incomplete robot task record');
@@ -55,8 +61,8 @@ export function groupRuns(runs) {
     attempts:rows.length,successes:rows.filter(r=>r.success).length,
     success_rate:rows.filter(r=>r.success).length/rows.length,
     check_fraction:rows.reduce((s,r)=>s+r.passed/r.required,0)/rows.length,
-    median_wall_s:median(rows.map(r=>r.wall_s)),
-    median_success_wall_s:median(rows.filter(r=>r.success).map(r=>r.wall_s)),
+    median_wall_s:rows.every(r=>finite(r.wall_s))?median(rows.map(r=>r.wall_s)):null,
+    median_success_wall_s:rows.filter(r=>r.success).every(r=>finite(r.wall_s))?median(rows.filter(r=>r.success).map(r=>r.wall_s)):null,
     median_clicks:rows.every(r=>finite(r.clicks))?median(rows.map(r=>r.clicks)):null,median_keydowns:rows.every(r=>finite(r.keydowns))?median(rows.map(r=>r.keydowns)):null,
     median_robot_commands:rows.every(r=>finite(r.robot_commands))?median(rows.map(r=>r.robot_commands)):null,median_sim_s:rows.every(r=>finite(r.sim_s))?median(rows.map(r=>r.sim_s)):null,
     median_model_calls:rows.every(r=>r.model_calls!==null)?median(rows.map(r=>r.model_calls)):null,

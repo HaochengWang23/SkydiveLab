@@ -1,3 +1,4 @@
+const nativeParameters=new URL(location.href).searchParams;document.body.classList.toggle('native-focus',nativeParameters.get('view')==='focus');
 const pipette=document.body.dataset.nativeTask==='pipette';
 const $ = id => document.getElementById(id);
 let live = false, busy = false, state, reference;

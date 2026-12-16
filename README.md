@@ -8,7 +8,7 @@
   <p><sub>v0.1.1 · Open scientific task platform</sub></p>
 </div>
 
-[![Skydive completes beaker pickup, transport, placement and withdrawal](dist/media/beaker-transport-preview.jpg)](dist/media/beaker-transport-preview.mp4)
+[![Skydive dual-arm pipetting: hold the tube, aspirate and withdraw](dist/media/dual-arm-pipetting-preview.jpg)](dist/media/dual-arm-pipetting-preview.mp4)
 
 SkydivetoLab lets screen-operating agents complete scientific tasks through the same visible controls a person uses. Choose a task, observe the cameras or instrument display, act, and export the result.
 

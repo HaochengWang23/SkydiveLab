@@ -8,7 +8,7 @@
   <p><sub>v0.1.1 · 开放科学任务平台</sub></p>
 </div>
 
-[![Skydive 烧杯抓取、搬运、放置与撤离完整任务链](dist/media/beaker-transport-preview.jpg)](dist/media/beaker-transport-preview.mp4)
+[![Skydive 双臂移液：夹持试管、吸液与撤离](dist/media/dual-arm-pipetting-preview.jpg)](dist/media/dual-arm-pipetting-preview.mp4)
 
 SkydivetoLab 让屏幕代理使用人也能操作的界面完成科学任务：选择场景，观察相机或仪器画面，执行操作，再导出结果。
 
@@ -35,7 +35,7 @@ SkydivetoLab 让屏幕代理使用人也能操作的界面完成科学任务：�
 
 原始 **LabOSBench EDS 点分析**流程也已实测通过：所选任务的 4 项检查全部完成，6 次仪器界面点击，从开始到提交用时 7.72 秒。[观看录像](dist/media/skydive-eds-point-1x.mp4) · [查看记录](evidence/skydive-eds-point.json)。本轮保留原界面的可见教程提示，覆盖点分析，不包含完整元素面扫描流程。
 
-原始 **AutoBio 热循环仪关盖**任务也已实测通过：7 个机器人技能动作加提交，原始检查器通过，仿真用时 21.2 秒。[观看录像](dist/media/skydive-autobio-thermal-seed17-1x.mp4) · [查看记录](evidence/skydive-autobio-thermal-seed17.json)。五个演示场景现已包含 Skydive 实测，新增烧杯抓取、搬运、放置与撤离的完整任务链。
+原始 **AutoBio 热循环仪关盖**任务也已实测通过：7 个机器人技能动作加提交，原始检查器通过，仿真用时 21.2 秒。[观看录像](dist/media/skydive-autobio-thermal-seed17-1x.mp4) · [查看记录](evidence/skydive-autobio-thermal-seed17.json)。五个演示场景现已包含 Skydive 实测，新增烧杯搬运任务。
 
 ## 现有哪些任务
 

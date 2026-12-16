@@ -114,3 +114,5 @@ Object.assign(zh,{'BROWSER EXPERIMENTS':'浏览器实验','LabOSBench · Origina
 Object.assign(zh,{'Close this unfinished run? Submit and export it first to keep a record.':'关闭尚未完成的运行？如需保留记录，请先提交并导出。'});
 
 Object.assign(zh,{'Original screen recording':'原始实测录屏','Original recording':'原始录像','Skydive command replay':'Skydive 指令动作回放','2× reference preview · Partial workflow':'2 倍速参考预览 · 未完整通过','Motion replay of logged commands · Agent waiting omitted. Start the local server for new actions.':'按记录指令回放动作，省略代理等待。执行新动作需要启动本机服务。'});
+
+Object.assign(zh,{'DUAL-ARM PIPETTING':'双臂移液','Dual-arm pipetting motion replay':'双臂移液动作回放','Hold the tube. Aspirate. Withdraw.':'夹持试管。吸液。撤离。','Original task passed':'原始任务检查通过','17 s · 60 fps motion replay of a recorded Skydive run':'17 秒 · 60 帧动作回放，来自真实 Skydive 运行'});

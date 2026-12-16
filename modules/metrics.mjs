@@ -1,0 +1,51 @@
+// Shared by the browser dashboard and the offline report command.
+const finite = x => typeof x === 'number' && Number.isFinite(x) && x >= 0;
+export function summarizeRun(record) {
+  if (record?.schema !== 'skydive-lab.instrument-run.v1') throw new Error('Unsupported instrument record');
+  const e = record.evaluation, m = record.metadata;
+  if (!record.run_id || !record.task_id || !m?.operator || !Array.isArray(record.events) ||
+      !finite(record.wall_s) || !Array.isArray(e?.required) || !e.required.length ||
+      !Array.isArray(e.passed) || typeof e.success !== 'boolean') throw new Error('Incomplete instrument record');
+  const required = [...new Set(e.required)];
+  const passed = required.filter(id => e.passed.includes(id));
+  if (e.success !== (passed.length === required.length)) throw new Error('Outcome and checks disagree');
+  if (!['development','agent_trial','human_trial'].includes(m.trial_kind)) throw new Error('Unknown run type');
+  const telemetry = record.telemetry;
+  const calls = Array.isArray(telemetry?.model_calls) ? telemetry.model_calls : null;
+  const callTimes = calls?.filter(c => finite(c.latency_s)).map(c => c.latency_s) || [];
+  const inputTokens = calls?.every(c=>Number.isInteger(c.input_tokens)&&c.input_tokens>=0) ? calls.reduce((s,c)=>s+c.input_tokens,0) : null;
+  const outputTokens = calls?.every(c=>Number.isInteger(c.output_tokens)&&c.output_tokens>=0) ? calls.reduce((s,c)=>s+c.output_tokens,0) : null;
+  return {run_id:record.run_id,task_id:record.task_id,operator:m.operator,
+    trial_kind:m.trial_kind || 'unassigned',official_skydive:m.official_skydive === true,
+    upstream_commit:record.upstream_commit,assistance:m.assistance || 'Not recorded',
+    success:e.success,passed:passed.length,required:required.length,wall_s:record.wall_s,
+    clicks:record.events.filter(x=>x.type==='click').length,
+    keydowns:record.events.filter(x=>x.type==='keydown').length,
+    input_events:record.events.length,
+    model_calls:calls?.length ?? null,model_latency_s:callTimes.length===calls?.length ? callTimes : null,
+    input_tokens:inputTokens,output_tokens:outputTokens};
+}
+export function median(values) {
+  if (!values.length) return null;
+  const v=[...values].sort((a,b)=>a-b), n=v.length;
+  return n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2;
+}
+export function groupRuns(runs) {
+  const groups=new Map();
+  for(const r of runs){
+    // Different task versions, operators and assistance conditions stay separate.
+    const key=JSON.stringify([r.task_id,r.operator,r.trial_kind,r.official_skydive,r.upstream_commit,r.assistance]);
+    if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);
+  }
+  return [...groups.values()].map(rows=>({task_id:rows[0].task_id,operator:rows[0].operator,
+    trial_kind:rows[0].trial_kind,official_skydive:rows[0].official_skydive,
+    upstream_commit:rows[0].upstream_commit,assistance:rows[0].assistance,
+    attempts:rows.length,successes:rows.filter(r=>r.success).length,
+    success_rate:rows.filter(r=>r.success).length/rows.length,
+    check_fraction:rows.reduce((s,r)=>s+r.passed/r.required,0)/rows.length,
+    median_wall_s:median(rows.map(r=>r.wall_s)),
+    median_success_wall_s:median(rows.filter(r=>r.success).map(r=>r.wall_s)),
+    median_clicks:median(rows.map(r=>r.clicks)),median_keydowns:median(rows.map(r=>r.keydowns)),
+    median_model_calls:rows.every(r=>r.model_calls!==null)?median(rows.map(r=>r.model_calls)):null,
+    median_model_latency_s:rows.every(r=>r.model_latency_s!==null)?median(rows.flatMap(r=>r.model_latency_s)):null}));
+}

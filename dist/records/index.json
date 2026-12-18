@@ -87,6 +87,15 @@
     "./records/model-20261218T200714-eds-point-r3-fead3d.json",
     "./records/model-20261218T200813-eds-area-maps-r3-714f2d.json",
     "./records/model-20261218T200917-sem-scan-r3-c83afe.json",
-    "./records/model-20261218T201120-xrd-scan-r3-0329d4.json"
+    "./records/model-20261218T201120-xrd-scan-r3-0329d4.json",
+    "./records/model-20261218T204910-sem-scan-r1-34e876.json",
+    "./records/model-20261218T205126-xrd-scan-r1-f3a730.json",
+    "./records/model-20261218T205304-sem-scan-r2-f3f1a5.json",
+    "./records/model-20261218T205504-xrd-scan-r2-003f93.json",
+    "./records/model-20261218T205652-sem-scan-r3-dbb402.json",
+    "./records/model-20261218T205911-xrd-scan-r3-28e39f.json",
+    "./records/development-20261218T204612-xrd-control-change-angle-d1cb27.json",
+    "./records/development-20261218T204804-xrd-control-omit-angle-5d708d.json",
+    "./records/development-20261218T204956-xrd-control-lower-bound-noop-26bffe.json"
   ]
 }

@@ -5,7 +5,7 @@
   <p>科学场景机器人任务、仪器操作与屏幕代理实测平台。</p>
   <p><a href="README.md">English</a> · <strong>简体中文</strong></p>
   <p><a href="https://haochengwang23.github.io/SkydivetoLab/">项目网站</a> · <a href="https://haochengwang23.github.io/SkydivetoLab/demos.html">演示</a> · <a href="docs/AGENT_QUICKSTART.md">运行代理</a> · <a href="docs/SETUP.md">安装说明</a></p>
-  <p><sub>v0.1.5 · 开放科学任务平台</sub></p>
+  <p><sub>v0.1.6 · 开放科学任务平台</sub></p>
 </div>
 
 [![Skydive 双臂移液：夹持试管、吸液与撤离](dist/media/dual-arm-pipetting-preview.jpg)](dist/media/dual-arm-pipetting-preview.mp4)
@@ -111,5 +111,7 @@ npm run report -- evidence/skydive-direct-pick-seed17.json
 ### 其他模型接口
 
 新增 **26 次真实 CLI 代理尝试**（请求标识 Terra、Sol、Luna），与另外冻结的 12 轮 Skydive 仪器测评对照。CLI 中 21 次有可计分结果、5 次为基础设施错误；Luna 限流后剩余 10 个计划单元未运行。各可计分系统的 EDS 两任务均为 3/3；SEM 分别为 Skydive 0/3、Terra 1/2（另 1 次接口错误）、Sol 3/3；XRD 分别为 0/3、0/1（另 2 次接口错误）、0/3。这是小样本代理系统比较，不能当作基础模型排名。[协议、局限与完整尝试账本](docs/evaluation/CLI_COMPARISON_20261219.md)。
+
+另外完成 **六轮静态流程说明条件实测**：保持相同 Sol 请求标识和 180 秒协议，SEM 为 3/3，XRD 从仅目标条件的 0/3 变为说明条件的 3/3。说明在基线失败分析后编写、在新增测评前冻结，属于了解任务后的顺序探索对照，不是未见任务证据或 ScienceCUA 复现。[结果、说明及完整原始录像](docs/evaluation/STATIC_NOTES_20261219.md)。三组 [XRD 脚本对照](docs/evaluation/XRD_S4_AUDIT_20261219.md) 验证了 S4 不能证明角度真的改变。CLI 合计 32 次尝试，其中 27 次可计分、5 次基础设施错误。
 
 Responses / 兼容 Chat 测评程序也已实现并联调；API 模型与 ScienceCUA 运行仍待可用余额，模拟联调不计分。参见[接口配置](docs/evaluation/MODEL_API_SETUP.md)。静态提示对照不作为 ScienceCUA 方法复现。

@@ -38,10 +38,17 @@ def collect(cohort,closure=None):
         if raw.get('trial_kind')!='agent_trial':raise ValueError('Non-evaluation attempt in matrix')
         if raw.get('harness_sha256')!=plan['implementation_sha256']['scripts/run_api_trial.py']:
             raise ValueError('Runner differs from frozen implementation')
+        for key in ['budget_s','max_requests','max_output_tokens','reasoning_effort','input_driver','viewport','agent_method']:
+            if key in plan and raw.get(key)!=plan[key]:
+                raise ValueError('Attempt differs from frozen setting: '+key)
+        expected_notes=plan.get('guidance_sha256_by_task',{}).get(raw['task_id'])
+        if expected_notes and (raw.get('guidance')!='static-notes' or raw.get('guidance_sha256')!=expected_notes):
+            raise ValueError('Attempt differs from frozen guidance')
         row={k:raw.get(k) for k in ['attempt_id','task_id','repeat','model_requested','provider',
              'agent_method','cohort','task_revision','budget_s','max_requests','max_output_tokens',
              'reasoning_effort','conversation_history','input_driver','status','outcome','requests',
-             'agent_wall_s','session_wall_s','stop_reason','error_kind','http_status']}
+             'agent_wall_s','session_wall_s','stop_reason','error_kind','http_status',
+             'guidance','guidance_sha256','prompt_sha256','human_interventions','screen_only']}
         if raw['status']=='infrastructure_error':
             if raw['outcome'] is not None:raise ValueError('Infrastructure failure has invented outcome')
         elif raw['status'] not in ['submitted','unsubmitted'] or type(raw['outcome']) is not bool:
@@ -65,6 +72,7 @@ def collect(cohort,closure=None):
             if record['task_id']!=raw['task_id'] or record['evaluation']['success']!=raw['outcome']:
                 raise ValueError('Record and manifest disagree')
             record['metadata']['operator']=raw['agent_method']+' / '+raw['model_requested']
+            if raw.get('guidance')=='static-notes':record['metadata']['operator']+=' / static-notes'
             name='model-'+raw['attempt_id']+'.json';encoded=json.dumps(record,indent=2,ensure_ascii=False)+'\n'
             records[name]=encoded;row['record_url']='./records/'+name
             row['record_sha256']=hashlib.sha256(encoded.encode()).hexdigest()

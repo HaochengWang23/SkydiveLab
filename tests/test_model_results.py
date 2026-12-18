@@ -56,5 +56,17 @@ class MatrixAudit(unittest.TestCase):
         self.assertIsNone(row['reported_input_tokens']);self.assertFalse(row['usage_complete'])
         self.assertNotIn('calibration-secret-text',json.dumps(data))
 
+    def test_changed_budget_cannot_enter_frozen_comparison(self):
+        self.plan['budget_s']=180
+        (self.root/'docs/evaluation/cohort.json').write_text(json.dumps(self.plan))
+        with patch.object(collector,'ROOT',self.root),self.assertRaisesRegex(ValueError,'frozen setting: budget_s'):
+            collector.collect('cohort')
+
+    def test_guidance_requires_the_frozen_content_hash(self):
+        self.plan['guidance_sha256_by_task']={'eds':'correct-notes-hash'}
+        (self.root/'docs/evaluation/cohort.json').write_text(json.dumps(self.plan))
+        with patch.object(collector,'ROOT',self.root),self.assertRaisesRegex(ValueError,'frozen guidance'):
+            collector.collect('cohort')
+
 
 if __name__=='__main__':unittest.main()

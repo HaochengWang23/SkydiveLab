@@ -59,7 +59,9 @@ def collect():
                        relative_error=result.get('relative_error'),
                        scientific_checks_passed=sum(c['passed'] for c in checks) if checks else int(result['success']),
                        scientific_checks_required=len(checks) if checks else 1,
-                       simulator_actions=len(record['actions']),simulation_s=record['actions'][-1]['time_s'])
+                       simulator_actions=len(record['actions']),simulation_s=record['actions'][-1]['time_s'],
+                       quantitative_result={k:result[k] for k in ('submitted_um','actual_um','relative_error','valid_measurements','reader_ready') if k in result},
+                       dilution_wells=[{k:c[k] for k in ('well','target_um','actual_um','volume_ul','passed')} for c in checks] if checks else None)
             row['record_sha256']=hashlib.sha256((file.parent/'record.json').read_bytes()).hexdigest()
         trace=file.parent/'trace.jsonl';calls=[json.loads(x) for x in trace.read_text().splitlines()] if trace.exists() else []
         row['completed_policy_calls']=len(calls)

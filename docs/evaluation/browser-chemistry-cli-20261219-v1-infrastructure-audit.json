@@ -8,5 +8,6 @@
   "diagnosis": "Second persistent-session request exceeded the frozen 40-second per-call timeout; first request completed. No quota/authentication failure reported. Child processes cleaned up. Exact remote cause unknown.",
   "outcome": null,
   "resolution": "Retain unknown outcome; do not retry this cell or change frozen protocol. Continue only other planned cells. Another infrastructure failure stops the queue for a new diagnosis.",
-  "policy": "No whole-trial retry; diagnostic continuation does not exclude failed service availability from the ledger."
+  "policy": "No whole-trial retry; diagnostic continuation does not exclude failed service availability from the ledger.",
+  "visual_observation": "Final original recording screen shows initial zero-action state and a native Chrome Translate prompt. This is a recorded UI nuisance, not proof of the timeout cause. Do not retrospectively disable browser features within the frozen cohort."
 }

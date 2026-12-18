@@ -1,6 +1,30 @@
+import {replay} from './engine.mjs?rev=20261219e';
 // Shared by the browser dashboard and the offline report command.
 const finite = x => typeof x === 'number' && Number.isFinite(x) && x >= 0;
 export function summarizeRun(record) {
+  if(record?.schema==='skydive-lab/run-v1') {
+    const m=record.metadata, unsubmitted=record.attempt_status==='unsubmitted'&&m?.trial_kind==='agent_trial'&&!!record.evaluation_notes?.attempt_id;
+    if(!record.run_id||!m?.operator||!['development','agent_trial','human_trial'].includes(m.trial_kind))throw new Error('Incomplete browser experiment metadata');
+    const verified=replay(record);
+    if(!verified.sealed&&!unsubmitted)throw new Error('Browser experiment was not submitted');
+    if(unsubmitted&&(verified.sealed||record.result!==null))throw new Error('Invalid unsubmitted browser experiment');
+    const calls=Array.isArray(record.telemetry?.model_calls)?record.telemetry.model_calls:null;
+    const latencies=calls?.filter(c=>finite(c.latency_s)).map(c=>c.latency_s)||[];
+    const tokens=key=>calls?.every(c=>Number.isInteger(c[key])&&c[key]>=0)?calls.reduce((n,c)=>n+c[key],0):null;
+    const required=record.task==='dilution'?3:1;
+    const passed=unsubmitted?0:record.task==='dilution'?verified.checks.filter(c=>c.passed).length:verified.success?1:0;
+    return {run_id:record.run_id,task_id:'browser-'+record.task,scene_seed:record.seed,operator:m.operator,
+      trial_kind:m.trial_kind,official_skydive:false,service:m.service||null,client:m.client||null,
+      model_id:m.model_id||null,agent_method:m.agent_method||null,cohort:m.cohort||'not-recorded',
+      task_revision:record.trial_revision||record.version,adapter_version:'independent-engine-replay-v1',
+      implementation:'independent-browser-experiment',implementation_sha256:record.engine_sha256||null,
+      assistance:m.assistance||'Not recorded',success:!unsubmitted&&verified.success,passed,required,
+      wall_s:!unsubmitted&&finite(m.elapsed_wall_s)?m.elapsed_wall_s:null,
+      sim_s:verified.simulation_s,simulator_actions:verified.steps,relative_error:verified.relative_error??null,
+      clicks:null,keydowns:null,input_events:null,
+      model_calls:calls?.length??null,model_latency_s:calls&&latencies.length===calls.length?latencies:null,
+      input_tokens:tokens('input_tokens'),output_tokens:tokens('output_tokens')};
+  }
   if(record?.schema==='skydive-lab.native.v1') {
     const m=record.metadata;
     const unsubmitted=record.attempt_status==='unsubmitted'&&record.sealed===false&&m?.trial_kind==='agent_trial'&&!!record.evaluation_notes?.attempt_id;
@@ -69,6 +93,7 @@ export function groupRuns(runs) {
     median_success_wall_s:rows.filter(r=>r.success).every(r=>finite(r.wall_s))?median(rows.filter(r=>r.success).map(r=>r.wall_s)):null,
     median_clicks:rows.every(r=>finite(r.clicks))?median(rows.map(r=>r.clicks)):null,median_keydowns:rows.every(r=>finite(r.keydowns))?median(rows.map(r=>r.keydowns)):null,
     median_robot_commands:rows.every(r=>finite(r.robot_commands))?median(rows.map(r=>r.robot_commands)):null,median_sim_s:rows.every(r=>finite(r.sim_s))?median(rows.map(r=>r.sim_s)):null,
+    median_simulator_actions:rows.every(r=>finite(r.simulator_actions))?median(rows.map(r=>r.simulator_actions)):null,
     median_model_calls:rows.every(r=>r.model_calls!==null)?median(rows.map(r=>r.model_calls)):null,
     median_model_latency_s:rows.every(r=>r.model_latency_s!==null)?median(rows.flatMap(r=>r.model_latency_s)):null}));
 }

@@ -1,4 +1,4 @@
-import {t} from './i18n.mjs?rev=20261219f';
+import {t} from './i18n.mjs?rev=20261219g';
 let snapshot;
 const $=id=>document.getElementById(id);
 const format=(value,suffix='')=>value===null?'—':`${Number(value.toFixed(2))}${suffix}`;

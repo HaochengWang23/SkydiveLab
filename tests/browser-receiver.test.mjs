@@ -5,7 +5,7 @@ import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import net from 'node:net';
-import {LabSession} from '../dist/modules/engine.mjs';
+import {LabSession} from '../dist/modules/engine-registry.mjs';
 async function fixture(task){
  const folder=await mkdtemp(path.join(os.tmpdir(),'sky-browser-'));
  const socket=net.createServer();await new Promise(r=>socket.listen(0,'127.0.0.1',r));const port=socket.address().port;await new Promise(r=>socket.close(r));
@@ -42,5 +42,21 @@ test('receiver retains failed submissions and rejects tampering, identity change
   assert.equal((await f.post(bad,'http://untrusted.invalid')).status,403);
   assert.equal((await f.post(bad)).status,200);
   const record=JSON.parse(await readFile(path.join(f.folder,'record.json'),'utf8'));assert.equal(record.verification.success,false);
+ }finally{await f.close();}
+});
+test('receiver binds v2 serial submissions to their separate task and version',async()=>{
+ const f=await fixture('serial');
+ try{
+  const s=new LabSession('serial',902);
+  for(const [from,to] of [['S1','A1'],['A1','A2'],['A2','A3']]){
+   s.apply({type:'transfer',from,to,volume:100});s.apply({type:'transfer',from:'B0',to,volume:100});s.apply({type:'mix',well:to});
+  }
+  for(const well of ['A1','A2','A3'])s.apply({type:'measure',well});
+  s.apply({type:'submit'});const run=s.export();
+  assert.equal((await f.post({...run,schema:'skydive-lab/run-v1',version:'0.1.0'})).status,400);
+  assert.equal((await f.post(run)).status,200);
+  const record=JSON.parse(await readFile(path.join(f.folder,'record.json'),'utf8'));
+  assert.equal(record.verification.success,true);assert.equal(record.result.route.passed,true);
+  assert.equal(record.trial_revision,'browser-serial-v2');assert.equal(record.schema,'skydive-lab/run-v2');
  }finally{await f.close();}
 });

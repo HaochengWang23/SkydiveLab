@@ -9,6 +9,7 @@ import hashlib
 import itertools
 import json
 from pathlib import Path
+import re
 import statistics
 import subprocess
 from build_research import wilson
@@ -18,13 +19,14 @@ COHORT='browser-chemistry-cli-20261219-v1'
 
 def median(values): return statistics.median(values) if values else None
 
-def collect():
-    plan=json.loads((ROOT/'docs/evaluation'/f'{COHORT}.json').read_text())
+def collect(cohort=COHORT):
+    if not re.fullmatch(r'[a-zA-Z0-9_-]+',cohort):raise ValueError('Invalid cohort')
+    plan=json.loads((ROOT/'docs/evaluation'/f'{cohort}.json').read_text())
     expected=set(itertools.product(plan['models'],plan['tasks'],plan['seeds']))
     rows=[];seen=set();running=[];records=[]
     for file in sorted((ROOT/'evidence/private/api-batch').glob('*/attempt.json')):
         attempt=json.loads(file.read_text())
-        if attempt.get('cohort')!=COHORT:continue
+        if attempt.get('cohort')!=cohort:continue
         cell=(attempt['model_requested'],attempt['task_id'],attempt['scene_seed'])
         if cell not in expected or cell in seen:raise ValueError('Unexpected or duplicate cell')
         seen.add(cell)
@@ -57,11 +59,16 @@ def collect():
             result=record['result']; checks=result.get('checks')
             row.update(submitted_wall_s=record['metadata'].get('elapsed_wall_s'),
                        relative_error=result.get('relative_error'),
-                       scientific_checks_passed=sum(c['passed'] for c in checks) if checks else int(result['success']),
-                       scientific_checks_required=len(checks) if checks else 1,
+                       scientific_checks_passed=sum(c['passed'] for c in checks)+int(result.get('route',{}).get('passed',False)) if checks else int(result['success']),
+                       scientific_checks_required=len(checks)+int('route' in result) if checks else 1,
                        simulator_actions=len(record['actions']),simulation_s=record['actions'][-1]['time_s'],
                        quantitative_result={k:result[k] for k in ('submitted_um','actual_um','relative_error','valid_measurements','reader_ready') if k in result},
                        dilution_wells=[{k:c[k] for k in ('well','target_um','actual_um','volume_ul','passed')} for c in checks] if checks else None)
+            if 'route' in result:
+                row['serial_procedure']={'route_passed':result['route']['passed'],'missing_links':result['route']['missing_links'],
+                     'off_route_transfers':len(result['route']['violations']),
+                     'fresh_measurement_wells':sum(c['measurement_fresh'] for c in checks),
+                     'endpoint_wells':sum(c['endpoint_passed'] for c in checks)}
             row['record_sha256']=hashlib.sha256((file.parent/'record.json').read_bytes()).hexdigest()
         trace=file.parent/'trace.jsonl';calls=[json.loads(x) for x in trace.read_text().splitlines()] if trace.exists() else []
         row['completed_policy_calls']=len(calls)
@@ -77,7 +84,7 @@ def collect():
         rows.append(row)
     # Recompute every submitted result from the original engine in a separate
     # evaluator process. This data is never passed to the tested screenshot policy.
-    code="import{readFileSync}from'node:fs';import{replay}from'./dist/modules/engine.mjs';for(const r of JSON.parse(readFileSync(0,'utf8'))){const v=replay(r);if(!v.sealed||v.success!==r.result.success)throw Error('Replay mismatch');}"
+    code="import{readFileSync}from'node:fs';import{replay}from'./dist/modules/engine-registry.mjs';for(const r of JSON.parse(readFileSync(0,'utf8'))){const v=replay(r);if(!v.sealed||v.success!==r.result.success)throw Error('Replay mismatch');}"
     subprocess.run(['node','--input-type=module','-e',code],input=json.dumps(records),text=True,cwd=ROOT,check=True,capture_output=True)
     grouped=defaultdict(list)
     for row in rows:grouped[(row['task_id'],row['model_requested'])].append(row)
@@ -89,11 +96,13 @@ def collect():
                        'median_submitted_wall_s':median([r['submitted_wall_s'] for r in scored if r['submitted_wall_s'] is not None]),
                        'submitted_time_n':sum(r['submitted_wall_s'] is not None for r in scored),
                        'median_policy_calls':median([r['requests'] for r in scored])})
-    return {'schema':'skydivetolab.browser-comparison.v1','cohort':COHORT,'planned_cells':len(expected),
+    return {'schema':'skydivetolab.browser-comparison.v1','cohort':cohort,'planned_cells':len(expected),
             'completed_cells':len(rows),'running_attempts':running,'not_started_cells':len(expected-seen),
             'complete':len(rows)==len(expected) and not running,'publication_reviewed':False,
             'attempts':rows,'groups':groups,'limitations':plan['limits']}
 
 if __name__=='__main__':
-    data=collect();out=ROOT/'research'/f'{COHORT}-results.json';out.write_text(json.dumps(data,indent=2)+'\n')
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--cohort',default=COHORT)
+    args=parser.parse_args();data=collect(args.cohort)
+    out=ROOT/'research'/f'{args.cohort}-results.json';out.write_text(json.dumps(data,indent=2)+'\n')
     print(json.dumps({k:data[k] for k in ('completed_cells','running_attempts','not_started_cells','complete','groups')},indent=2))

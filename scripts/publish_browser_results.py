@@ -14,14 +14,14 @@ from collect_browser_results import collect, ROOT, COHORT
 def digest(file): return hashlib.sha256(file.read_bytes()).hexdigest()
 
 
-def public_record(raw, attempt, engine_sha256):
+def public_record(raw, attempt, engine_sha256, *, cohort=COHORT, task_revision='browser-experiments-v1'):
     allowed=('schema','version','task','seed','actions','result')
     result={key:copy.deepcopy(raw[key]) for key in allowed}
-    result.update(run_id=attempt['attempt_id'],trial_revision='browser-experiments-v1',engine_sha256=engine_sha256)
+    result.update(run_id=attempt['attempt_id'],trial_revision=task_revision,engine_sha256=engine_sha256)
     original=raw.get('metadata',{})
     result['metadata']={'operator':attempt['agent_method']+' / '+attempt['model_requested'],
                         'model_id':attempt['model_requested'],'agent_method':attempt['agent_method'],
-                        'cohort':COHORT,'trial_kind':'agent_trial','official_skydive':False,
+                        'cohort':cohort,'trial_kind':'agent_trial','official_skydive':False,
                         'client':'Official Codex CLI persistent app-server session',
                         'assistance':'Visible objective and browser controls; no procedural notes',
                         'elapsed_wall_s':original.get('elapsed_wall_s') if attempt['status']=='submitted' else None}
@@ -38,13 +38,14 @@ def public_record(raw, attempt, engine_sha256):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--review',required=True,type=Path)
-    args=parser.parse_args();data=collect()
+    parser.add_argument('--cohort',default=COHORT)
+    args=parser.parse_args();cohort=args.cohort;data=collect(cohort)
     if not data['complete']:raise ValueError('Cohort is incomplete or active; public export refused')
-    plan_file=ROOT/'docs/evaluation'/f'{COHORT}.json';plan=json.loads(plan_file.read_text())
+    plan_file=ROOT/'docs/evaluation'/f'{cohort}.json';plan=json.loads(plan_file.read_text())
     for name,sha in plan['implementation_sha256'].items():
         if digest(ROOT/name)!=sha:raise ValueError('Frozen implementation changed before publication: '+name)
     review=json.loads(args.review.read_text())
-    if review.get('cohort')!=COHORT or review.get('plan_sha256')!=digest(plan_file):raise ValueError('Review is for a different plan')
+    if review.get('cohort')!=cohort or review.get('plan_sha256')!=digest(plan_file):raise ValueError('Review is for a different plan')
     reviewed={row['attempt_id']:row for row in review.get('attempts',[])}
     if len(reviewed)!=len(review.get('attempts',[])) or set(reviewed)!={a['attempt_id'] for a in data['attempts']}:
         raise ValueError('Review must cover every actual attempt exactly once')
@@ -61,7 +62,15 @@ def main():
         source=folder/('record.json' if attempt['status']=='submitted' else 'receiver/progress.json')
         if item.get('record_sha256')!=digest(source):raise ValueError('Missing or stale scientific record review')
         raw=json.loads(source.read_text())
-        record=public_record(raw,attempt,plan['implementation_sha256']['dist/modules/engine.mjs'])
+        if plan.get('engine_components'):
+            components={key:plan['implementation_sha256'][key] for key in plan['engine_components']}
+            fingerprint=hashlib.sha256(json.dumps(components,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+        else:
+            components=None;fingerprint=plan['implementation_sha256']['dist/modules/engine.mjs']
+        record=public_record(raw,attempt,fingerprint,cohort=cohort,task_revision=plan['task_revision'])
+        if components:
+            record['engine_components_sha256']=components
+            record['engine_hash_scope']='SHA256 of sorted compact JSON mapping engine component paths to SHA256'
         name='browser-'+attempt['attempt_id']+'.json';exports[name]=record
         attempt['record_url']='./records/'+name
     # Validate every sanitized record through the same dashboard's independent
@@ -75,8 +84,9 @@ def main():
         url='./records/'+name
         if url not in manifest['records']:manifest['records'].append(url)
     index.write_text(json.dumps(manifest,indent=2)+'\n')
-    data.update(publication_reviewed=True,review_sha256=digest(args.review),protocol_url='https://github.com/HaochengWang23/SkydivetoLab/blob/main/docs/evaluation/BROWSER_EXPERIMENT_PROTOCOL.md')
-    (ROOT/'dist/research/browser-comparison.json').write_text(json.dumps(data,indent=2)+'\n')
+    data.update(publication_reviewed=True,review_sha256=digest(args.review),protocol_url=plan.get('protocol_url','https://github.com/HaochengWang23/SkydivetoLab/blob/main/docs/evaluation/BROWSER_EXPERIMENT_PROTOCOL.md'))
+    target='browser-comparison.json' if cohort==COHORT else cohort+'.json'
+    (ROOT/'dist/research'/target).write_text(json.dumps(data,indent=2)+'\n')
     print(json.dumps({'published_records':len(exports),'actual_attempts':data['completed_cells'],'public_index':len(manifest['records'])}))
 
 

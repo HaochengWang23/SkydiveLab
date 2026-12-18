@@ -56,3 +56,6 @@ body.instrument-focus .instrument-heading,body.instrument-focus .instrument-topl
 .model-comparison-chart{display:block;width:100%;height:auto;margin:24px 0;background:#fff;border-radius:10px}.model-panel .benchmark-stats{margin:22px 0}.model-table{min-width:1080px}.model-table tbody th{background:#eef4f8;color:#172e45;white-space:normal;vertical-align:top;border-bottom:1px solid #dce4ec;font-weight:600;min-width:160px}.model-table td{padding:13px 12px}.model-panel .demo-links{margin-top:12px}
 
 .method-panel{margin-top:28px}.method-recording{margin-top:20px}.method-recording video{display:block;max-width:100%;width:760px;margin-top:16px;border-radius:10px;background:#172e45}.method-recording summary{cursor:pointer;font-weight:600}
+
+/* Four browser tasks, with the original endpoint task retained. */
+.task-picker:has([data-task="serial"]){grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:1000px){.task-picker:has([data-task="serial"]){grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.task-picker:has([data-task="serial"]){grid-template-columns:1fr}}

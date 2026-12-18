@@ -3,11 +3,11 @@ import http from 'node:http';
 import path from 'node:path';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
-import {LabSession,replay,VERSION} from '../dist/modules/engine.mjs';
+import {LabSession,replay} from '../dist/modules/engine-registry.mjs';
 const root=path.resolve(fileURLToPath(new URL('../dist/',import.meta.url)));
 const config=JSON.parse(await readFile(process.argv[2],'utf8'));
 if(!/^[a-zA-Z0-9_-]{8,100}$/.test(config.run_id)||!Number.isInteger(config.port)||config.port<1024||config.port>65535)throw Error('Invalid trial configuration');
-new LabSession(config.task,config.seed); // Validate before opening a port.
+const expected=new LabSession(config.task,config.seed).export(); // Validate before opening a port.
 const output=path.resolve(config.output_dir);await mkdir(output,{recursive:true});
 const mime={'.mjs':'text/javascript','.js':'text/javascript','.html':'text/html','.css':'text/css','.svg':'image/svg+xml','.json':'application/json','.jpg':'image/jpeg','.png':'image/png'};
 let submitted=false,progressSteps=-1,writeQueue=Promise.resolve();
@@ -20,7 +20,7 @@ http.createServer(async(req,res)=>{
   try{
    for await(const chunk of req){size+=chunk.length;if(size>524288)throw Error('size');parts.push(chunk);}
    const run=JSON.parse(Buffer.concat(parts).toString());
-   if(run.schema!=='skydive-lab/run-v1'||run.version!==VERSION||run.task!==config.task||run.seed!==config.seed)throw Error('identity');
+   if(run.schema!==expected.schema||run.version!==expected.version||run.task!==config.task||run.seed!==config.seed)throw Error('identity');
    const verified=replay(run);
    // Ignore client-provided identity/assistance/type. Trial metadata is server-owned.
    run.metadata={...config.metadata,elapsed_wall_s:run.metadata?.elapsed_wall_s??null};
@@ -28,7 +28,7 @@ http.createServer(async(req,res)=>{
     if(submitted)throw Error('already submitted');
     if(verified.steps>=progressSteps){progressSteps=verified.steps;await writeFile(path.join(output,'progress.json'),JSON.stringify(run,null,2)+'\n');}
     if(verified.sealed){
-     const record={...run,run_id:config.run_id,trial_revision:'browser-experiments-v1',verification:{...verified,receiver:'independent-engine-replay-v1'}};
+     const record={...run,run_id:config.run_id,trial_revision:config.task==='serial'?'browser-serial-v2':'browser-experiments-v1',verification:{...verified,receiver:'independent-engine-replay-v1'}};
      await writeFile(path.join(output,'record.json'),JSON.stringify(record,null,2)+'\n');
      submitted=true;
     }

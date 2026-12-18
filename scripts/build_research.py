@@ -78,7 +78,15 @@ def tables(data):
     for r in data['groups']:
         lo,hi=r['wilson95'];wall='--' if r['median_wall_s'] is None else f"{r['median_wall_s']:.2f}"
         lines.append(f"{r['name']} ({'notes' if r['guidance']=='static-notes' else 'goal'}{' / v2' if r.get('logging_version')=='cross-document-v2' else ''}) & {r['successes']}/{r['attempts']} & [{100*lo:.1f}, {100*hi:.1f}] & {100*r['mean_check_fraction']:.1f} & {wall} & {r['median_clicks'] if r['median_clicks'] is not None else '--'} \\\\")
-    (out/'batch_table.tex').write_text('\\begin{table}[h!]\\centering\\small\n\\caption{Prospective instrument batch: goal-only prompts and visible tutorial hints. CI: 95\\% Wilson interval; checks: mean fraction passed.}\n\\begin{tabular}{@{}l c c r r r@{}}\\toprule\nTask & Passed/attempts & CI (\\%) & Checks (\\%) & Wall med. (s) & Clicks med.\\\\\\midrule\n'+'\n'.join(lines)+'\n\\bottomrule\\end{tabular}\n\\end{table}\n'+f"\\small Infrastructure-only failures: {data['infrastructure_errors']}; excluded from task-success denominators and retained in the attempt manifest.\\normalsize\n")
+    (out/'batch_table.tex').write_text('\\begin{table}[h!]\\centering\\small\n\\caption{Prospective instrument batch: goal-only and static notes, both with visible tutorial hints. CI: 95\\% Wilson interval; checks: mean fraction passed.}\n\\begin{tabular}{@{}l c c r r r@{}}\\toprule\nTask & Passed/attempts & CI (\\%) & Checks (\\%) & Wall med. (s) & Clicks med.\\\\\\midrule\n'+'\n'.join(lines)+'\n\\bottomrule\\end{tabular}\n\\end{table}\n'+f"\\small Infrastructure-only failures: {data['infrastructure_errors']}; excluded from task-success denominators and retained in the attempt manifest.\\normalsize\n")
+
+
+    robot_lines=[]
+    for run in data.get('robot_attempts',[]):
+        wall='--' if run.get('wall_s') is None else f"{run['wall_s']:.2f}"
+        robot_lines.append(f"{run['seed']} & {'Passed' if run['outcome'] else 'Unsubmitted'} & {run['robot_commands']} & {wall} & {run['sim_s']:.2f} " + r"\\")
+    if robot_lines:
+        (out/'robot_table.tex').write_text(r"\begin{table}[h!]\centering\small"+'\n'+r"\caption{Original AutoBio tube transfer: all five evaluation attempts. Wall time is reset to submit; an unsubmitted run has no completion wall time.}"+'\n'+r"\begin{tabular}{@{}l l r r r@{}}\toprule"+'\n'+r"Seed & Outcome & Commands & Wall (s) & Sim. (s)\\\midrule"+'\n'+'\n'.join(robot_lines)+'\n'+r"\bottomrule\end{tabular}\end{table}"+'\n')
 
 def figures(data):
     import matplotlib;matplotlib.use('Agg')

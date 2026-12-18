@@ -56,7 +56,7 @@ The original **AutoBio thermal-cycler lid-closure** task also passed: 7 robot sk
 
 | Area | Available tasks | Implementation |
 | --- | --- | --- |
-| Robot manipulation | Dual-arm pipetting; thermal-cycler lid closure | Original AutoBio physics, controllers and task checks |
+| Robot manipulation | Dual-arm pipetting; thermal-cycler lid closure; tube rack transfer | Original AutoBio physics, controllers and task checks |
 | Scientific robot manipulation | Reagent-bottle pickup; beaker transport | MuJoCo task ports using LabUtopia positional criteria |
 | Weighing preparation | Balance door, weighing boat and tare | Labimus workflow subset; current reference incomplete |
 | Scientific instruments | Seven SEM, XRD, EDS and SPM workflows | Original LabOSBench interfaces and frontend checks |

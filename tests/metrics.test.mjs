@@ -49,3 +49,19 @@ test('actual EDS point trial retains selected scope, measured wall time and brow
  const r=JSON.parse(await readFile('evidence/skydive-eds-point.json','utf8'));const s=summarizeRun(r);
  assert.equal(s.service,'OpenAI Skydive');assert.equal(s.success,true);assert.equal(s.required,4);assert.equal(s.wall_s,7.72);assert.equal(s.clicks,r.events.filter(e=>e.type==='click').length);assert.equal(r.evaluation.upstream_scope_success,false);assert.equal(s.model_calls,null);
 });
+
+test('unsubmitted prospective native attempts remain failures with no invented completion time',async()=>{
+ const r=JSON.parse(await readFile('evidence/prospective-tube-transfer-seed103.json','utf8'));
+ const s=summarizeRun(r);assert.equal(s.success,false);assert.equal(s.wall_s,null);assert.equal(s.robot_commands,1);
+ const rows=[];for(const seed of [101,102,103,104,105])rows.push(summarizeRun(JSON.parse(await readFile(`evidence/prospective-tube-transfer-seed${seed}.json`,'utf8'))));
+ const [group]=groupRuns(rows);assert.equal(group.attempts,5);assert.equal(group.successes,4);assert.equal(group.median_wall_s,null);
+ assert.throws(()=>summarizeRun({...r,attempt_status:undefined}));
+});
+
+test('cross-document logging retains trusted instrument inputs across resets and separates logging versions',async()=>{
+ const r=JSON.parse(await readFile('evidence/prospective-20261218T145730-eds-maps-r4-889d3f.json','utf8'));
+ const s=summarizeRun(r);assert.equal(s.success,false);assert.equal(r.document_sessions.length,3);
+ assert.equal(r.events.filter(e=>e.type==='click'&&e.target==='retake-txt').length,2);
+ assert.equal(s.clicks,26);assert.equal(new Set(r.events.map(e=>e.document_id)).size,2);
+ assert.equal(groupRuns([s,{...s,logging_version:'final-document-v1'}]).length,2);
+});

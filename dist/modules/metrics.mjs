@@ -3,8 +3,9 @@ const finite = x => typeof x === 'number' && Number.isFinite(x) && x >= 0;
 export function summarizeRun(record) {
   if(record?.schema==='skydive-lab.native.v1') {
     const m=record.metadata;
-    if(record.project!=='AutoBio'||!record.run_id||!record.task||!record.sealed||typeof record.native_success!=='boolean'||!finite(record.sim_s)||!Array.isArray(record.history)||!m?.operator||!['development','agent_trial','human_trial'].includes(m.trial_kind))throw new Error('Incomplete native task record');
-    return {run_id:record.run_id,task_id:`autobio-${record.task}`,operator:m.operator,trial_kind:m.trial_kind,official_skydive:m.official_skydive===true,service:m.service||null,client:m.client||null,control_mode:'skills',upstream_commit:record.upstream_commit,implementation:'autobio-native',implementation_sha256:record.implementation_sha256,assistance:m.assistance||'Not recorded',success:record.native_success,passed:record.native_success?1:0,required:1,wall_s:finite(record.wall_s)?record.wall_s:null,sim_s:record.sim_s,robot_commands:record.history.filter(e=>e.action!=='submit').length,clicks:null,keydowns:null,input_events:null,model_calls:null,model_latency_s:null,input_tokens:null,output_tokens:null};
+    const unsubmitted=record.attempt_status==='unsubmitted'&&record.sealed===false&&m?.trial_kind==='agent_trial'&&!!record.evaluation_notes?.attempt_id;
+    if(record.project!=='AutoBio'||!record.run_id||!record.task||(!record.sealed&&!unsubmitted)||typeof record.native_success!=='boolean'||!finite(record.sim_s)||!Array.isArray(record.history)||!m?.operator||!['development','agent_trial','human_trial'].includes(m.trial_kind))throw new Error('Incomplete native task record');
+    return {run_id:record.run_id,task_id:`autobio-${record.task}`,operator:m.operator,trial_kind:m.trial_kind,official_skydive:m.official_skydive===true,service:m.service||null,client:m.client||null,control_mode:'skills',cohort:m.cohort||'historical',upstream_commit:record.upstream_commit,implementation:'autobio-native',implementation_sha256:record.implementation_sha256,assistance:m.assistance||'Not recorded',success:!unsubmitted&&record.native_success,passed:!unsubmitted&&record.native_success?1:0,required:1,wall_s:!unsubmitted&&finite(record.wall_s)?record.wall_s:null,sim_s:record.sim_s,robot_commands:record.history.filter(e=>e.action!=='submit').length,clicks:null,keydowns:null,input_events:null,model_calls:null,model_latency_s:null,input_tokens:null,output_tokens:null};
   }
 
   if (record?.schema === 'skydive-lab.task-port.v1') {
@@ -35,11 +36,11 @@ export function summarizeRun(record) {
   const outputTokens = calls?.every(c=>Number.isInteger(c.output_tokens)&&c.output_tokens>=0) ? calls.reduce((s,c)=>s+c.output_tokens,0) : null;
   return {run_id:record.run_id,task_id:record.task_id,operator:m.operator,
     trial_kind:m.trial_kind || 'unassigned',official_skydive:m.official_skydive === true,service:m.service||null,client:m.client||null,
-    upstream_commit:record.upstream_commit,assistance:m.assistance || 'Not recorded',
+    upstream_commit:record.upstream_commit,cohort:m.cohort||'historical',logging_version:record.logging_version||'final-document-v1',assistance:m.assistance || 'Not recorded',
     success:e.success,passed:passed.length,required:required.length,wall_s:record.wall_s,
-    clicks:record.events.filter(x=>x.type==='click').length,
-    keydowns:record.events.filter(x=>x.type==='keydown').length,
-    input_events:record.events.length,
+    clicks:record.evaluation_notes?.input_counts_reliable===false?null:record.events.filter(x=>x.type==='click').length,
+    keydowns:record.evaluation_notes?.input_counts_reliable===false?null:record.events.filter(x=>x.type==='keydown').length,
+    input_events:record.evaluation_notes?.input_counts_reliable===false?null:record.events.length,
     model_calls:calls?.length ?? null,model_latency_s:callTimes.length===calls?.length ? callTimes : null,
     input_tokens:inputTokens,output_tokens:outputTokens};
 }
@@ -52,12 +53,12 @@ export function groupRuns(runs) {
   const groups=new Map();
   for(const r of runs){
     // Different task versions, operators and assistance conditions stay separate.
-    const key=JSON.stringify([r.task_id,r.operator,r.trial_kind,r.official_skydive,r.upstream_commit,r.assistance,r.implementation,r.implementation_sha256,r.control_mode,r.service,r.client]);
+    const key=JSON.stringify([r.task_id,r.operator,r.trial_kind,r.official_skydive,r.upstream_commit,r.assistance,r.implementation,r.implementation_sha256,r.control_mode,r.service,r.client,r.cohort,r.logging_version]);
     if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);
   }
   return [...groups.values()].map(rows=>({task_id:rows[0].task_id,operator:rows[0].operator,
     trial_kind:rows[0].trial_kind,official_skydive:rows[0].official_skydive,service:rows[0].service,client:rows[0].client,control_mode:rows[0].control_mode,
-    upstream_commit:rows[0].upstream_commit,assistance:rows[0].assistance,implementation:rows[0].implementation,implementation_sha256:rows[0].implementation_sha256,
+    cohort:rows[0].cohort,logging_version:rows[0].logging_version,upstream_commit:rows[0].upstream_commit,assistance:rows[0].assistance,implementation:rows[0].implementation,implementation_sha256:rows[0].implementation_sha256,
     attempts:rows.length,successes:rows.filter(r=>r.success).length,
     success_rate:rows.filter(r=>r.success).length/rows.length,
     check_fraction:rows.reduce((s,r)=>s+r.passed/r.required,0)/rows.length,

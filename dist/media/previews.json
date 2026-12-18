@@ -50,5 +50,18 @@
     "method": "Physics replay of recorded Skydive commands; agent waiting omitted; start/end holds",
     "reproduced_success": true,
     "sim_s": 27.95
+  },
+  "transfer": {
+    "id": "transfer",
+    "preview": "./media/tube-transfer-preview.mp4",
+    "poster": "./media/tube-transfer-preview.jpg",
+    "source_record": "./records/prospective-tube-transfer-seed101.json",
+    "source_record_sha256": "7415eb93ef9517460e2e635b7f4f629bc89149ee7ec5d5b6e93e608e2b6c0f7b",
+    "render_fps": 60,
+    "duration_s": 12.98,
+    "motion_speed": 1,
+    "method": "Physics replay of recorded Skydive commands; agent waiting omitted; start/end holds",
+    "reproduced_success": true,
+    "sim_s": 10.482
   }
 }

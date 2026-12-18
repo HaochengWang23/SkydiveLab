@@ -12,6 +12,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SPECS = {
+    'transfer': ('prospective-tube-transfer-seed101', 'tube-transfer', 1),
     'transport': ('skydive-beaker-transport-seed17', 'beaker-transport', 1),
     'pipette': ('skydive-autobio-pipette-seed17', 'dual-arm-pipetting', 1),
     'thermal': ('skydive-autobio-thermal-seed17', 'thermal-cycler', 1.4),
@@ -28,10 +29,11 @@ def render(name):
         raise ValueError('Preview must refer to a real agent trial')
     raw = ROOT / '.local/rendered-previews' / (short + '-60fps.mp4')
     raw.parent.mkdir(exist_ok=True)
-    if name in ('pipette', 'thermal'):
+    if name in ('pipette', 'thermal', 'transfer'):
         from autobio_bridge import NativeLab
         from autobio_pipette import PipetteLab
-        cls = PipetteLab if name == 'pipette' else NativeLab
+        from autobio_transfer import TransferLab
+        cls = PipetteLab if name == 'pipette' else TransferLab if name=='transfer' else NativeLab
         lab = cls(ROOT / '.local/autobio/autobio', record['seed'], raw, fps=60)
         if lab.source_hash != record['task_source_sha256']:
             raise ValueError('Upstream task source changed')
@@ -43,7 +45,7 @@ def render(name):
             raise ValueError('Task scene changed')
     try:
         for event in record['history']:
-            if name in ('pipette', 'thermal'):
+            if name in ('pipette', 'thermal', 'transfer'):
                 state = lab.action(event['action'])
             else:
                 state = lab.action(event['action'], event.get('step_mm') or 20)

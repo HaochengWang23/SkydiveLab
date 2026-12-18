@@ -12,11 +12,26 @@
 
 SkydivetoLab lets screen-operating agents complete scientific tasks through the same visible controls a person uses. Choose a task, observe the cameras or instrument display, act, and export the result.
 
-The platform currently offers **5 robot tasks**, **7 scientific instrument workflows** and **3 browser experiments**, with a shared task directory, Chinese/English interface, recorded demonstrations and a results dashboard.
+The platform currently offers **6 robot tasks**, **7 scientific instrument workflows** and **3 browser experiments**, with a shared task directory, Chinese/English interface, recorded demonstrations and a results dashboard.
 
-The current release has **15 task entries, 5 tested tasks and 6 actual Skydive runs**. A single-page showcase groups instrument families and opens workbenches in place. Robot previews replay logged commands at 60 fps in 10–20 seconds, omitting agent waiting; original screen recordings remain available.
+The current release has **16 task entries, 11 attempted tasks and 38 actual Skydive runs**. A single-page showcase groups instrument families and opens workbenches in place. Robot previews replay logged commands at 60 fps in 10–20 seconds, omitting agent waiting; original screen recordings remain available.
 
 The new **beaker transport** trial completes pickup, transport, placement and withdrawal and passes all four checks. [Run record](evidence/skydive-beaker-transport-seed17.json) · [Original screen recording](dist/media/skydive-beaker-transport-seed17-1x.mp4).
+
+## December 18 evaluation update
+
+The platform now has 16 task entries. A prospective batch adds 27 instrument attempts and 5 original AutoBio tube-transfer attempts, including failures, alongside the 6 historical selected demonstrations (38 actual agent attempts in total). One recorder setup error is logged separately and excluded from task-success denominators.
+
+| Task | Goal only | Static procedural notes |
+| --- | ---: | ---: |
+| EDS point analysis | 3/3 | 3/3 |
+| SEM preparation | 1/3 | 3/3 |
+| XRD preparation | 3/3 | 3/3 |
+| EDS elemental maps | 0/3 | 0/3 |
+
+XRD and SEM full acquisition each have one unsuccessful goal-only attempt. One extra EDS mapping diagnostic preserves 26 clicks across 3 page-document sessions, exposing a Retake-induced checker reset. Old EDS map click counts are unavailable after reload; they are not evidence of zero agent actions. The new logger retains cross-document events. Tube transfer succeeds on 4/5 prespecified evaluation seeds (101–105); the unsubmitted fifth attempt counts as a failure. These are small exploratory batches on deterministic instrument scenes, not a model ranking or a faithful ScienceCUA reproduction.
+
+[All results and attempt manifest](dist/research/results.json) · [Evaluation protocol and guidance](docs/EVALUATION_20261218.md) · [Tube transfer workbench](https://haochengwang23.github.io/SkydivetoLab/transfer.html)
 
 ## Watch Skydive operate a robot
 

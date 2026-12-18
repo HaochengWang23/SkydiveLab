@@ -103,3 +103,7 @@ After installing the original AutoBio and task-port environments, run:
 ```
 
 The renderer replays recorded agent commands, checks that submitted outcomes and simulation timestamps match, then renders 60 fps motion clips. Agent waiting is omitted and playback speeds are documented in `dist/media/previews.json`. Original screen recordings and benchmark records are unchanged. This is a visualization replay, not another agent trial.
+
+## Original tube rack transfer
+
+After the AutoBio setup above, run `.venv/bin/python scripts/autobio_transfer.py` and open `http://127.0.0.1:8792/transfer.html`. The seed selects the source tube and destination rack slot. This uses original AutoBio physics, expert-derived stepwise skills and the unchanged positional checker. The hosted workbench provides a verified Skydive command replay and original recording; new robot actions require this local bridge. See [prospective evaluation conditions](EVALUATION_20261218.md) for bounded repeated trials.

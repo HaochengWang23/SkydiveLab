@@ -14,3 +14,7 @@ HANDOFF.md
 # Reproducible third-party website build output.
 /dist/static/
 /dist/instrument-runtime.json
+
+# Internal report drafts and project handoff; selected guidance is published separately.
+/paper/
+/research/

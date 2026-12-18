@@ -6,7 +6,7 @@ const root = path.resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
 const types = { '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.woff': 'font/woff', '.woff2': 'font/woff2', '.webm': 'video/webm', '.mp4': 'video/mp4' };
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
-  const port=url.pathname.startsWith('/api/pipette/')?8770:url.pathname.startsWith('/api/ports/')?8769:url.pathname.startsWith('/api/labos/')||url.pathname.startsWith('/static/')?8767:/^\/api\/(state|export|frame\.png|action|reset)$/.test(url.pathname)?8766:null;
+  const port=url.pathname.startsWith('/api/transfer/')?8792:url.pathname.startsWith('/api/pipette/')?8770:url.pathname.startsWith('/api/ports/')?8769:url.pathname.startsWith('/api/labos/')||url.pathname.startsWith('/static/')?8767:/^\/api\/(state|export|frame\.png|action|reset)$/.test(url.pathname)?8766:null;
   if(port){
     if(!['GET','HEAD','POST'].includes(req.method)){res.writeHead(405).end();return;}
     if(req.method==='POST'&&req.headers.origin&&req.headers.origin!==`http://${req.headers.host}`){res.writeHead(403).end('Same-origin requests only');return;}

@@ -1,4 +1,4 @@
-import {t,getLanguage,setLanguage,translatePage} from './i18n.mjs?rev=20261217b';
+import {t,getLanguage,setLanguage,translatePage} from './i18n.mjs?rev=20261218a';
 const page=document.body.dataset.page||'home',home=page==='home';
 const nav=[['home','Home'],['demos','Demos'],['tasks','Tasks'],['instruments','Instruments'],['results','Results'],['about','About']];
 const target=id=>home?`#${id}`:`./index.html#${id}`;

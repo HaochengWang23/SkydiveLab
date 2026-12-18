@@ -2,6 +2,7 @@ const instrumentParameters=new URL(location.href).searchParams;document.body.cla
 const $=id=>document.getElementById(id);
 let catalog,task,available=[],live=false,backend='none',active=false,ready=false,run,record,started,timer;
 const frame=$('instrument-frame');
+let documentSessions=[],eventStream=new Map();
 for(const key of ['operator','assistance'])if(instrumentParameters.get(key))$(`instrument-${key}`).value=instrumentParameters.get(key).slice(0,key==='operator'?100:200);
 if(['agent_trial','human_trial','development'].includes(instrumentParameters.get('kind')))$('instrument-kind').value=instrumentParameters.get('kind');
 function choose(id){
@@ -42,7 +43,7 @@ $('instrument-prompt').onclick=()=>download(task.id+'.txt',prompt(),'text/plain'
 $('instrument-start').onclick=()=>{
   if(active&&!record&&!confirm('Replace the active run? Export a submitted run first to keep it.'))return;
   document.body.classList.add('instrument-running');
-  run=crypto.randomUUID();record=null;active=true;ready=false;started=Date.now();
+  run=crypto.randomUUID();record=null;active=true;ready=false;started=Date.now();documentSessions=[];eventStream=new Map();
   $('instrument-operator').disabled=true;$('instrument-kind').disabled=true;$('instrument-assistance').disabled=true;
   frame.src=`./static/simulator/${task.path}?skydive_run=${encodeURIComponent(run)}`;
   frame.hidden=false;$('instrument-placeholder').hidden=true;$('instrument-result').hidden=true;
@@ -59,7 +60,12 @@ $('instrument-export').onclick=()=>{if(record)download(`${task.id}-${run}.json`,
 window.addEventListener('message',async event=>{
   if(event.source!==frame.contentWindow||event.origin!==location.origin||event.data?.source!=='skydive-lab-frame'||event.data.run!==run||!active)return;
   const data=event.data;
+  if(data.type==='activity'&&data.event&&data.document_id){
+    const key=`${data.document_id}/${data.event_index}`;
+    if(!eventStream.has(key))eventStream.set(key,{...data.event,document_id:data.document_id,at_run_s:Math.round((Date.now()-started)/10)/100});
+  }
   if(data.type==='ready'){
+    if(data.document_id&&!documentSessions.some(x=>x.document_id===data.document_id))documentSessions.push({document_id:data.document_id,ready_at_wall_s:Math.round((Date.now()-started)/10)/100});
     if(data.grader!==task.grader){$('instrument-feedback').textContent='Unexpected upstream checker. Start a fresh run.';return;}
     ready=true;$('instrument-submit').disabled=false;$('instrument-feedback').textContent='Original interface ready. Operate the instrument, then submit.';
   }
@@ -71,7 +77,7 @@ window.addEventListener('message',async event=>{
     wall_s:Math.round((Date.now()-started)/10)/100,
     metadata:{operator:$('instrument-operator').value,trial_kind:$('instrument-kind').value,assistance:$('instrument-assistance').value,
       interface:'Original browser controls with upstream tutorial hints',official_skydive:false},
-    events:data.events,upstream:data.upstream};
+    logging_version:'cross-document-v2',document_sessions:documentSessions,events:eventStream.size?[...eventStream.values()]:data.events,upstream:data.upstream};
   try{
     const result=await saveRecord(draft);
     record=result.record;$('instrument-export').disabled=false;

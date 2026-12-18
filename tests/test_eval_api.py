@@ -68,10 +68,22 @@ class ProtocolChecks(unittest.TestCase):
     def test_bad_actions_cannot_reach_input_driver(self):
         for action in [{'action':'click','x':-1,'y':2}, {'action':'key','key':'ctrl+l'},
                        {'action':'scroll','x':3,'y':4,'steps':100,'direction':'down'},
-                       {'action':'wait','seconds':float('nan')}]:
+                       {'action':'wait','seconds':float('nan')},
+                       {'action':'drag','x':3,'y':4,'to_x':1280,'to_y':5}]:
             with patch('run_api_trial.subprocess.run') as driver:
                 with self.assertRaises(ValueError): execute(action,'xdotool',{})
                 driver.assert_not_called()
+
+    def test_drag_releases_button_when_motion_fails(self):
+        import subprocess
+        calls=[]
+        def driver(args,**kwargs):
+            calls.append(args)
+            if len(calls)==3:raise subprocess.CalledProcessError(1,args)
+        with patch('run_api_trial.subprocess.run',side_effect=driver), patch('run_api_trial.time.sleep'):
+            with self.assertRaises(subprocess.CalledProcessError):
+                execute({'action':'drag','x':2,'y':3,'to_x':100,'to_y':50},'xdotool',{})
+        self.assertEqual(calls[-1],['xdotool','mouseup','1'])
 
 
 if __name__ == '__main__': unittest.main()

@@ -1,5 +1,7 @@
 # Prospective evaluation: December 18, 2026
 
+> December 19 correction: this document preserves the historical December 18 batch and counts. All seven old `eds-maps` attempts are now audit-only because their task definition mixed incompatible UI branches and the upstream Composite event was misclassified. They are excluded from model-success comparisons. See [the EDS audit](evaluation/EDS_AUDIT_20261219.md). The corrected `eds-area-maps` task has a new ID and declared adapter check; v0.1.3 adds a separate 12-attempt cohort, bringing retained Skydive attempts to 50. The current website snapshot contains the updated validity annotations and denominators.
+
 This update extends the first release with original AutoBio tube rack transfer, repeated instrument trials, and a static procedural-note ablation. All new attempts are preserved, including unsuccessful submissions and one unsubmitted robot attempt. The JSON snapshot at `dist/research/results.json` is the source for the website table. Historical selected successful demos remain a separate cohort.
 
 ## Conditions

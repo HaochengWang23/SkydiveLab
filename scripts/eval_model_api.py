@@ -4,6 +4,7 @@ Credentials and raw provider errors never enter experiment artifacts. No automat
 retries: every attempted request is accounted for by the caller.
 """
 import json
+import http.client
 import urllib.error
 import urllib.request
 
@@ -33,7 +34,7 @@ def request_json(provider, route, payload=None, timeout=40):
         status = error.code
         error.close()
         raise ProviderError(kind, status) from None
-    except (urllib.error.URLError, TimeoutError, ValueError, OSError):
+    except (urllib.error.URLError, TimeoutError, ValueError, OSError, http.client.HTTPException):
         raise ProviderError('transport_or_response_error') from None
 
 
@@ -64,6 +65,6 @@ def parse_action(text):
         text = text.split('\n', 1)[1].rsplit('```', 1)[0].strip()
     action = json.loads(text)
     if not isinstance(action, dict) or action.get('action') not in {
-            'click', 'double_click', 'move', 'scroll', 'key', 'type', 'wait', 'done'}:
+            'click', 'double_click', 'move', 'drag', 'scroll', 'key', 'type', 'wait', 'done'}:
         raise ValueError('Invalid action')
     return action

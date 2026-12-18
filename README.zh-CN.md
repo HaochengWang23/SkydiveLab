@@ -5,7 +5,7 @@
   <p>科学场景机器人任务、仪器操作与屏幕代理实测平台。</p>
   <p><a href="README.md">English</a> · <strong>简体中文</strong></p>
   <p><a href="https://haochengwang23.github.io/SkydivetoLab/">项目网站</a> · <a href="https://haochengwang23.github.io/SkydivetoLab/demos.html">演示</a> · <a href="docs/AGENT_QUICKSTART.md">运行代理</a> · <a href="docs/SETUP.md">安装说明</a></p>
-  <p><sub>v0.1.1 · 开放科学任务平台</sub></p>
+  <p><sub>v0.1.4 · 开放科学任务平台</sub></p>
 </div>
 
 [![Skydive 双臂移液：夹持试管、吸液与撤离](dist/media/dual-arm-pipetting-preview.jpg)](dist/media/dual-arm-pipetting-preview.mp4)
@@ -14,13 +14,13 @@ SkydivetoLab 让屏幕代理使用人也能操作的界面完成科学任务：�
 
 目前提供 **6 项机器人任务、7 项科学仪器流程和 3 项浏览器实验**，包含统一任务目录、中英文界面、演示录像和评测结果页。
 
-目前现有 **16 个有效任务入口、11 个已尝试的有效任务、50 轮保留的 Skydive 尝试**。网站采用单页导航，仪器按家族分组。机器人短预览按原始指令记录以 60 帧重新渲染、省略代理等待，均控制在 10–20 秒，并保留原始实测录屏。
+目前现有 **17 个有效任务入口、12 个已尝试的有效任务、55 轮保留的 Skydive 尝试**。网站采用单页导航，仪器按家族分组。机器人短预览按原始指令记录以 60 帧重新渲染、省略代理等待，均控制在 10–20 秒，并保留原始实测录屏。
 
 新增 **烧杯搬运**实测：抓取、搬运、放置、撤离后提交，4 项任务检查全部通过。[运行记录](evidence/skydive-beaker-transport-seed17.json) · [原始录屏](dist/media/skydive-beaker-transport-seed17-1x.mp4)。
 
 ## 12 月 18–19 日评测更新
 
-平台现有 **16 个有效任务入口**，保留 **50 次代理尝试**：首版 6 次精选演示、39 次前瞻性仪器尝试、5 次原生 AutoBio 试管转移。其中 7 次使用了后来停用的任务定义，仅作审计，不参与模型比较。另有 1 次录屏启动错误单独记录。
+平台现有 **17 个有效任务入口**，保留 **55 次 Skydive 尝试**：首版 6 次精选演示、39 次前瞻性仪器尝试、10 次原生 AutoBio 机器人尝试（5 次试管转移、5 次开盖）。其中 7 次使用了后来停用的任务定义，仅作审计，不参与模型比较。另有 1 次录屏启动错误单独记录。
 
 | 任务 | 仅目标指令 | 静态流程说明 |
 | --- | ---: | ---: |

@@ -48,8 +48,11 @@ def build_data():
         rows.append({'task_id':task,'name':NAMES.get(task,task),'cohort':cohort,'task_validity':runs[0]['task_validity'],'logging_version':logging,'guidance':guidance,'budget_s':budget,'attempts':n,'successes':k,'success_rate':k/n,'wilson95':wilson(k,n),'mean_check_fraction':statistics.mean(r['check_fraction'] or 0 for r in runs),'median_wall_s':statistics.median(r['wall_s'] for r in runs) if all(r['wall_s'] is not None for r in runs) else None,'median_clicks':None if task=='eds-maps' and logging=='final-document-v1' else statistics.median(r['clicks'] for r in runs) if all(r['clicks'] is not None for r in runs) else None})
     robot_attempts=[]
     for file in sorted((ROOT/'evidence/private/native-batch').glob('*/attempt.json')):
-        row=json.loads(file.read_text());raw=json.loads((file.parent/'record.json').read_text()) if row.get('record') else None
+        row=json.loads(file.read_text())
+        if row['status'] in ['starting','running']:continue
+        raw=json.loads((file.parent/'record.json').read_text()) if row.get('record') else None
         public={k:row.get(k) for k in ['attempt_id','task_id','seed','budget_s','guidance','status','outcome','human_interventions']}
+        public['cohort']=raw.get('metadata',{}).get('cohort','prospective-20261218') if raw else row.get('cohort')
         if raw:
             raw['attempt_status']=row['status']
             name='prospective-'+row['attempt_id']+'.json';text=json.dumps(raw,indent=2)+'\n'
@@ -84,11 +87,13 @@ def tables(data):
 
 
     robot_lines=[]
+    robot_names={'autobio-tube_transfer':'Tube transfer','autobio-screw_loosen':'Cap removal'}
     for run in data.get('robot_attempts',[]):
         wall='--' if run.get('wall_s') is None else f"{run['wall_s']:.2f}"
-        robot_lines.append(f"{run['seed']} & {'Passed' if run['outcome'] else 'Unsubmitted'} & {run['robot_commands']} & {wall} & {run['sim_s']:.2f} " + r"\\")
+        outcome='Passed' if run['outcome'] else 'Unsubmitted' if run['status']=='unsubmitted' else 'Failed'
+        robot_lines.append(f"{robot_names.get(run['task_id'],run['task_id'])} & {run['seed']} & {outcome} & {run['robot_commands']} & {wall} & {run['sim_s']:.2f} " + r"\\")
     if robot_lines:
-        (out/'robot_table.tex').write_text(r"\begin{table}[h!]\centering\small"+'\n'+r"\caption{Original AutoBio tube transfer: all five evaluation attempts. Wall time is reset to submit; an unsubmitted run has no completion wall time.}"+'\n'+r"\begin{tabular}{@{}l l r r r@{}}\toprule"+'\n'+r"Seed & Outcome & Commands & Wall (s) & Sim. (s)\\\midrule"+'\n'+'\n'.join(robot_lines)+'\n'+r"\bottomrule\end{tabular}\end{table}"+'\n')
+        (out/'robot_table.tex').write_text(r"\begin{table}[h!]\centering\small"+'\n'+r"\caption{Original AutoBio tasks: all prespecified evaluation attempts. Wall time is reset to submit; an unsubmitted run has no completion wall time.}"+'\n'+r"\begin{tabular}{@{}l l l r r r@{}}\toprule"+'\n'+r"Task & Seed & Outcome & Commands & Wall (s) & Sim. (s)\\\midrule"+'\n'+'\n'.join(robot_lines)+'\n'+r"\bottomrule\end{tabular}\end{table}"+'\n')
 
 def figures(data):
     import matplotlib;matplotlib.use('Agg')

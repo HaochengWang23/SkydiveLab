@@ -1,4 +1,4 @@
-import {t} from './i18n.mjs?rev=20261219b';
+import {t} from './i18n.mjs?rev=20261219c';
 const dialog=document.getElementById('workbench-dialog'),frame=document.getElementById('workbench-frame');
 let returnFocus;
 function hasUnsavedInstrumentRun(){try{const d=frame.contentDocument;return !!(d?.body.classList.contains('instrument-running')&&d.getElementById('instrument-export')?.disabled);}catch{return false;}}

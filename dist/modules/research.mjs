@@ -1,4 +1,4 @@
-import {t} from './i18n.mjs?rev=20261219b';
+import {t} from './i18n.mjs?rev=20261219c';
 let snapshot;
 const $=id=>document.getElementById(id);
 const format=(value,suffix='')=>value===null?'—':`${Number(value.toFixed(2))}${suffix}`;
@@ -20,7 +20,7 @@ function render(){
  const robots=snapshot.robot_attempts||[];
  const trials=6+valid.length+robots.filter(x=>x.status!=='infrastructure_error').length;
  const robotNote=document.getElementById('research-robot-note');
- if(robotNote)robotNote.textContent=t(`Tube rack transfer: ${robots.filter(x=>x.outcome===true).length} / ${robots.length} submitted successes across prespecified seeds 101–105. Unsubmitted attempts count as failures.`);
+ if(robotNote){const transfer=robots.filter(x=>x.task_id==='autobio-tube_transfer'),caps=robots.filter(x=>x.task_id==='autobio-screw_loosen');robotNote.textContent=t(`Tube rack transfer: ${transfer.filter(x=>x.outcome===true).length} / ${transfer.length} submitted successes across prespecified seeds 101–105. Unsubmitted attempts count as failures.`)+(caps.length?' '+t(`Dual-arm cap removal: ${caps.filter(x=>x.outcome===true).length} / ${caps.length} submitted successes across prespecified seeds 101–105.`):'');}
  const count=document.querySelector('.hero-counts span:last-child b');if(count)count.textContent=trials;
 }
 try{const r=await fetch('./research/results.json');if(!r.ok)throw new Error('Snapshot unavailable');snapshot=await r.json();render();}

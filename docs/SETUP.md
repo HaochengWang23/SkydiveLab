@@ -107,3 +107,12 @@ The renderer replays recorded agent commands, checks that submitted outcomes and
 ## Original tube rack transfer
 
 After the AutoBio setup above, run `.venv/bin/python scripts/autobio_transfer.py` and open `http://127.0.0.1:8792/transfer.html`. The seed selects the source tube and destination rack slot. This uses original AutoBio physics, expert-derived stepwise skills and the unchanged positional checker. The hosted workbench provides a verified Skydive command replay and original recording; new robot actions require this local bridge. See [prospective evaluation conditions](EVALUATION_20261218.md) for bounded repeated trials.
+
+### Original AutoBio dual-arm cap removal
+
+```bash
+.venv/bin/python scripts/autobio_unscrew.py --port 8793
+# http://127.0.0.1:8793/unscrew.html
+```
+
+The eight controls select expert-derived, object-aware skills; the unscrew control invokes the original four-cycle rotation/regrasp macro. The original `screw_loosen.py` predicate checks cap/body separation above 0.15 m, cap-finger contact and absence of nut-bolt contact. It does not certify torque, sterility or independent tube stability. Development seeds 0–4 pass from initially false states; omitting the unscrew step fails. Five prespecified Skydive evaluation seeds 101–105 are retained, all submitted successfully. The hosted preview replays seed-101 commands at 2× simulation speed, omitting agent waiting; the complete original screen recording is linked separately.

@@ -5,7 +5,7 @@
   <p>Scientific robot tasks, instrument workflows and recorded screen-agent trials.</p>
   <p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
   <p><a href="https://haochengwang23.github.io/SkydivetoLab/">Website</a> · <a href="https://haochengwang23.github.io/SkydivetoLab/demos.html">Demos</a> · <a href="docs/AGENT_QUICKSTART.md">Run an agent</a> · <a href="docs/SETUP.md">Setup guide</a></p>
-  <p><sub>v0.1.1 · Open scientific task platform</sub></p>
+  <p><sub>v0.1.4 · Open scientific task platform</sub></p>
 </div>
 
 [![Skydive dual-arm pipetting: hold the tube, aspirate and withdraw](dist/media/dual-arm-pipetting-preview.jpg)](dist/media/dual-arm-pipetting-preview.mp4)
@@ -14,13 +14,13 @@ SkydivetoLab lets screen-operating agents complete scientific tasks through the 
 
 The platform currently offers **6 robot tasks**, **7 scientific instrument workflows** and **3 browser experiments**, with a shared task directory, Chinese/English interface, recorded demonstrations and a results dashboard.
 
-The current release has **16 active task entries, 11 attempted active tasks and 50 retained Skydive attempts**. A single-page showcase groups instrument families and opens workbenches in place. Robot previews replay logged commands at 60 fps in 10–20 seconds, omitting agent waiting; original screen recordings remain available.
+The current release has **17 active task entries, 12 attempted active tasks and 55 retained Skydive attempts**. A single-page showcase groups instrument families and opens workbenches in place. Robot previews replay logged commands at 60 fps in 10–20 seconds, omitting agent waiting; original screen recordings remain available.
 
 The new **beaker transport** trial completes pickup, transport, placement and withdrawal and passes all four checks. [Run record](evidence/skydive-beaker-transport-seed17.json) · [Original screen recording](dist/media/skydive-beaker-transport-seed17-1x.mp4).
 
 ## December 18–19 evaluation update
 
-The platform has 16 active task entries and 50 retained agent attempts: six selected historical demonstrations, 39 prospective instrument attempts and five original AutoBio tube-transfer attempts. Seven instrument attempts used a subsequently retired task and are audit evidence only, excluded from agent comparisons. One recorder setup error is recorded separately.
+The platform has 17 active task entries and 55 retained Skydive attempts: six selected historical demonstrations, 39 prospective instrument attempts and ten original AutoBio robot attempts (five tube transfers and five cap removals). Seven instrument attempts used a subsequently retired task and are audit evidence only, excluded from agent comparisons. One recorder setup error is recorded separately.
 
 | Task | Goal only | Static procedural notes |
 | --- | ---: | ---: |

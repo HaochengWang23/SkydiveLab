@@ -3,6 +3,7 @@ import argparse
 import getpass
 import json
 import os
+import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -45,6 +46,8 @@ def main():
         parser.error('Remote endpoints require HTTPS.')
     key = os.environ.get(args.key_env)
     if not key:
+        if not sys.stdin.isatty():
+            parser.error('Run this setup in an interactive terminal, or configure the named environment variable.')
         key = getpass.getpass('API key (hidden; never send it in chat): ').strip()
     if not key:
         parser.error('Empty API key; no configuration written.')

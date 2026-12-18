@@ -1,17 +1,19 @@
 const nativeParameters=new URL(location.href).searchParams;document.body.classList.toggle('native-focus',nativeParameters.get('view')==='focus');
 const pipette=document.body.dataset.nativeTask==='pipette';
 const transfer=document.body.dataset.nativeTask==='tube_transfer';
-const apiPrefix=pipette?'pipette/':transfer?'transfer/':'';
+const unscrew=document.body.dataset.nativeTask==='screw_loosen';
+const apiPrefix=pipette?'pipette/':transfer?'transfer/':unscrew?'unscrew/':'';
 const $ = id => document.getElementById(id);
 let live = false, busy = false, state, reference;
 function refreshFrame(){if(live&&$('native-frame').complete)$('native-frame').src=`./api/${apiPrefix}frame.png?t=${Date.now()}`;}
 function render(s) {
   state = s;
-  if(transfer&&s.instruction)$('native-goal').textContent=s.instruction;
+  if(!live) $('native-seed').value=s.seed;
+  if((transfer||unscrew)&&s.instruction)$('native-goal').textContent=s.instruction;
   $('native-time').textContent = `${s.sim_s} s`;
   $('native-actions').textContent = `${s.actions} / ${s.budget}`;
   $('native-result').textContent = s.sealed ? (s.native_success ? 'Passed' : 'Target not reached') : 'Not submitted';
-  $('native-result').textContent += live ? '' : ' · agent trial';
+  $('native-result').textContent += live ? '' : reference?.metadata?.trial_kind==='development'?' · reference controller':' · agent trial';
   $('native-skills').querySelectorAll('button').forEach(b => b.disabled = !live || busy || s.sealed);
   $('native-reset').disabled = !live || busy;
   $('native-seed').disabled = !live || busy;
@@ -49,14 +51,14 @@ $('native-export').onclick = async () => {
 };
 try {
   const s = await request('state');
-  if (s.project !== 'AutoBio'||s.task!==(pipette?'pipette':transfer?'tube_transfer':'thermal_cycler_close')) throw new Error('No AutoBio server');
+  if (s.project !== 'AutoBio'||s.task!==(pipette?'pipette':transfer?'tube_transfer':unscrew?'screw_loosen':'thermal_cycler_close')) throw new Error('No AutoBio server');
   live = true; $('mode').textContent = 'Live native environment';
   $('reference-video').hidden = true; $('native-frame').hidden = false;
   $('connection').textContent = 'Connected to the local MuJoCo server. Every action updates the original scene.';
   $('native-export').textContent = 'Export current run'; $('native-seed').value=s.seed; render(s);
 } catch {
-  $('mode').textContent='Skydive command replay'; $('connection').textContent = 'Motion replay of logged commands · Agent waiting omitted. Start the local server for new actions.';
-  try { const r = await fetch(pipette?'./records/skydive-autobio-pipette-seed17.json':transfer?'./records/prospective-tube-transfer-seed101.json':'./records/skydive-autobio-thermal-seed17.json'); if(!r.ok) throw new Error(); reference=await r.json(); render(reference); }
+  $('mode').textContent='Skydive command replay'; $('connection').textContent = unscrew?'Motion replay of logged Skydive commands · 2× simulation speed · agent waiting omitted. Start the local server for new actions.':'Motion replay of logged commands · Agent waiting omitted. Start the local server for new actions.';
+  try { const r = await fetch(pipette?'./records/skydive-autobio-pipette-seed17.json':transfer?'./records/prospective-tube-transfer-seed101.json':unscrew?'./records/prospective-cap-removal-seed101.json':'./records/skydive-autobio-thermal-seed17.json'); if(!r.ok) throw new Error(); reference=await r.json(); render(reference); }
   catch { $('native-feedback').textContent='Reference record unavailable. Reload to try again.'; }
 }
 

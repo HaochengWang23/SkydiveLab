@@ -1,10 +1,13 @@
 const nativeParameters=new URL(location.href).searchParams;document.body.classList.toggle('native-focus',nativeParameters.get('view')==='focus');
 const pipette=document.body.dataset.nativeTask==='pipette';
+const transfer=document.body.dataset.nativeTask==='tube_transfer';
+const apiPrefix=pipette?'pipette/':transfer?'transfer/':'';
 const $ = id => document.getElementById(id);
 let live = false, busy = false, state, reference;
-function refreshFrame(){if(live&&$('native-frame').complete)$('native-frame').src=`./api/${pipette?'pipette/':''}frame.png?t=${Date.now()}`;}
+function refreshFrame(){if(live&&$('native-frame').complete)$('native-frame').src=`./api/${apiPrefix}frame.png?t=${Date.now()}`;}
 function render(s) {
   state = s;
+  if(transfer&&s.instruction)$('native-goal').textContent=s.instruction;
   $('native-time').textContent = `${s.sim_s} s`;
   $('native-actions').textContent = `${s.actions} / ${s.budget}`;
   $('native-result').textContent = s.sealed ? (s.native_success ? 'Passed' : 'Target not reached') : 'Not submitted';
@@ -18,10 +21,10 @@ function render(s) {
     item.textContent = `${e.after_sim_s.toFixed(3)} s · ${e.action.replaceAll('_', ' ')}`;
     return item;
   }));
-  if (live) $('native-frame').src = `./api/${pipette?'pipette/':''}frame.png?t=${Date.now()}`;
+  if (live) $('native-frame').src = `./api/${apiPrefix}frame.png?t=${Date.now()}`;
 }
 async function request(route, body) {
-  const r = await fetch(`./api/${pipette?'pipette/':''}${route}`, body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {cache:'no-store'});
+  const r = await fetch(`./api/${apiPrefix}${route}`, body ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)} : {cache:'no-store'});
   if (!r.ok) { const data = await r.json().catch(() => ({})); throw new Error(data.error || `Request failed (${r.status})`); }
   return r.json();
 }
@@ -46,14 +49,14 @@ $('native-export').onclick = async () => {
 };
 try {
   const s = await request('state');
-  if (s.project !== 'AutoBio'||s.task!==(pipette?'pipette':'thermal_cycler_close')) throw new Error('No AutoBio server');
+  if (s.project !== 'AutoBio'||s.task!==(pipette?'pipette':transfer?'tube_transfer':'thermal_cycler_close')) throw new Error('No AutoBio server');
   live = true; $('mode').textContent = 'Live native environment';
   $('reference-video').hidden = true; $('native-frame').hidden = false;
   $('connection').textContent = 'Connected to the local MuJoCo server. Every action updates the original scene.';
   $('native-export').textContent = 'Export current run'; $('native-seed').value=s.seed; render(s);
 } catch {
   $('mode').textContent='Skydive command replay'; $('connection').textContent = 'Motion replay of logged commands · Agent waiting omitted. Start the local server for new actions.';
-  try { const r = await fetch(pipette?'./records/skydive-autobio-pipette-seed17.json':'./records/skydive-autobio-thermal-seed17.json'); if(!r.ok) throw new Error(); reference=await r.json(); render(reference); }
+  try { const r = await fetch(pipette?'./records/skydive-autobio-pipette-seed17.json':transfer?'./records/prospective-tube-transfer-seed101.json':'./records/skydive-autobio-thermal-seed17.json'); if(!r.ok) throw new Error(); reference=await r.json(); render(reference); }
   catch { $('native-feedback').textContent='Reference record unavailable. Reload to try again.'; }
 }
 

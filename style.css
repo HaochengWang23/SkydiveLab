@@ -49,3 +49,6 @@ body.instrument-focus .instrument-heading,body.instrument-focus .instrument-topl
 .landing-hero h1{font-size:clamp(40px,5.1vw,70px);letter-spacing:-3px;white-space:nowrap;margin-bottom:16px}.hero-tagline{font-size:clamp(22px,2.3vw,30px);letter-spacing:-.5px;margin:0 0 24px;color:var(--navy)}
 
 .original-screen-link{display:inline-block;margin:12px 20px;font-size:14px}body:not(.offline-runtime) .original-screen-link{display:none}
+.research-panel{margin:32px 0 38px;padding:26px;border:1px solid var(--line,#dbe3ed);border-radius:18px;background:linear-gradient(120deg,#f0f7f6,#f7f9fc)}
+.research-panel>p{max-width:100%;line-height:1.7}.research-panel .benchmark-table{background:#fff}.research-panel td small{display:block;margin-top:4px;color:#68758a}
+@media(max-width:600px){.research-panel{padding:16px}.research-panel .section-heading{display:block}.research-panel .benchmark-table{min-width:730px}}

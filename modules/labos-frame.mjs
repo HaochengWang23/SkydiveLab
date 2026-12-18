@@ -1,9 +1,10 @@
 // Added by the local adapter. Never calls the upstream success-marking APIs.
 const run = new URLSearchParams(location.search).get('skydive_run');
 const events = [];
+const documentId=crypto.randomUUID();
 const started = performance.now();
 let sealed = false;
-const send = payload => parent.postMessage({source:'skydive-lab-frame',run,...payload}, location.origin);
+const send = payload => parent.postMessage({source:'skydive-lab-frame',run,document_id:documentId,...payload}, location.origin);
 // The upstream pages link to their own localhost landing page. Return to this
 // deployment's workbench instead, including on project-path static hosting.
 for(const link of document.querySelectorAll('a[href="http://localhost"],a[href="http://localhost/"]')){
@@ -20,7 +21,7 @@ for (const type of ['click','change','pointerup','keydown']) {
       x:Number.isFinite(event.clientX)?Math.round(event.clientX):null,
       y:Number.isFinite(event.clientY)?Math.round(event.clientY):null,
       key:type==='keydown' && event.key.length>1?event.key:undefined});
-    send({type:'activity',count:events.length});
+    send({type:'activity',count:events.length,event:events.at(-1),event_index:events.length-1});
   }, true);
 }
 const names = ['SEM_BENCHMARK','XRD_BENCHMARK','SPM_BENCHMARK','EDS_BENCHMARK'];

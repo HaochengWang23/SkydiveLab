@@ -35,7 +35,7 @@ export function summarizeRun(record) {
   const inputTokens = calls?.every(c=>Number.isInteger(c.input_tokens)&&c.input_tokens>=0) ? calls.reduce((s,c)=>s+c.input_tokens,0) : null;
   const outputTokens = calls?.every(c=>Number.isInteger(c.output_tokens)&&c.output_tokens>=0) ? calls.reduce((s,c)=>s+c.output_tokens,0) : null;
   return {run_id:record.run_id,task_id:record.task_id,operator:m.operator,
-    model_id:m.model_id||null,agent_method:m.agent_method||null,
+    model_id:m.model_id||null,agent_method:m.agent_method||null,task_revision:record.task_revision||null,adapter_version:record.adapter_version||null,
     task_validity:record.evaluation_notes?.task_validity||(record.task_id==='eds-maps'?'invalid_task_definition':'active'),
     trial_kind:m.trial_kind || 'unassigned',official_skydive:m.official_skydive === true,service:m.service||null,client:m.client||null,
     upstream_commit:record.upstream_commit,cohort:m.cohort||'historical',logging_version:record.logging_version||'final-document-v1',assistance:m.assistance || 'Not recorded',
@@ -56,12 +56,12 @@ export function groupRuns(runs) {
   for(const r of runs){
     if(r.task_validity==='invalid_task_definition')continue;
     // Different task versions, operators and assistance conditions stay separate.
-    const key=JSON.stringify([r.task_id,r.operator,r.trial_kind,r.official_skydive,r.upstream_commit,r.assistance,r.implementation,r.implementation_sha256,r.control_mode,r.service,r.client,r.cohort,r.logging_version,r.model_id,r.agent_method]);
+    const key=JSON.stringify([r.task_id,r.operator,r.trial_kind,r.official_skydive,r.upstream_commit,r.assistance,r.implementation,r.implementation_sha256,r.control_mode,r.service,r.client,r.cohort,r.logging_version,r.model_id,r.agent_method,r.task_revision,r.adapter_version]);
     if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);
   }
   return [...groups.values()].map(rows=>({task_id:rows[0].task_id,operator:rows[0].operator,
     trial_kind:rows[0].trial_kind,official_skydive:rows[0].official_skydive,service:rows[0].service,client:rows[0].client,control_mode:rows[0].control_mode,model_id:rows[0].model_id,agent_method:rows[0].agent_method,
-    cohort:rows[0].cohort,logging_version:rows[0].logging_version,upstream_commit:rows[0].upstream_commit,assistance:rows[0].assistance,implementation:rows[0].implementation,implementation_sha256:rows[0].implementation_sha256,
+    cohort:rows[0].cohort,logging_version:rows[0].logging_version,task_revision:rows[0].task_revision,adapter_version:rows[0].adapter_version,upstream_commit:rows[0].upstream_commit,assistance:rows[0].assistance,implementation:rows[0].implementation,implementation_sha256:rows[0].implementation_sha256,
     attempts:rows.length,successes:rows.filter(r=>r.success).length,
     success_rate:rows.filter(r=>r.success).length/rows.length,
     check_fraction:rows.reduce((s,r)=>s+r.passed/r.required,0)/rows.length,

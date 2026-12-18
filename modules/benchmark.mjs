@@ -1,4 +1,4 @@
-import {summarizeRun,groupRuns} from './metrics.mjs?rev=20261218a';
+import {summarizeRun,groupRuns} from './metrics.mjs?rev=20261219b';
 const $=id=>document.getElementById(id), records=new Map();
 let kind='agent_trial',catalog;
 const fmt=(v,suffix='')=>v===null?'—':`${Number(v.toFixed(2))}${suffix}`;
@@ -23,7 +23,7 @@ function render(){
   }
   for(const entry of entries){
     const r=entry.summary,box=element('article','','benchmark-record');
-    box.append(element('span',r.success?'CHECKS PASSED':'INCOMPLETE',r.success?'record-pass':'record-fail'),element('h3',catalog.tasks.find(t=>t.id===r.task_id)?.name||r.task_id),element('p',`${r.passed}/${r.required} checks · ${fmt(r.wall_s,' s')} · ${r.robot_commands!==undefined?`${r.robot_commands} robot commands · ${fmt(r.sim_s,' s')} simulated`:`${fmt(r.clicks)} clicks · ${fmt(r.keydowns)} keydowns`}`),element('small',r.operator));
+    box.append(element('span',r.task_validity==='invalid_task_definition'?'AUDIT ONLY · INVALID TASK':r.success?'CHECKS PASSED':'INCOMPLETE',r.success?'record-pass':'record-fail'),element('h3',catalog.tasks.find(t=>t.id===r.task_id)?.name||r.task_id),element('p',`${r.passed}/${r.required} checks · ${fmt(r.wall_s,' s')} · ${r.robot_commands!==undefined?`${r.robot_commands} robot commands · ${fmt(r.sim_s,' s')} simulated`:`${fmt(r.clicks)} clicks · ${fmt(r.keydowns)} keydowns`}`),element('small',r.operator));
     const link=element('a','Download run JSON','text-link');link.href=entry.url;link.download=`${r.task_id}-${r.run_id}.json`;box.append(link);$('benchmark-records').append(box);
   }
   for(const b of document.querySelectorAll('[data-kind]')){b.classList.toggle('active',b.dataset.kind===kind);b.setAttribute('aria-pressed',String(b.dataset.kind===kind));}

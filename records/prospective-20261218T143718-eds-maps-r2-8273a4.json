@@ -175,6 +175,8 @@
     "human_interventions": 0,
     "screen_only": true,
     "selection": "prospective repeated trial; retain all attempts",
+    "task_validity": "invalid_task_definition",
+    "audit_reference": "docs/evaluation/EDS_AUDIT_20261219.md",
     "event_logging_scope": "Final iframe document only; page reload may reset both event log and upstream checks",
     "input_counts_reliable": false
   }

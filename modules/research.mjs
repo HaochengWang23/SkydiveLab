@@ -1,4 +1,4 @@
-import {t} from './i18n.mjs?rev=20261218a';
+import {t} from './i18n.mjs?rev=20261219b';
 let snapshot;
 const $=id=>document.getElementById(id);
 const format=(value,suffix='')=>value===null?'—':`${Number(value.toFixed(2))}${suffix}`;
@@ -6,6 +6,7 @@ function render(){
  if(!snapshot)return;
  $('research-rows').replaceChildren();
  for(const row of snapshot.groups){
+  if(row.task_validity==='invalid_task_definition')continue;
   const tr=document.createElement('tr'),name=document.createElement('td');
   const strong=document.createElement('strong');strong.textContent=t(row.name);
   const small=document.createElement('small');small.textContent=t(row.guidance==='static-notes'?'Static procedural notes':'Goal only')+(row.logging_version==='cross-document-v2'?' · '+t('cross-document logging'):'');name.append(strong,small);tr.append(name);
@@ -14,7 +15,8 @@ function render(){
   $('research-rows').append(tr);
  }
  const valid=snapshot.attempts.filter(x=>x.status!=='infrastructure_error');
- $('research-note').textContent=t(`${valid.length} prospective attempts · ${snapshot.infrastructure_errors} infrastructure-only error · Intervals: Wilson 95% · Instrument wall time includes loading and waits.`);
+ const audit=valid.filter(x=>x.task_validity==='invalid_task_definition');
+ $('research-note').textContent=`${valid.length-audit.length} ${t('valid prospective instrument attempts')} · ${audit.length} ${t('retired-task attempts retained for audit; excluded from comparison')} · ${snapshot.infrastructure_errors} ${t('infrastructure-only errors')}. ${t('Intervals: Wilson 95%; wall time includes loading and waits.')}`;
  const robots=snapshot.robot_attempts||[];
  const trials=6+valid.length+robots.filter(x=>x.status!=='infrastructure_error').length;
  const robotNote=document.getElementById('research-robot-note');

@@ -658,6 +658,8 @@
     "budget_s": 120,
     "human_interventions": 0,
     "screen_only": true,
-    "selection": "prospective repeated trial; retain all attempts"
+    "selection": "prospective repeated trial; retain all attempts",
+    "task_validity": "invalid_task_definition",
+    "audit_reference": "docs/evaluation/EDS_AUDIT_20261219.md"
   }
 }

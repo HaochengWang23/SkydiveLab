@@ -1,0 +1,97 @@
+"""Audit the frozen browser-chemistry cohort into a PRIVATE snapshot.
+
+No screenshots, policy text, profiles or raw runtime messages are exported.
+Publication needs a separate final visual/evidence review; this tool cannot push.
+"""
+import argparse
+from collections import defaultdict
+import hashlib
+import itertools
+import json
+from pathlib import Path
+import statistics
+import subprocess
+from build_research import wilson
+
+ROOT=Path(__file__).resolve().parents[1]
+COHORT='browser-chemistry-cli-20261219-v1'
+
+def median(values): return statistics.median(values) if values else None
+
+def collect():
+    plan=json.loads((ROOT/'docs/evaluation'/f'{COHORT}.json').read_text())
+    expected=set(itertools.product(plan['models'],plan['tasks'],plan['seeds']))
+    rows=[];seen=set();running=[];records=[]
+    for file in sorted((ROOT/'evidence/private/api-batch').glob('*/attempt.json')):
+        attempt=json.loads(file.read_text())
+        if attempt.get('cohort')!=COHORT:continue
+        cell=(attempt['model_requested'],attempt['task_id'],attempt['scene_seed'])
+        if cell not in expected or cell in seen:raise ValueError('Unexpected or duplicate cell')
+        seen.add(cell)
+        if attempt['status'] in ('starting','running'):
+            running.append(attempt['attempt_id']);continue
+        if attempt.get('trial_kind')!='agent_trial':raise ValueError('Non-agent record in cohort')
+        if attempt['harness_sha256']!=plan['implementation_sha256']['scripts/run_browser_trial.py']:
+            raise ValueError('Runner differs from frozen protocol')
+        for key in ('budget_s','max_requests','reasoning_effort','viewport','agent_method','task_revision','guidance'):
+            if attempt.get(key)!=plan[key]:raise ValueError('Frozen setting mismatch: '+key)
+        if attempt['repeat']!=plan['seeds'].index(attempt['scene_seed'])+1:raise ValueError('Repeat/seed mismatch')
+        if attempt['status']=='infrastructure_error':
+            if attempt['outcome'] is not None:raise ValueError('Infrastructure outcome must be unknown')
+        elif attempt['status'] not in ('submitted','unsubmitted') or type(attempt['outcome']) is not bool:
+            raise ValueError('Invalid completed attempt')
+        row={k:attempt.get(k) for k in ('attempt_id','task_id','scene_seed','repeat','model_requested','agent_method',
+             'status','outcome','requests','agent_wall_s','session_wall_s','stop_reason','error_kind','http_status',
+             'guidance','human_interventions','screen_only','prompt_sha256','harness_sha256')}
+        row.update(submitted_wall_s=None,relative_error=None,scientific_checks_passed=None,scientific_checks_required=None,
+                   simulator_actions=None,simulation_s=None)
+        if attempt.get('record'):
+            if attempt['record']!='record.json':raise ValueError('Unexpected record path')
+            record=json.loads((file.parent/'record.json').read_text())
+            raw_record=json.loads((file.parent/'receiver/record.json').read_text())
+            if (record['actions']!=raw_record['actions'] or record['result']!=raw_record['result'] or
+                record['task']!=attempt['task_id'] or record['seed']!=attempt['scene_seed'] or
+                record['result']['success']!=attempt['outcome'] or record['run_id']!=attempt['attempt_id']):
+                raise ValueError('Raw receiver / enriched record / manifest mismatch')
+            records.append(raw_record)
+            result=record['result']; checks=result.get('checks')
+            row.update(submitted_wall_s=record['metadata'].get('elapsed_wall_s'),
+                       relative_error=result.get('relative_error'),
+                       scientific_checks_passed=sum(c['passed'] for c in checks) if checks else int(result['success']),
+                       scientific_checks_required=len(checks) if checks else 1,
+                       simulator_actions=len(record['actions']),simulation_s=record['actions'][-1]['time_s'])
+            row['record_sha256']=hashlib.sha256((file.parent/'record.json').read_bytes()).hexdigest()
+        trace=file.parent/'trace.jsonl';calls=[json.loads(x) for x in trace.read_text().splitlines()] if trace.exists() else []
+        row['completed_policy_calls']=len(calls)
+        row['invalid_action_responses']=sum('action_error' in c for c in calls)
+        row['median_completed_call_s']=median([c['request_wall_s'] for c in calls])
+        for label in ('input','output'):
+            values=[c.get('usage',{}).get(label+'_tokens') for c in calls]
+            observed=[v for v in values if type(v) is int and v>=0]
+            row['reported_'+label+'_tokens']=sum(observed) if observed else None
+            row[label+'_usage_reported_calls']=len(observed)
+        row['usage_complete']=(len(calls)==attempt['requests'] and all(
+            type(c.get('usage',{}).get('input_tokens')) is int and type(c.get('usage',{}).get('output_tokens')) is int for c in calls))
+        rows.append(row)
+    # Recompute every submitted result from the original engine in a separate
+    # evaluator process. This data is never passed to the tested screenshot policy.
+    code="import{readFileSync}from'node:fs';import{replay}from'./dist/modules/engine.mjs';for(const r of JSON.parse(readFileSync(0,'utf8'))){const v=replay(r);if(!v.sealed||v.success!==r.result.success)throw Error('Replay mismatch');}"
+    subprocess.run(['node','--input-type=module','-e',code],input=json.dumps(records),text=True,cwd=ROOT,check=True,capture_output=True)
+    grouped=defaultdict(list)
+    for row in rows:grouped[(row['task_id'],row['model_requested'])].append(row)
+    groups=[]
+    for (task,model),cells in sorted(grouped.items()):
+        scored=[r for r in cells if r['status']!='infrastructure_error'];k=sum(r['outcome'] is True for r in scored);n=len(scored)
+        groups.append({'task_id':task,'model_requested':model,'attempts':len(cells),'scored':n,'successes':k,
+                       'infrastructure':len(cells)-n,'wilson95':wilson(k,n),'success_rate':k/n if n else None,
+                       'median_submitted_wall_s':median([r['submitted_wall_s'] for r in scored if r['submitted_wall_s'] is not None]),
+                       'submitted_time_n':sum(r['submitted_wall_s'] is not None for r in scored),
+                       'median_policy_calls':median([r['requests'] for r in scored])})
+    return {'schema':'skydivetolab.browser-comparison.v1','cohort':COHORT,'planned_cells':len(expected),
+            'completed_cells':len(rows),'running_attempts':running,'not_started_cells':len(expected-seen),
+            'complete':len(rows)==len(expected) and not running,'publication_reviewed':False,
+            'attempts':rows,'groups':groups,'limitations':plan['limits']}
+
+if __name__=='__main__':
+    data=collect();out=ROOT/'research'/f'{COHORT}-results.json';out.write_text(json.dumps(data,indent=2)+'\n')
+    print(json.dumps({k:data[k] for k in ('completed_cells','running_attempts','not_started_cells','complete','groups')},indent=2))

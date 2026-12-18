@@ -4,15 +4,21 @@ const $ = id => document.getElementById(id);
 const escape = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let session, selected = 'A1', startedAt, metadata;
 const params = new URLSearchParams(location.search);
+const evaluationRun = /^[a-zA-Z0-9_-]{8,100}$/.test(params.get('eval_run')||'') ? params.get('eval_run') : null;
 let currentTask = Object.hasOwn(TASKS, params.get('task')) ? params.get('task') : 'quantify';
 const ids = ['S1','B0',...['A','B'].flatMap(r=>Array.from({length:6},(_,i)=>r+(i+1)))];
 for (const name of ['from','to','well']) $(name).innerHTML = ids.map(id=>`<option value="${id}">${id}${id==='S1'?' · stock':id==='B0'?' · buffer':''}</option>`).join('');
 $('from').value='S1';$('to').value='A1';$('well').value='A1';
 const save = () => {
-  try { localStorage.setItem('skydive-lab.session.v1',JSON.stringify(session.export({...metadata, elapsed_wall_s:Math.round((Date.now()-startedAt)/1000)}))); } catch {}
+  const run=session.export({...metadata,elapsed_wall_s:Number(((Date.now()-startedAt)/1000).toFixed(3))});
+  if(evaluationRun){
+    fetch('./api/browser-eval/'+encodeURIComponent(evaluationRun),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(run)})
+      .then(r=>{if(!r.ok)throw Error();}).catch(()=>{feedback('Evaluation recorder unavailable. This run has not been verified.',true);});
+  }else{try {localStorage.setItem('skydive-lab.session.v1',JSON.stringify(run));}catch{}}
 };
 function start(task=currentTask, seed=Number($('seed').value)) {
   try { session=new LabSession(task,seed); } catch(e) { feedback(e.message,true); return; }
+  if(evaluationRun){$('new-run').disabled=true;$('seed').disabled=true;document.querySelectorAll('[data-task]').forEach(b=>{b.disabled=true;});}
   currentTask=task; startedAt=Date.now();metadata={operator:'unassigned',interface:'browser-controls',assistance:'not recorded',started_at:new Date().toISOString()};
   selected='A1';$('well').value='A1';$('from').value='S1';$('to').value='A1';$('volume').value=20;$('estimate').value='';$('seed').value=seed;
   document.querySelectorAll('[data-task]').forEach(b=>b.classList.toggle('active',b.dataset.task===task));
@@ -64,7 +70,7 @@ $('export').onclick=()=>download(session.export({...metadata,elapsed_wall_s:Math
 let restored=false;
 try {
   const run=JSON.parse(localStorage.getItem('skydive-lab.session.v1'));
-  if(run&&run.version===VERSION&&run.task===currentTask&&(!params.has('seed')||run.seed===Number(params.get('seed')))&&!params.has('fresh')){
+  if(!evaluationRun&&run&&run.version===VERSION&&run.task===currentTask&&(!params.has('seed')||run.seed===Number(params.get('seed')))&&!params.has('fresh')){
     replay(run);session=new LabSession(run.task,run.seed);for(const e of run.actions)session.apply(e.action);
     metadata=run.metadata;startedAt=Date.now()-(metadata.elapsed_wall_s||0)*1000;$('seed').value=run.seed;
     document.querySelectorAll('[data-task]').forEach(b=>b.classList.toggle('active',b.dataset.task===currentTask));

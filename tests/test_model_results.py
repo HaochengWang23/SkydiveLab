@@ -68,5 +68,29 @@ class MatrixAudit(unittest.TestCase):
         with patch.object(collector,'ROOT',self.root),self.assertRaisesRegex(ValueError,'frozen guidance'):
             collector.collect('cohort')
 
+    def test_library_trials_require_separate_frozen_plan_and_keep_provenance(self):
+        # Synthetic records exercise the collector only; no generation or model call.
+        self.plan['models']=['terra'];self.plan['agent_method']='codex-session-resource-library-v1'
+        self.plan['library_sha256_by_task']={'eds':'0'*64}
+        self.plan['implementation_sha256'].update({'scripts/sciencecua_library.py':'adapter','scripts/eval_codex_session.py':'backend'})
+        (self.c/'attempt.json').unlink()
+        for folder in (self.a,self.b):
+            path=folder/'attempt.json';raw=json.loads(path.read_text())
+            raw.update(agent_method=self.plan['agent_method'],guidance='resource-to-skill-query',library_sha256='0'*64,
+                       library_kind='upstream_constructed',library_lookups=2,library_adapter_sha256='adapter',
+                       policy_backend_sha256='backend',screen_only=False,observation_channels=['screenshots','frozen_documentation_lookup'],
+                       execution_guided_evolution=False,full_sciencecua_reproduction=False)
+            path.write_text(json.dumps(raw))
+        (self.root/'docs/evaluation/cohort.json').write_text(json.dumps(self.plan))
+        with patch.object(collector,'ROOT',self.root):data,_=collector.collect('cohort')
+        self.assertTrue(data['complete']);self.assertEqual(data['attempts'][0]['library_sha256'],'0'*64)
+        self.assertIs(data['attempts'][0]['full_sciencecua_reproduction'],False)
+        path=self.a/'attempt.json';raw=json.loads(path.read_text());raw['library_sha256']='1'*64;path.write_text(json.dumps(raw))
+        with patch.object(collector,'ROOT',self.root),self.assertRaisesRegex(ValueError,'separately frozen library'):
+            collector.collect('cohort')
+        raw['library_sha256']='0'*64;raw['library_kind']='synthetic_fixture';path.write_text(json.dumps(raw))
+        with patch.object(collector,'ROOT',self.root),self.assertRaisesRegex(ValueError,'provenance'):
+            collector.collect('cohort')
+
 
 if __name__=='__main__':unittest.main()

@@ -1,6 +1,6 @@
 # Bounded ScienceCUA construction adapter
 
-This is construction infrastructure, not a ScienceCUA score or full method reproduction. No paid/external model request was made while developing or testing this gate. The public website remains on the v0.1.6 evaluation snapshot; these changes do not add agent trials.
+This is construction infrastructure, not a ScienceCUA score or full method reproduction. No paid/external model request was made while developing or testing this gate. The public website's v0.1.7 evaluation snapshot contains separately collected goal-only and static-notes trials; these construction changes do not add agent trials.
 
 ## Controls
 
@@ -38,3 +38,5 @@ The actual pinned ScienceCUA runtime was also started against a loopback fake Re
 3. After adding prompt termination of the owned runtime when the gate stops, a repeat reached the mock provider once; one later local request was refused before process termination. No external model request or real key was used.
 
 This validates the initial runtime-to-gate transport and stop path. It does **not** establish successful end-to-end Resource-to-Skill generation. Before evaluation, generate and audit actual Skills/References, preserve citations, freeze their hashes, specify retrieval/execution, and disclose construction-budget deviations. Execution-guided evolution remains unverified.
+
+The [library transfer adapter](SCIENCECUA_LIBRARY_TRANSFER.md) enforces a separate artifact acceptance step. In this upstream revision, the construction CLI can return zero even when its stored result is failed or degraded. The wrapper's `status=completed` therefore means process completion only; the freezer also requires the stored result's `outcome=succeeded`, a successful transport ledger, matching run identities, resolved source citations and a hash-bound evaluator review. A successful wrapper exit alone is insufficient.

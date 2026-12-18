@@ -1,7 +1,8 @@
 """Persistent screenshot-policy session for an explicitly supplied official CLI.
 
-This backend is an agent under test. It receives screenshots and action feedback,
-not project tasks, source files, DOM, evaluator state or shell access. One fresh
+This backend is an agent under test. It receives screenshots and action feedback
+(including documentation feedback in explicit frozen-library mode), not project
+tasks, source files, DOM, evaluator state or shell access. One fresh
 ephemeral conversation is retained per trial; it is never shared across trials.
 """
 import json
@@ -26,8 +27,9 @@ def action_schema():
 
 
 class CodexScreenSession:
-    def __init__(self, provider, model):
+    def __init__(self, provider, model, response_schema=None):
         self.provider=provider;self.model=model;self.process=None;self.work=None;self.log=None
+        self.response_schema=response_schema
         self.buffer=b'';self.pending=[];self.sequence=0;self.thread_id=None;self.calls=0
         self.root=Path(provider['trace_root']);self.root.mkdir(parents=True,exist_ok=True)
 
@@ -91,7 +93,7 @@ class CodexScreenSession:
         self.calls+=1
         result=self._rpc('turn/start',{'threadId':self.thread_id,'effort':'low',
             'input':[{'type':'text','text':prompt}, {'type':'image','url':image,'detail':'original'}],
-            'outputSchema':action_schema()},deadline)
+            'outputSchema':self.response_schema or action_schema()},deadline)
         turn_id=result['turn']['id'];answer=None;usage={}
         while True:
             message=self.pending.pop(0) if self.pending else self._read(deadline)

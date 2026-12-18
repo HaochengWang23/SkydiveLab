@@ -44,11 +44,31 @@ def collect(cohort,closure=None):
         expected_notes=plan.get('guidance_sha256_by_task',{}).get(raw['task_id'])
         if expected_notes and (raw.get('guidance')!='static-notes' or raw.get('guidance_sha256')!=expected_notes):
             raise ValueError('Attempt differs from frozen guidance')
+        is_library=raw.get('agent_method')=='codex-session-resource-library-v1'
+        expected_library=plan.get('library_sha256_by_task',{}).get(raw['task_id'])
+        if is_library or expected_library:
+            if (not is_library or plan.get('agent_method')!=raw['agent_method'] or
+                    not isinstance(expected_library,str) or not re.fullmatch('[a-f0-9]{64}',expected_library) or
+                    raw.get('library_sha256')!=expected_library or raw.get('guidance')!='resource-to-skill-query'):
+                raise ValueError('Library method requires a separately frozen library comparison')
+            for field,source in [('library_adapter_sha256','scripts/sciencecua_library.py'),
+                                 ('policy_backend_sha256','scripts/eval_codex_session.py')]:
+                expected_hash=plan['implementation_sha256'].get(source)
+                if not expected_hash or raw.get(field)!=expected_hash:
+                    raise ValueError('Library adapter/backend differs from frozen implementation')
+            if (raw.get('library_kind')!='upstream_constructed' or raw.get('screen_only') is not False or
+                    raw.get('observation_channels')!=['screenshots','frozen_documentation_lookup'] or
+                    raw.get('execution_guided_evolution') is not False or raw.get('full_sciencecua_reproduction') is not False or
+                    type(raw.get('library_lookups')) is not int or not 0<=raw['library_lookups']<=12):
+                raise ValueError('Invalid library provenance or lookup budget')
         row={k:raw.get(k) for k in ['attempt_id','task_id','repeat','model_requested','provider',
              'agent_method','cohort','task_revision','budget_s','max_requests','max_output_tokens',
              'reasoning_effort','conversation_history','input_driver','status','outcome','requests',
              'agent_wall_s','session_wall_s','stop_reason','error_kind','http_status',
              'guidance','guidance_sha256','prompt_sha256','human_interventions','screen_only']}
+        if is_library:
+            row.update({k:raw[k] for k in ['library_sha256','library_lookups','library_kind','library_adapter_sha256',
+                       'policy_backend_sha256','observation_channels','execution_guided_evolution','full_sciencecua_reproduction']})
         if raw['status']=='infrastructure_error':
             if raw['outcome'] is not None:raise ValueError('Infrastructure failure has invented outcome')
         elif raw['status'] not in ['submitted','unsubmitted'] or type(raw['outcome']) is not bool:
@@ -73,6 +93,7 @@ def collect(cohort,closure=None):
                 raise ValueError('Record and manifest disagree')
             record['metadata']['operator']=raw['agent_method']+' / '+raw['model_requested']
             if raw.get('guidance')=='static-notes':record['metadata']['operator']+=' / static-notes'
+            if is_library:record['metadata']['operator']+=' / resource-library'
             name='model-'+raw['attempt_id']+'.json';encoded=json.dumps(record,indent=2,ensure_ascii=False)+'\n'
             records[name]=encoded;row['record_url']='./records/'+name
             row['record_sha256']=hashlib.sha256(encoded.encode()).hexdigest()

@@ -63,5 +63,18 @@
     "method": "Physics replay of recorded Skydive commands; agent waiting omitted; start/end holds",
     "reproduced_success": true,
     "sim_s": 10.482
+  },
+  "unscrew": {
+    "id": "unscrew",
+    "preview": "./media/cap-removal-motion-preview.mp4",
+    "poster": "./media/cap-removal-motion-preview.jpg",
+    "source_record": "./records/prospective-cap-removal-seed101.json",
+    "source_record_sha256": "826e342cf689fed0aef2ad4eff0c41de33e98c16703d8b9833e0498dfe8e55b1",
+    "render_fps": 60,
+    "duration_s": 13.67,
+    "motion_speed": 2,
+    "method": "Physics replay of recorded Skydive commands; agent waiting omitted",
+    "reproduced_success": true,
+    "sim_s": 27.262
   }
 }

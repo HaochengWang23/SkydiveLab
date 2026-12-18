@@ -8,13 +8,13 @@
       "category": "Biology & instruments",
       "status": "native",
       "status_label": "Native task connected",
-      "description": "Original MuJoCo dual-arm pipetting and thermal cycler manipulation through a browser interface.",
-      "tasks": "Dual-arm pipetting and thermal cycler lid closure.",
+      "description": "Original MuJoCo robot tasks: pipetting, thermal cycler manipulation, tube rack transfer and dual-arm cap removal through browser interfaces.",
+      "tasks": "Dual-arm pipetting, thermal cycler lid closure, tube rack transfer and cap removal.",
       "scope": "Original physics + controller + grader. Local live interface; hosted reference video.",
       "source": "https://github.com/autobio-bench/AutoBio",
       "website": "https://github.com/autobio-bench/AutoBio",
       "demo": "./pipette.html",
-      "checked": "2026-12-16"
+      "checked": "2026-12-19"
     },
     {
       "id": "labosbench",

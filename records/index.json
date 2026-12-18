@@ -59,6 +59,13 @@
     "./records/prospective-20261218T175751-sem-scan-r3-c06a3e.json",
     "./records/prospective-20261218T175817-xrd-scan-r1-199681.json",
     "./records/prospective-20261218T175848-xrd-scan-r2-f19555.json",
-    "./records/prospective-20261218T175923-xrd-scan-r3-6438ca.json"
+    "./records/prospective-20261218T175923-xrd-scan-r3-6438ca.json",
+    "./records/prospective-cap-removal-seed101.json",
+    "./records/prospective-cap-removal-seed102.json",
+    "./records/prospective-cap-removal-seed103.json",
+    "./records/prospective-cap-removal-seed104.json",
+    "./records/prospective-cap-removal-seed105.json",
+    "./records/autobio-unscrew-reference-seed0.json",
+    "./records/autobio-unscrew-incomplete-control.json"
   ]
 }

@@ -96,6 +96,23 @@
     "./records/model-20261218T205911-xrd-scan-r3-28e39f.json",
     "./records/development-20261218T204612-xrd-control-change-angle-d1cb27.json",
     "./records/development-20261218T204804-xrd-control-omit-angle-5d708d.json",
-    "./records/development-20261218T204956-xrd-control-lower-bound-noop-26bffe.json"
+    "./records/development-20261218T204956-xrd-control-lower-bound-noop-26bffe.json",
+    "./records/browser-20261218T215042-quantify-r1-e174d9.json",
+    "./records/browser-20261218T215719-dilution-r1-57e3a4.json",
+    "./records/browser-20261218T220027-dilution-r1-f00a0f.json",
+    "./records/browser-20261218T220348-recovery-r1-9b82ff.json",
+    "./records/browser-20261218T220539-recovery-r1-cb731a.json",
+    "./records/browser-20261218T220740-quantify-r2-cfdbc7.json",
+    "./records/browser-20261218T221046-quantify-r2-ffb95f.json",
+    "./records/browser-20261218T221205-dilution-r2-967522.json",
+    "./records/browser-20261218T221538-dilution-r2-4a4f60.json",
+    "./records/browser-20261218T221855-recovery-r2-cd4cd9.json",
+    "./records/browser-20261218T222036-recovery-r2-2c6479.json",
+    "./records/browser-20261218T222301-quantify-r3-97ecfc.json",
+    "./records/browser-20261218T222400-quantify-r3-c5e671.json",
+    "./records/browser-20261218T222512-dilution-r3-92ee42.json",
+    "./records/browser-20261218T222946-dilution-r3-919d54.json",
+    "./records/browser-20261218T223442-recovery-r3-d0b4e0.json",
+    "./records/browser-20261218T223740-recovery-r3-115e58.json"
   ]
 }

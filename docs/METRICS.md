@@ -67,3 +67,8 @@ Native AutoBio agent records with a run identifier and declared agent-trial meta
 ## Prospective evaluation update
 
 `dist/research/results.json` includes all prospective attempts and separate infrastructure failures. Repetitions, static-note guidance, logging versions and cohort are explicit. `cross-document-v2` retains trusted input events across embedded-page reloads; the final upstream checker is not merged across resets. Legacy EDS map click counts reset on reload and are treated as missing in the research table. An explicitly annotated `attempt_status: unsubmitted` native agent record counts as a failure with no invented completion wall time. See [the exact conditions and budgets](EVALUATION_20261218.md).
+
+
+## Independent browser simulations
+
+`skydive-lab/run-v1` records are replayed using the original engine. Supplied verification flags are not trusted. Engine hash, task revision, cohort, requested model and assistance stay separate; different seeds form repeated instances within a group. Final concentration errors and per-well volumes are scientific quantities in this simulation, not physical-assay accuracy. Simulator actions, simulated time, policy requests and client elapsed time are distinct. An explicit manifest-linked unsubmitted attempt is unsuccessful and has no submission time; an infrastructure error has unknown outcome. Current public browser comparison uses 360 s / 80 requests and must not be pooled with the 180-s instrument comparison. See [the task-scope audit](evaluation/BROWSER_TASK_SCOPE_AUDIT.md) for dilution-route and historical-reading limits.

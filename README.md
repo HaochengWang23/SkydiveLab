@@ -5,14 +5,14 @@
   <p>Scientific robot tasks, instrument workflows and recorded screen-agent trials.</p>
   <p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
   <p><a href="https://haochengwang23.github.io/SkydivetoLab/">Website</a> · <a href="https://haochengwang23.github.io/SkydivetoLab/demos.html">Demos</a> · <a href="docs/AGENT_QUICKSTART.md">Run an agent</a> · <a href="docs/SETUP.md">Setup guide</a></p>
-  <p><sub>v0.1.6 · Open scientific task platform</sub></p>
+  <p><sub>v0.1.7 · Open scientific task platform</sub></p>
 </div>
 
 [![Skydive dual-arm pipetting: hold the tube, aspirate and withdraw](dist/media/dual-arm-pipetting-preview.jpg)](dist/media/dual-arm-pipetting-preview.mp4)
 
 SkydivetoLab lets screen-operating agents complete scientific tasks through the same visible controls a person uses. Choose a task, observe the cameras or instrument display, act, and export the result.
 
-The platform currently offers **6 robot tasks**, **7 scientific instrument workflows** and **3 browser experiments**, with a shared task directory, Chinese/English interface, recorded demonstrations and a results dashboard.
+The platform currently offers **7 robot tasks**, **7 scientific instrument workflows** and **3 browser experiments**, with a shared task directory, Chinese/English interface, recorded demonstrations and a results dashboard.
 
 The current release has **17 active task entries, 12 attempted active tasks and 55 retained Skydive attempts**. A single-page showcase groups instrument families and opens workbenches in place. Robot previews replay logged commands at 60 fps in 10–20 seconds, omitting agent waiting; original screen recordings remain available.
 
@@ -112,6 +112,13 @@ Add tasks, adapters and recorded trials through [CONTRIBUTING.md](CONTRIBUTING.m
 
 The release adds **26 actual CLI agent attempts** using requested Terra, Sol and Luna identifiers, alongside the separately frozen 12-run Skydive instrument cohort. Of the CLI attempts, 21 have scored outcomes and 5 are infrastructure errors; ten planned Luna cells remain unrun after rate limits. EDS point and Area tasks pass 3/3 in each scored system; SEM is Skydive 0/3, Terra 1/2 (+1 infra), Sol 3/3; XRD is 0/3, 0/1 (+2 infra), 0/3. These are small agent-system comparisons, not backbone rankings. [Protocol, limitations and full ledgers](docs/evaluation/CLI_COMPARISON_20261219.md).
 
-A separate **six-trial static-note supplement** keeps requested Sol and the 180-s protocol fixed: SEM stays 3/3, while XRD changes from 0/3 goal-only to 3/3 with notes. Notes were authored after baseline inspection and frozen before the new trials; this is a task-aware sequential ablation, not held-out evidence or ScienceCUA. [Results, notes and full original recording](docs/evaluation/STATIC_NOTES_20261219.md). Three [scripted XRD controls](docs/evaluation/XRD_S4_AUDIT_20261219.md) show why S4 does not certify actual angle change. Total CLI attempts: 32, including 27 scored and 5 infrastructure errors.
+A separate **six-trial static-note supplement** keeps requested Sol and the 180-s protocol fixed: SEM stays 3/3, while XRD changes from 0/3 goal-only to 3/3 with notes. Notes were authored after baseline inspection and frozen before the new trials; this is a task-aware sequential ablation, not held-out evidence or ScienceCUA. [Results, notes and full original recording](docs/evaluation/STATIC_NOTES_20261219.md). Three [scripted XRD controls](docs/evaluation/XRD_S4_AUDIT_20261219.md) show why S4 does not certify actual angle change. Instrument CLI attempts: 32, including 27 scored and 5 infrastructure errors.
 
 A pixel-only Responses / compatible-chat runner is also implemented and mock-tested; API-backed model and ScienceCUA runs await funded access. No mock results enter scored tables. See [API setup](docs/evaluation/MODEL_API_SETUP.md). Static notes are not a ScienceCUA reproduction.
+
+
+## Independent browser experiments (v0.1.7)
+
+A separately frozen **18-attempt** cohort compares requested Sol and Terra CLI sessions on concentration estimation, dilution targets and reader recovery, using matched seeds 301–303 and 360 s / 80 policy requests. **17 attempts have scored outcomes and pass; one Terra concentration attempt has an unknown outcome after a request timeout.** No whole-trial retries. Eleven numerical submissions have a maximum relative concentration error of **0.463%** against simulator truth. All six dilution attempts finish at 40/20/10 µM with at least 100 µL per target. The unchanged task checks endpoints, not a required serial preparation route. Three runs use stock-to-target preparation only; three include inter-well transfers. A post-hoc replay audit finds no concentration mismatch between the last valid reading and the final well in these six attempts; separate development controls expose the historical-reading rule boundary.
+
+The first prespecified Sol concentration run has a full 61.1 s original recording and a uniformly accelerated 4× preview, with policy waiting retained. This cohort is independent of the 180-s instrument study and is not a ScienceCUA reproduction or a real physical assay. Total retained CLI attempts across the three studies: **50 (44 scored, 6 infrastructure errors)**. [Protocol](docs/evaluation/BROWSER_EXPERIMENT_PROTOCOL.md), [task-scope audit](docs/evaluation/BROWSER_TASK_SCOPE_AUDIT.md), [all 18 attempt summaries](dist/research/browser-comparison.json), [recording provenance](dist/media/browser-recording.json).

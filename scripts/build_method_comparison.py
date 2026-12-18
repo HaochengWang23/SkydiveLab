@@ -36,6 +36,7 @@ def build():
         wall=lambda v:'--' if v is None else f'{v:.2f}'
         lines.append(f'{title} & {kg}/{ng} & {kn}/{nn} & {wall(tg)} & {wall(tn)} '+r'\\')
     table=r'\begin{table}[h!]\centering\small'+'\n'+r'\caption{Exploratory static notes. Goal and notes use the same system within each row; notes were authored after failure inspection. Skydive uses the earlier notes; CLI uses separately frozen acquisition notes v2. EDS point has 90 s; other tasks have 180 s. Times are submitted wall medians (s). CLI model identity is requested.}'+'\n'+r'\begin{tabular}{@{}l c c r r@{}}\toprule'+'\n'+r'System / task & Goal & Notes & Goal time & Notes time\\\midrule'+'\n'+'\n'.join(lines)+'\n'+r'\bottomrule\end{tabular}\end{table}'+'\n'
+    (ROOT/'paper/generated').mkdir(parents=True,exist_ok=True)
     (ROOT/'paper/generated/ablation_table.tex').write_text(table)
     return result
 

@@ -75,6 +75,7 @@ def build(preview=False):
 
 
 def plot(data):
+    (ROOT/'paper/figures').mkdir(parents=True,exist_ok=True)
     import matplotlib;matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     plt.rcParams.update({'font.family':'DejaVu Sans','font.size':10,'pdf.fonttype':42,

@@ -1,4 +1,4 @@
-import {t} from './i18n.mjs?rev=20261219e';
+import {t} from './i18n.mjs?rev=20261219f';
 let data;
 const $=id=>document.getElementById(id);
 const make=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node;};

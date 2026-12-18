@@ -53,6 +53,7 @@ def main():
         folder=ROOT/'evidence/private/api-batch'/attempt['attempt_id'];item=reviewed[attempt['attempt_id']]
         if (item.get('manifest_sha256')!=digest(folder/'attempt.json') or
             item.get('original_video_sha256')!=digest(folder/'screen.mp4') or
+            item.get('final_screen_sha256')!=digest(folder/'final-reviewed.png') or
             item.get('final_screen_inspected') is not True):raise ValueError('Missing or stale attempt/video review')
         if attempt['status']=='infrastructure_error':
             if item.get('task_outcome') is not None:raise ValueError('Review invents an infrastructure outcome')

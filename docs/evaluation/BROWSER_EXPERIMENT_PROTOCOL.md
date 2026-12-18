@@ -20,3 +20,13 @@ Development checks before the frozen batch included ordinary UI quantification a
 The private collector recomputes results by replaying raw receiver exports. The dashboard independently runs that replay again; it does not trust a supplied `verification.success` flag. Laboratory simulator actions, completed model calls, simulator time and client wall time remain distinct. Unknown input/token telemetry remains blank. Unsubmitted attempts require an explicit manifest-linked status, count as unsuccessful, and have no submission time; they do not acquire a fictional final concentration. Different models, cohorts, engine hashes and task revisions remain separate groups, while matched instance seeds form repeated trials within a group.
 
 `publish_browser_results.py` refuses incomplete/active coverage. A separate evaluator review file must bind every actual attempt and original video, plus each scored record, by SHA256, and record inspection of its final screen. Infrastructure outcomes stay null. Only whitelisted scientific record and telemetry fields are copied; no prompt text, browser profile, account metadata or private runtime log is published. Sanitized records are replay-checked through the dashboard before any public writes. This review is performed by the evaluator, not an additional user approval step.
+
+## Scope interpretation after record review
+
+The UI's “Serial dilution” title does not add an unstated procedural requirement:
+the objective and engine score dilution endpoints, with no required serial
+transfer route. Historical valid readings are not automatically invalidated
+when a well changes. A separate [post-hoc scope audit](BROWSER_TASK_SCOPE_AUDIT.md)
+retains deterministic development controls and reconstructs the concentration
+at actual agents' last valid readings. Original engine rules and scores remain
+unchanged. Reports use “dilution targets” to keep this boundary explicit.

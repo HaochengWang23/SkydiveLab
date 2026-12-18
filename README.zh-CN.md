@@ -5,7 +5,7 @@
   <p>科学场景机器人任务、仪器操作与屏幕代理实测平台。</p>
   <p><a href="README.md">English</a> · <strong>简体中文</strong></p>
   <p><a href="https://haochengwang23.github.io/SkydivetoLab/">项目网站</a> · <a href="https://haochengwang23.github.io/SkydivetoLab/demos.html">演示</a> · <a href="docs/AGENT_QUICKSTART.md">运行代理</a> · <a href="docs/SETUP.md">安装说明</a></p>
-  <p><sub>v0.1.6 · 开放科学任务平台</sub></p>
+  <p><sub>v0.1.7 · 开放科学任务平台</sub></p>
 </div>
 
 [![Skydive 双臂移液：夹持试管、吸液与撤离](dist/media/dual-arm-pipetting-preview.jpg)](dist/media/dual-arm-pipetting-preview.mp4)
@@ -112,6 +112,13 @@ npm run report -- evidence/skydive-direct-pick-seed17.json
 
 新增 **26 次真实 CLI 代理尝试**（请求标识 Terra、Sol、Luna），与另外冻结的 12 轮 Skydive 仪器测评对照。CLI 中 21 次有可计分结果、5 次为基础设施错误；Luna 限流后剩余 10 个计划单元未运行。各可计分系统的 EDS 两任务均为 3/3；SEM 分别为 Skydive 0/3、Terra 1/2（另 1 次接口错误）、Sol 3/3；XRD 分别为 0/3、0/1（另 2 次接口错误）、0/3。这是小样本代理系统比较，不能当作基础模型排名。[协议、局限与完整尝试账本](docs/evaluation/CLI_COMPARISON_20261219.md)。
 
-另外完成 **六轮静态流程说明条件实测**：保持相同 Sol 请求标识和 180 秒协议，SEM 为 3/3，XRD 从仅目标条件的 0/3 变为说明条件的 3/3。说明在基线失败分析后编写、在新增测评前冻结，属于了解任务后的顺序探索对照，不是未见任务证据或 ScienceCUA 复现。[结果、说明及完整原始录像](docs/evaluation/STATIC_NOTES_20261219.md)。三组 [XRD 脚本对照](docs/evaluation/XRD_S4_AUDIT_20261219.md) 验证了 S4 不能证明角度真的改变。CLI 合计 32 次尝试，其中 27 次可计分、5 次基础设施错误。
+另外完成 **六轮静态流程说明条件实测**：保持相同 Sol 请求标识和 180 秒协议，SEM 为 3/3，XRD 从仅目标条件的 0/3 变为说明条件的 3/3。说明在基线失败分析后编写、在新增测评前冻结，属于了解任务后的顺序探索对照，不是未见任务证据或 ScienceCUA 复现。[结果、说明及完整原始录像](docs/evaluation/STATIC_NOTES_20261219.md)。三组 [XRD 脚本对照](docs/evaluation/XRD_S4_AUDIT_20261219.md) 验证了 S4 不能证明角度真的改变。仪器类 CLI 合计 32 次尝试，其中 27 次可计分、5 次基础设施错误。
 
 Responses / 兼容 Chat 测评程序也已实现并联调；API 模型与 ScienceCUA 运行仍待可用余额，模拟联调不计分。参见[接口配置](docs/evaluation/MODEL_API_SETUP.md)。静态提示对照不作为 ScienceCUA 方法复现。
+
+
+## 独立浏览器实验（v0.1.7）
+
+新冻结并完成 **18 次尝试**：请求 Sol 与 Terra 两种 CLI 会话，在种子 301–303 上测评浓度估计、稀释目标和读数仪故障恢复，预算独立为 360 秒 / 80 次策略请求。**17 次获得评分并通过，另一次 Terra 浓度估计因请求超时而保留未知结果**，没有整轮重跑。11 次数值提交相对仿真真值的最大浓度误差为 **0.463%**。六次稀释实测均达到 40/20/10 µM、每孔至少 100 µL；原判分只检查终点，不强制串行路径。其中三次直接由母液分别制备，三次包含孔间转移。事后重放审计未发现这六轮的最后有效测量浓度与最终浓度不一致；独立开发对照保留了历史读数规则的局限。
+
+新增首个预设 Sol 浓度实验 demo，保留完整 61.1 秒原始录像及统一四倍速预览，等待没有被裁剪。本批次与 180 秒仪器测评分开，也不是 ScienceCUA 复现或真实物理实验。三类研究累计 CLI 尝试 **50 次（44 次有评分、6 次基础设施错误）**。[评测协议](docs/evaluation/BROWSER_EXPERIMENT_PROTOCOL.md)、[任务边界审计](docs/evaluation/BROWSER_TASK_SCOPE_AUDIT.md)、[全部 18 次尝试摘要](dist/research/browser-comparison.json)、[录像来源](dist/media/browser-recording.json)。

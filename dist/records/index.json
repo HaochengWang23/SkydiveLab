@@ -66,6 +66,27 @@
     "./records/prospective-cap-removal-seed104.json",
     "./records/prospective-cap-removal-seed105.json",
     "./records/autobio-unscrew-reference-seed0.json",
-    "./records/autobio-unscrew-incomplete-control.json"
+    "./records/autobio-unscrew-incomplete-control.json",
+    "./records/model-20261218T191756-eds-point-r1-045e62.json",
+    "./records/model-20261218T192441-eds-area-maps-r1-e3676c.json",
+    "./records/model-20261218T192834-sem-scan-r1-b7f2b9.json",
+    "./records/model-20261218T193049-xrd-scan-r1-778c75.json",
+    "./records/model-20261218T193246-eds-point-r2-20e3d4.json",
+    "./records/model-20261218T193350-eds-area-maps-r2-31ab1e.json",
+    "./records/model-20261218T193508-sem-scan-r2-8dc4f7.json",
+    "./records/model-20261218T194030-eds-point-r3-9b74c5.json",
+    "./records/model-20261218T194135-eds-area-maps-r3-c52a16.json",
+    "./records/model-20261218T195457-eds-point-r1-8a7969.json",
+    "./records/model-20261218T195606-eds-area-maps-r1-7772bf.json",
+    "./records/model-20261218T195718-sem-scan-r1-7959bf.json",
+    "./records/model-20261218T195918-xrd-scan-r1-5f1537.json",
+    "./records/model-20261218T200056-eds-point-r2-929a2e.json",
+    "./records/model-20261218T200201-eds-area-maps-r2-4b1985.json",
+    "./records/model-20261218T200316-sem-scan-r2-2a7faa.json",
+    "./records/model-20261218T200527-xrd-scan-r2-847484.json",
+    "./records/model-20261218T200714-eds-point-r3-fead3d.json",
+    "./records/model-20261218T200813-eds-area-maps-r3-714f2d.json",
+    "./records/model-20261218T200917-sem-scan-r3-c83afe.json",
+    "./records/model-20261218T201120-xrd-scan-r3-0329d4.json"
   ]
 }

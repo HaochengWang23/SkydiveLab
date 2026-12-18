@@ -74,3 +74,10 @@ test('cross-document logging retains trusted instrument inputs across resets and
  const active={...s,task_id:'logging-regression-control',task_validity:'active'};
  assert.equal(groupRuns([active,{...active,logging_version:'final-document-v1'}]).length,2);
 });
+
+test('model comparisons never pool task revisions, adapter versions or requested models',async()=>{
+ const r=JSON.parse(await readFile('evidence/skydive-eds-point.json','utf8'));
+ const base={...r,task_revision:'scope-v1',adapter_version:'adapter-v1',metadata:{...r.metadata,operator:'same-policy',model_id:'model-a',agent_method:'screen-json'}};
+ const cases=[base,{...base,task_revision:'scope-v2'},{...base,adapter_version:'adapter-v2'},{...base,metadata:{...base.metadata,model_id:'model-b'}}];
+ assert.equal(groupRuns(cases.map(summarizeRun)).length,4);
+});

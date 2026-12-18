@@ -2,7 +2,7 @@
 
 Audited upstream: https://github.com/DeepAutonomy-AI/ScienceCUA at `5abfe956dcc7030556896d21f0c3a26442fb0e4b` (MIT).
 
-The release contains a Resource-to-Skill PDF/HTML construction application and the 168-task ScienceBoard-Verified VM suite. The construction app supports Responses and compatible Chat APIs. It was installed in an isolated Python 3.11 environment here; CLI startup and the native DeepSeek Harness runtime initialization succeeded without a model invocation. No skill-generation model call has been made yet, because a separate model API is not configured. The VM suite requires its companion VMware image; it is a different evaluation setting from the current browser/robot platform.
+The release contains a Resource-to-Skill PDF/HTML construction application and the 168-task ScienceBoard-Verified VM suite. The construction app supports Responses and compatible Chat APIs. It was installed in an isolated Python 3.11 environment here; CLI startup and the native DeepSeek Harness runtime initialization succeeded without a model invocation. No skill-generation model call has been made yet; an independently usable model API remains an access prerequisite. The VM suite requires its companion VMware image; it is a different evaluation setting from the current browser/robot platform.
 
 `run_sciencecua_construction.py` invokes the pinned construction CLI using a source PDF/HTML, a specified model and locally stored credentials. It records the source hash, model, settings, wall budget and pipeline status. Generation is not a benchmark attempt. Audit the exported Skills/References, preserve their source citations and freeze the library hash before evaluating.
 

@@ -5,7 +5,7 @@
   <p>Scientific robot tasks, instrument workflows and recorded screen-agent trials.</p>
   <p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
   <p><a href="https://haochengwang23.github.io/SkydivetoLab/">Website</a> · <a href="https://haochengwang23.github.io/SkydivetoLab/demos.html">Demos</a> · <a href="docs/AGENT_QUICKSTART.md">Run an agent</a> · <a href="docs/SETUP.md">Setup guide</a></p>
-  <p><sub>v0.1.4 · Open scientific task platform</sub></p>
+  <p><sub>v0.1.5 · Open scientific task platform</sub></p>
 </div>
 
 [![Skydive dual-arm pipetting: hold the tube, aspirate and withdraw](dist/media/dual-arm-pipetting-preview.jpg)](dist/media/dual-arm-pipetting-preview.mp4)
@@ -110,4 +110,6 @@ Add tasks, adapters and recorded trials through [CONTRIBUTING.md](CONTRIBUTING.m
 
 ### Additional model interfaces
 
-A pixel-only Responses / compatible-chat evaluation runner is implemented and mock-tested. Additional real model results remain pending API access; no mock results enter the tables. See [setup and protocol](docs/evaluation/MODEL_API_SETUP.md). ScienceCUA construction code has been inspected; static notes are not presented as a reproduction.
+The release adds **26 actual CLI agent attempts** using requested Terra, Sol and Luna identifiers, alongside the separately frozen 12-run Skydive instrument cohort. Of the CLI attempts, 21 have scored outcomes and 5 are infrastructure errors; ten planned Luna cells remain unrun after rate limits. EDS point and Area tasks pass 3/3 in each scored system; SEM is Skydive 0/3, Terra 1/2 (+1 infra), Sol 3/3; XRD is 0/3, 0/1 (+2 infra), 0/3. These are small agent-system comparisons, not backbone rankings. [Protocol, limitations and full ledgers](docs/evaluation/CLI_COMPARISON_20261219.md).
+
+A pixel-only Responses / compatible-chat runner is also implemented and mock-tested; API-backed model and ScienceCUA runs await funded access. No mock results enter scored tables. See [API setup](docs/evaluation/MODEL_API_SETUP.md). Static notes are not a ScienceCUA reproduction.

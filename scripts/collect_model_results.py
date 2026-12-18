@@ -22,7 +22,7 @@ def median(values):
     return statistics.median(values) if values else None
 
 
-def collect(cohort):
+def collect(cohort,closure=None):
     if not re.fullmatch(r'[a-zA-Z0-9_-]+',cohort):raise ValueError('Invalid cohort')
     plan=json.loads((ROOT/'docs/evaluation'/f'{cohort}.json').read_text())
     expected=set(itertools.product(plan['models'],plan['tasks'],plan['repeats']))
@@ -51,8 +51,11 @@ def collect(cohort):
         row['completed_policy_calls']=len(calls)
         row['invalid_action_responses']=sum('action_error' in c for c in calls)
         row['median_completed_call_s']=median([c['request_wall_s'] for c in calls])
-        row['reported_input_tokens']=sum((c.get('usage',{}).get('input_tokens') or 0) for c in calls) if calls else None
-        row['reported_output_tokens']=sum((c.get('usage',{}).get('output_tokens') or 0) for c in calls) if calls else None
+        for label in ['input','output']:
+            observed=[c.get('usage',{}).get(label+'_tokens') for c in calls]
+            values=[v for v in observed if type(v) is int and v>=0]
+            row['reported_'+label+'_tokens']=sum(values) if values else None
+            row[label+'_usage_reported_calls']=len(values)
         row['usage_complete']=len(calls)==raw['requests'] and all(
             c.get('usage',{}).get('input_tokens') is not None and c.get('usage',{}).get('output_tokens') is not None for c in calls)
         row['record_url']=None;row['submitted_wall_s']=None;row['check_fraction']=None
@@ -78,6 +81,7 @@ def collect(cohort):
             'infrastructure_errors':len(rows)-n,'success_rate':k/n if n else None,'wilson95':wilson(k,n),
             'median_submitted_wall_s':median([r['submitted_wall_s'] for r in valid if r['submitted_wall_s'] is not None]),
             'submitted_time_n':sum(r['submitted_wall_s'] is not None for r in valid),
+            'mean_submitted_check_fraction':statistics.mean([r['check_fraction'] for r in valid if r['check_fraction'] is not None]) if any(r['check_fraction'] is not None for r in valid) else None,
             'median_observed_agent_wall_s':median([r['agent_wall_s'] for r in valid if r['agent_wall_s'] is not None])})
     data={'schema':'skydivetolab.model-comparison.v1','cohort':cohort,'planned_cells':len(expected),
         'completed_cells':len(attempts),'running_attempts':running,'not_started_cells':len(expected-seen),
@@ -87,15 +91,36 @@ def collect(cohort):
             'Completed policy calls do not count hidden app-server HTTP retries; incomplete usage is not total billed usage.',
             'Infrastructure errors have unknown task outcomes and are excluded from scored denominators.',
             'Instrument checks measure declared interactions, not independently certified scientific output.']}
+    data['coverage_status']='complete' if data['complete'] else 'in_progress'
+    data['publication_ready']=data['complete']
+    if closure is not None:
+        if closure.get('cohort')!=cohort:raise ValueError('Closure refers to another cohort')
+        suspended=set(closure.get('suspended_models',[]))
+        if not suspended or not suspended<=set(plan['models']):raise ValueError('Invalid suspended model list')
+        missing=expected-seen
+        if running:raise ValueError('Cannot close a running matrix')
+        if any(model not in suspended for model,task,rep in missing):
+            raise ValueError('Unattempted cells outside documented suspension')
+        for model in suspended:
+            failures=[r for r in attempts if r['model_requested']==model and r['status']=='infrastructure_error']
+            if not failures:raise ValueError('Suspension has no observed infrastructure failure')
+            if not set(r['attempt_id'] for r in failures)<=set(closure.get('infrastructure_attempts',[])):
+                raise ValueError('Suspension audit omits failed attempts')
+        data['coverage_status']='closed_with_documented_suspension'
+        data['publication_ready']=True
+        data['suspension_audit']=closure
+        data['unattempted_suspended_cells']=[{'model_requested':m,'task_id':t,'repeat':n} for m,t,n in sorted(missing)]
     return data,records
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--cohort',required=True)
-    p.add_argument('--publish',action='store_true');args=p.parse_args();data,records=collect(args.cohort)
+    p.add_argument('--publish',action='store_true');p.add_argument('--closure',type=Path)
+    args=p.parse_args();closure=json.loads(args.closure.read_text()) if args.closure else None
+    data,records=collect(args.cohort,closure)
     private=ROOT/'research'/f'{args.cohort}-results.json';private.write_text(json.dumps(data,indent=2)+'\n')
     if args.publish:
-        if not data['complete']:p.error('Matrix incomplete; private snapshot saved, no publication')
+        if not data['publication_ready']:p.error('Matrix incomplete without audited suspension; no publication')
         manifest=ROOT/'dist/records/index.json';index=json.loads(manifest.read_text())
         for name,encoded in records.items():
             (ROOT/'dist/records'/name).write_text(encoded);(ROOT/'evidence'/name).write_text(encoded)

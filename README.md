@@ -14,22 +14,22 @@ SkydivetoLab lets screen-operating agents complete scientific tasks through the 
 
 The platform currently offers **6 robot tasks**, **7 scientific instrument workflows** and **3 browser experiments**, with a shared task directory, Chinese/English interface, recorded demonstrations and a results dashboard.
 
-The current release has **16 task entries, 11 attempted tasks and 38 actual Skydive runs**. A single-page showcase groups instrument families and opens workbenches in place. Robot previews replay logged commands at 60 fps in 10–20 seconds, omitting agent waiting; original screen recordings remain available.
+The current release has **16 active task entries, 11 attempted active tasks and 50 retained Skydive attempts**. A single-page showcase groups instrument families and opens workbenches in place. Robot previews replay logged commands at 60 fps in 10–20 seconds, omitting agent waiting; original screen recordings remain available.
 
 The new **beaker transport** trial completes pickup, transport, placement and withdrawal and passes all four checks. [Run record](evidence/skydive-beaker-transport-seed17.json) · [Original screen recording](dist/media/skydive-beaker-transport-seed17-1x.mp4).
 
-## December 18 evaluation update
+## December 18–19 evaluation update
 
-The platform now has 16 task entries. A prospective batch adds 27 instrument attempts and 5 original AutoBio tube-transfer attempts, including failures, alongside the 6 historical selected demonstrations (38 actual agent attempts in total). One recorder setup error is logged separately and excluded from task-success denominators.
+The platform has 16 active task entries and 50 retained agent attempts: six selected historical demonstrations, 39 prospective instrument attempts and five original AutoBio tube-transfer attempts. Seven instrument attempts used a subsequently retired task and are audit evidence only, excluded from agent comparisons. One recorder setup error is recorded separately.
 
 | Task | Goal only | Static procedural notes |
 | --- | ---: | ---: |
 | EDS point analysis | 3/3 | 3/3 |
 | SEM preparation | 1/3 | 3/3 |
 | XRD preparation | 3/3 | 3/3 |
-| EDS elemental maps | 0/3 | 0/3 |
+| Retired EDS mixed-branch maps | audit only | audit only |
 
-XRD and SEM full acquisition each have one unsuccessful goal-only attempt. One extra EDS mapping diagnostic preserves 26 clicks across 3 page-document sessions, exposing a Retake-induced checker reset. Old EDS map click counts are unavailable after reload; they are not evidence of zero agent actions. The new logger retains cross-document events. Tube transfer succeeds on 4/5 prespecified evaluation seeds (101–105); the unsubmitted fifth attempt counts as a failure. These are small exploratory batches on deterministic instrument scenes, not a model ranking or a faithful ScienceCUA reproduction.
+The initial XRD and SEM acquisition attempts each missed one declared check. A second prespecified cohort uses a uniform 180-s budget and three repetitions per task: EDS point 3/3, audited Area composite 3/3, SEM acquisition 0/3 (one missing check each), and XRD acquisition 0/3 (explicit angle-change check S4 missing). These are checker outcomes, not independent scientific-output certification. One extra EDS mapping diagnostic preserves 26 clicks across 3 page-document sessions, exposing a Retake-induced checker reset. Old EDS map click counts are unavailable after reload; they are not evidence of zero agent actions. The new logger retains cross-document events. A subsequent [EDS task audit](docs/evaluation/EDS_AUDIT_20261219.md) found incompatible Point/Area requirements and an upstream Composite-classifier defect; the old task is retired. The separately versioned replacement preserves raw upstream output and adds a labeled local composite-output check, validated by empty and completed normal-UI controls. Tube transfer succeeds on 4/5 prespecified evaluation seeds (101–105); the unsubmitted fifth attempt counts as a failure. The initial guidance comparison and the separate Dec19 cohort are small batches on deterministic instrument scenes, not a model ranking or a faithful ScienceCUA reproduction.
 
 [All results and attempt manifest](dist/research/results.json) · [Evaluation protocol and guidance](docs/EVALUATION_20261218.md) · [Tube transfer workbench](https://haochengwang23.github.io/SkydivetoLab/transfer.html)
 
@@ -107,3 +107,7 @@ See [metric definitions](docs/METRICS.md), [trial protocol](docs/TRIAL_PROTOCOL.
 Tasks and checks use [AutoBio](https://github.com/autobio-bench/AutoBio), [LabOSBench](https://github.com/Su-ISE-2001/LABOSBENCH), [LabUtopia](https://github.com/Rui-li023/LabUtopia) and the published [Labimus workflow](https://labimus.github.io/). Original environments, task ports and planned integrations are labeled separately.
 
 Add tasks, adapters and recorded trials through [CONTRIBUTING.md](CONTRIBUTING.md). SkydivetoLab's original code is MIT-licensed; upstream software, assets and rendered depictions retain their own terms. See [third-party notices](THIRD_PARTY_NOTICES.md).
+
+### Additional model interfaces
+
+A pixel-only Responses / compatible-chat evaluation runner is implemented and mock-tested. Additional real model results remain pending API access; no mock results enter the tables. See [setup and protocol](docs/evaluation/MODEL_API_SETUP.md). ScienceCUA construction code has been inspected; static notes are not presented as a reproduction.

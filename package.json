@@ -1,6 +1,6 @@
 {
   "name": "skydivetolab",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "private": true,
   "type": "module",
   "description": "Independent scientific tasks for screen-operating agents",
@@ -10,7 +10,8 @@
     "verify": "node scripts/verify.mjs",
     "check:site": "node scripts/check_site.mjs",
     "report": "node scripts/report.mjs",
-    "release:source": "python3 scripts/package_source.py"
+    "release:source": "python3 scripts/package_source.py",
+    "test:api": "python3 -m unittest discover -s tests -p test_eval_api.py -v"
   },
   "engines": {
     "node": ">=20"

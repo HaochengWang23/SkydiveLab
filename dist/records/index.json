@@ -45,6 +45,20 @@
     "./records/prospective-tube-transfer-seed104.json",
     "./records/prospective-tube-transfer-seed105.json",
     "./records/prospective-20261218T145730-eds-maps-r4-889d3f.json",
-    "./records/prospective-tube-transfer-seed103.json"
+    "./records/prospective-tube-transfer-seed103.json",
+    "./records/labosbench-eds-area-empty-check.json",
+    "./records/labosbench-eds-area-development.json",
+    "./records/prospective-20261218T175510-eds-point-r1-21ad23.json",
+    "./records/prospective-20261218T175522-eds-point-r2-776514.json",
+    "./records/prospective-20261218T175536-eds-point-r3-7ebd98.json",
+    "./records/prospective-20261218T175549-eds-area-maps-r1-274592.json",
+    "./records/prospective-20261218T175611-eds-area-maps-r2-e12ec3.json",
+    "./records/prospective-20261218T175632-eds-area-maps-r3-1746b7.json",
+    "./records/prospective-20261218T175653-sem-scan-r1-57e693.json",
+    "./records/prospective-20261218T175729-sem-scan-r2-0e855b.json",
+    "./records/prospective-20261218T175751-sem-scan-r3-c06a3e.json",
+    "./records/prospective-20261218T175817-xrd-scan-r1-199681.json",
+    "./records/prospective-20261218T175848-xrd-scan-r2-f19555.json",
+    "./records/prospective-20261218T175923-xrd-scan-r3-6438ca.json"
   ]
 }

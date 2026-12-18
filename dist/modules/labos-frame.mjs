@@ -1,4 +1,5 @@
 // Added by the local adapter. Never calls the upstream success-marking APIs.
+import {edsCompositeCheck} from './instrument-audit.mjs';
 const run = new URLSearchParams(location.search).get('skydive_run');
 const events = [];
 const documentId=crypto.randomUUID();
@@ -37,8 +38,11 @@ window.addEventListener('message', event => {
     const grader = window[event.data.grader];
     if (!grader?.finalize) throw new Error('Original instrument checker has not loaded.');
     const upstream = JSON.parse(JSON.stringify(grader.finalize()));
+    const adapterChecks=event.data.adapter_version==='eds-area-v1'?[edsCompositeCheck({
+      title:document.getElementById('map-title')?.textContent,
+      background:document.getElementById('map-div')?.style.backgroundImage,events})]:[];
     sealed = true;
-    send({type:'result',upstream,events,elapsed_s:(performance.now()-started)/1000});
+    send({type:'result',upstream,adapter_checks:adapterChecks,events,elapsed_s:(performance.now()-started)/1000});
     const cover = document.createElement('div');
     cover.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#14223855;display:grid;place-items:center;pointer-events:auto';
     const label=document.createElement('strong');label.textContent='Run submitted · Start a new run to continue';

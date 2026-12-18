@@ -30,7 +30,7 @@ async function saveRecord(draft){
     const response=await fetch('./api/labos/records',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(draft)});
     const result=await response.json();if(!response.ok)throw new Error(result.error||'Could not save record');return result;
   }
-  const subtasks=draft.upstream.subtasks||[];
+  const subtasks=[...(draft.upstream.subtasks||[]),...(draft.adapter_checks||[])];
   const passed=task.required.filter(id=>subtasks.some(s=>s.subtask_id===id&&s.success===true));
   if(task.required.some(id=>!subtasks.some(s=>s.subtask_id===id)))throw new Error('Incomplete upstream subtask results');
   const saved={...draft,evaluation:{source:'LabOSBench frontend subtask checker',required:task.required,passed,
@@ -54,7 +54,7 @@ $('instrument-start').onclick=()=>{
 $('instrument-submit').onclick=()=>{
   if(!active||!ready||record)return;
   $('instrument-submit').disabled=true;
-  frame.contentWindow.postMessage({type:'submit',run,grader:task.grader},location.origin);
+  frame.contentWindow.postMessage({type:'submit',run,grader:task.grader,adapter_version:task.adapter_version},location.origin);
 };
 $('instrument-export').onclick=()=>{if(record)download(`${task.id}-${run}.json`,record);};
 window.addEventListener('message',async event=>{
@@ -77,13 +77,14 @@ window.addEventListener('message',async event=>{
     wall_s:Math.round((Date.now()-started)/10)/100,
     metadata:{operator:$('instrument-operator').value,trial_kind:$('instrument-kind').value,assistance:$('instrument-assistance').value,
       interface:'Original browser controls with upstream tutorial hints',official_skydive:false},
-    logging_version:'cross-document-v2',document_sessions:documentSessions,events:eventStream.size?[...eventStream.values()]:data.events,upstream:data.upstream};
+    task_revision:task.revision||'original-scope-v1',adapter_version:task.adapter_version||null,
+    adapter_checks:data.adapter_checks||[],logging_version:'cross-document-v2',document_sessions:documentSessions,events:eventStream.size?[...eventStream.values()]:data.events,upstream:data.upstream};
   try{
     const result=await saveRecord(draft);
     record=result.record;$('instrument-export').disabled=false;
     const e=record.evaluation;const panel=$('instrument-result');panel.replaceChildren();panel.hidden=false;
     const title=document.createElement('h3');title.textContent=e.success?'Task checks passed':'Task incomplete';panel.append(title);
-    const summary=document.createElement('p');summary.textContent=`${e.passed.length} / ${e.required.length} required upstream checks · ${record.wall_s} s · ${record.events.length} recorded input events`;panel.append(summary);
+    const summary=document.createElement('p');summary.textContent=`${e.passed.length} / ${e.required.length} declared task checks · ${record.wall_s} s · ${record.events.length} recorded input events`;panel.append(summary);
     const checks=document.createElement('div');checks.className='instrument-checks';
     for(const id of e.required){const c=document.createElement('span');c.textContent=`${id} ${e.passed.includes(id)?'Passed':'Incomplete'}`;c.className=e.passed.includes(id)?'passed':'';checks.append(c);}panel.append(checks);
     if(result.download_url){const a=document.createElement('a');a.className='text-link';a.href=result.download_url;a.download=result.saved;a.textContent='Download saved record';panel.append(a);}
@@ -93,7 +94,7 @@ window.addEventListener('message',async event=>{
   $('instrument-operator').disabled=false;$('instrument-kind').disabled=false;$('instrument-assistance').disabled=false;
 });
 try{
-  const response=await fetch('./instruments.json');if(!response.ok)throw new Error('Task catalog unavailable');catalog=await response.json();
+  const response=await fetch('./instruments.json',{cache:'no-store'});if(!response.ok)throw new Error('Task catalog unavailable');catalog=await response.json();
   try{const r=await fetch('./api/labos/status');if(r.ok){const s=await r.json();live=s.project==='LabOSBench'&&s.commit===catalog.upstream_commit;available=s.instruments||[];if(live)backend='local';}}catch{}
   if(!live)try{const r=await fetch('./instrument-runtime.json');if(r.ok){const s=await r.json();live=s.upstream_commit===catalog.upstream_commit;available=s.instruments||[];if(live)backend='static';}}catch{}
   $('instrument-connection').textContent=live?`${backend==='local'?'Local adapter connected':'Browser instruments ready'} · ${available.length} instrument families available`:'Task directory · Start the local adapter for live instruments';

@@ -66,7 +66,7 @@ class Handler(SimpleHTTPRequestHandler):
             if file.suffix == '.html':
                 text = data.decode('utf-8')
                 # Add only trial logging. The original controls and grader stay intact.
-                addition = '<script type="module" src="/modules/labos-frame.mjs"></script>'
+                addition = '<script type="module" src="/modules/labos-frame.mjs?rev=20261219a"></script>'
                 text = text.replace('</body>', addition + '</body>')
                 data = text.encode('utf-8')
                 mime = 'text/html; charset=utf-8'
@@ -98,11 +98,17 @@ class Handler(SimpleHTTPRequestHandler):
             checks = upstream.get('subtasks', [])
             if not isinstance(checks, list):
                 raise ValueError('Missing upstream subtask results')
-            by_id = {s.get('subtask_id'): s for s in checks if isinstance(s, dict)}
+            adapter_checks = record.get('adapter_checks', [])
+            if task.get('adapter_version') != record.get('adapter_version'):
+                raise ValueError('Unexpected adapter version')
+            allowed = task.get('adapter_required', [])
+            if not isinstance(adapter_checks, list) or any(s.get('subtask_id') not in allowed for s in adapter_checks if isinstance(s, dict)):
+                raise ValueError('Unexpected local checks')
+            by_id = {s.get('subtask_id'): s for s in checks + adapter_checks if isinstance(s, dict)}
             if any(s not in by_id for s in task['required']):
                 raise ValueError('Incomplete upstream subtask results')
             record['evaluation'] = {
-                'source': 'LabOSBench frontend subtask checker',
+                'source': 'LabOSBench frontend checks + declared local output check' if allowed else 'LabOSBench frontend subtask checker',
                 'required': task['required'],
                 'passed': [s for s in task['required'] if by_id[s].get('success') is True],
                 'success': all(by_id[s].get('success') is True for s in task['required']),

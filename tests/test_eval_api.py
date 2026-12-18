@@ -1,0 +1,77 @@
+"""Protocol, credential-boundary and action validation checks (no paid API calls)."""
+import json
+from pathlib import Path
+import sys
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
+from eval_model_api import ProviderError, infer, parse_action, request_json
+from run_api_trial import execute
+
+
+class ProtocolChecks(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.requests = []
+        owner = cls
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args): pass
+            def do_GET(self):
+                if self.path == '/redirect':
+                    self.send_response(302)
+                    self.send_header('Location', '/must-not-receive-key')
+                    self.end_headers()
+                else:
+                    self.send_response(401); self.end_headers()
+                    self.wfile.write(b'sensitive provider error text')
+            def do_POST(self):
+                payload = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+                owner.requests.append((self.path, payload))
+                text = '{"action":"click","x":42,"y":31}'
+                data = ({'output':[{'type':'message','content':[{'type':'output_text','text':text}]}],
+                         'model':'returned-model','usage':{'input_tokens':100}} if self.path == '/responses'
+                        else {'choices':[{'message':{'content':text}}], 'model':'returned-model',
+                              'usage':{'prompt_tokens':100}})
+                encoded = json.dumps(data).encode()
+                self.send_response(200); self.send_header('Content-Length',str(len(encoded))); self.end_headers()
+                self.wfile.write(encoded)
+        cls.server = ThreadingHTTPServer(('127.0.0.1',0),Handler)
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True); cls.thread.start()
+        cls.provider = {'base_url':f'http://127.0.0.1:{cls.server.server_port}', 'api_key':'test-only'}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown(); cls.server.server_close(); cls.thread.join()
+
+    def test_both_protocols_send_image_and_keep_model_identity(self):
+        for protocol in ['responses','chat_completions']:
+            result = infer({**self.provider,'protocol':protocol},'requested-model','rules','task',
+                           'data:image/png;base64,TEST')
+            self.assertEqual(result['model_returned'],'returned-model')
+            self.assertEqual(parse_action(result['text'])['x'],42)
+            payload = self.requests[-1][1]
+            self.assertEqual(payload['model'],'requested-model')
+            self.assertIn('data:image/png;base64,TEST',json.dumps(payload))
+
+    def test_auth_failure_does_not_include_provider_body(self):
+        with self.assertRaises(ProviderError) as raised: request_json(self.provider,'failure')
+        self.assertEqual(raised.exception.status,401)
+        self.assertNotIn('sensitive',str(raised.exception))
+
+    def test_redirect_is_rejected(self):
+        with self.assertRaises(ProviderError) as raised: request_json(self.provider,'redirect')
+        self.assertEqual(raised.exception.status,302)
+
+    def test_bad_actions_cannot_reach_input_driver(self):
+        for action in [{'action':'click','x':-1,'y':2}, {'action':'key','key':'ctrl+l'},
+                       {'action':'scroll','x':3,'y':4,'steps':100,'direction':'down'},
+                       {'action':'wait','seconds':float('nan')}]:
+            with patch('run_api_trial.subprocess.run') as driver:
+                with self.assertRaises(ValueError): execute(action,'xdotool',{})
+                driver.assert_not_called()
+
+
+if __name__ == '__main__': unittest.main()

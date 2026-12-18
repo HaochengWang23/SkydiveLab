@@ -7,7 +7,7 @@ import hashlib,json,math,pathlib,statistics,subprocess
 from collections import defaultdict
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 DIST=ROOT/'dist';PAPER=ROOT/'paper';OUT=DIST/'research'
-NAMES={'eds-point':'EDS point analysis','eds-maps':'EDS elemental maps','sem-prepare':'SEM preparation','sem-scan':'SEM full acquisition','xrd-prepare':'XRD preparation','xrd-scan':'XRD full acquisition'}
+NAMES={'eds-point':'EDS point analysis','eds-maps':'EDS maps [invalid task]','eds-area-maps':'EDS area composite','sem-prepare':'SEM preparation','sem-scan':'SEM full acquisition','xrd-prepare':'XRD preparation','xrd-scan':'XRD full acquisition'}
 
 def wilson(k,n):
     if not n:return None
@@ -22,11 +22,12 @@ def build_data():
         raw=json.loads(file.read_text())
         if raw['status'] in ['starting','running']:continue
         row={k:raw.get(k) for k in ['attempt_id','task_id','repeat','scene_seed','budget_s','guidance','guidance_sha256','prompt_sha256','service','client','client_version','model_id','status','started_at','outcome','human_interventions','error_type']}
-        row['record_url']=None;row['wall_s']=None;row['clicks']=None;row['check_fraction']=None;row['logging_version']='final-document-v1'
+        row['cohort']=raw.get('cohort','prospective-20261218');row['task_validity']='invalid_task_definition' if raw['task_id']=='eds-maps' else 'active';row['record_url']=None;row['wall_s']=None;row['clicks']=None;row['check_fraction']=None;row['logging_version']='final-document-v1'
         if raw['record']:
             record=json.loads((file.parent/raw['record']).read_text())
             record['metadata']['operator']='Skydive / Freefall 0.4.2 (prospective)'
-            record['metadata']['cohort']='prospective-20261218'
+            record['metadata']['cohort']=row['cohort']
+            if row['task_validity']!='active':record['evaluation_notes']['task_validity']='invalid_task_definition';record['evaluation_notes']['audit_reference']='docs/evaluation/EDS_AUDIT_20261219.md'
             if not record.get('logging_version'):
                 record['evaluation_notes']['event_logging_scope']='Final iframe document only; page reload may reset both event log and upstream checks'
                 if record['task_id']=='eds-maps':record['evaluation_notes']['input_counts_reliable']=False
@@ -39,12 +40,12 @@ def build_data():
             row.update(record_url=url,record_sha256=hashlib.sha256(data.encode()).hexdigest(),wall_s=record['wall_s'],clicks=sum(e['type']=='click' for e in record['events']),check_fraction=len(record['evaluation']['passed'])/len(record['evaluation']['required']))
         if row['task_id']=='eds-maps' and row['logging_version']=='final-document-v1':row['clicks']=None
         attempts.append(row)
-        if row['status']!='infrastructure_error':groups[(row['task_id'],row['guidance'],row['budget_s'],row['logging_version'])].append(row)
+        if row['status']!='infrastructure_error':groups[(row['task_id'],row['guidance'],row['budget_s'],row['logging_version'],row['cohort'])].append(row)
     (DIST/'records/index.json').write_text(json.dumps(index,indent=2)+'\n')
     rows=[]
-    for (task,guidance,budget,logging),runs in groups.items():
+    for (task,guidance,budget,logging,cohort),runs in groups.items():
         n=len(runs);k=sum(r['outcome'] is True for r in runs)
-        rows.append({'task_id':task,'name':NAMES.get(task,task),'logging_version':logging,'guidance':guidance,'budget_s':budget,'attempts':n,'successes':k,'success_rate':k/n,'wilson95':wilson(k,n),'mean_check_fraction':statistics.mean(r['check_fraction'] or 0 for r in runs),'median_wall_s':statistics.median(r['wall_s'] for r in runs) if all(r['wall_s'] is not None for r in runs) else None,'median_clicks':None if task=='eds-maps' and logging=='final-document-v1' else statistics.median(r['clicks'] for r in runs) if all(r['clicks'] is not None for r in runs) else None})
+        rows.append({'task_id':task,'name':NAMES.get(task,task),'cohort':cohort,'task_validity':runs[0]['task_validity'],'logging_version':logging,'guidance':guidance,'budget_s':budget,'attempts':n,'successes':k,'success_rate':k/n,'wilson95':wilson(k,n),'mean_check_fraction':statistics.mean(r['check_fraction'] or 0 for r in runs),'median_wall_s':statistics.median(r['wall_s'] for r in runs) if all(r['wall_s'] is not None for r in runs) else None,'median_clicks':None if task=='eds-maps' and logging=='final-document-v1' else statistics.median(r['clicks'] for r in runs) if all(r['clicks'] is not None for r in runs) else None})
     robot_attempts=[]
     for file in sorted((ROOT/'evidence/private/native-batch').glob('*/attempt.json')):
         row=json.loads(file.read_text());raw=json.loads((file.parent/'record.json').read_text()) if row.get('record') else None
@@ -57,7 +58,7 @@ def build_data():
             if url not in index['records']:index['records'].append(url)
         robot_attempts.append(public)
     (DIST/'records/index.json').write_text(json.dumps(index,indent=2)+'\n')
-    value={'schema':'skydivetolab.research-snapshot.v1','cohort':'prospective-20261218','frozen_at':'2026-12-18','selection':'All completed prospective attempts; infrastructure-only failures reported separately. Running attempts excluded from this snapshot.','conditions':{'service':'OpenAI Skydive','client':'Freefall 0.4.2','model_id':None,'viewport':[1280,900],'guidance':'Goal-only and exploratory static notes; visible upstream tutorial hints in both conditions','logging_caveat':'Legacy EDS mapping records reset logs on iframe reload; clicks marked missing; final checker outcome retained. cross-document-v2 preserves streamed input events and document sessions.','initialization':'Fresh browser profile and display per repetition; deterministic instrument scenes, no random scene seeds','wall_time':'Start through submitted checker result; includes loading and waits','verification':'Upstream frontend checks, browser-reported; no independent replay certification'},'groups':rows,'attempts':attempts,'robot_attempts':robot_attempts,'infrastructure_errors':sum(r['status']=='infrastructure_error' for r in attempts)}
+    value={'schema':'skydivetolab.research-snapshot.v1','cohort':'prospective-20261218-and-20261219','frozen_at':'2026-12-19','selection':'All completed prospective attempts; infrastructure-only failures reported separately. Running attempts excluded from this snapshot.','conditions':{'service':'OpenAI Skydive','client':'Freefall 0.4.2','model_id':None,'viewport':[1280,900],'guidance':'Goal-only and exploratory static notes; visible upstream tutorial hints in both conditions','logging_caveat':'Legacy EDS mapping records reset logs on iframe reload; clicks marked missing; final checker outcome retained. cross-document-v2 preserves streamed input events and document sessions.','initialization':'Fresh browser profile and display per repetition; deterministic instrument scenes, no random scene seeds','wall_time':'Start through submitted checker result; includes loading and waits','verification':'Upstream frontend checks, browser-reported; no independent replay certification'},'groups':rows,'attempts':attempts,'robot_attempts':robot_attempts,'infrastructure_errors':sum(r['status']=='infrastructure_error' for r in attempts)}
     (OUT/'results.json').write_text(json.dumps(value,indent=2,ensure_ascii=False)+'\n')
     (ROOT/'research/results-snapshot.json').write_text(json.dumps(value,indent=2,ensure_ascii=False)+'\n')
     return value
@@ -76,9 +77,10 @@ def tables(data):
     (out/'pilot_table.tex').write_text('\\begin{table}[h!]\\centering\\small\n\\caption{Historical selected demonstrations (one per task/interface). Dashes are unmeasured.}\n\\begin{tabular}{@{}l l l r r r r@{}}\\toprule\nTask/interface & Runs & Passed & Wall (s) & Cmds & Clicks & Sim. (s)\\\\\\midrule\n'+'\n'.join(pilot)+'\n\\bottomrule\\end{tabular}\\end{table}\n')
     lines=[]
     for r in data['groups']:
+        if r.get('task_validity')=='invalid_task_definition':continue
         lo,hi=r['wilson95'];wall='--' if r['median_wall_s'] is None else f"{r['median_wall_s']:.2f}"
-        lines.append(f"{r['name']} ({'notes' if r['guidance']=='static-notes' else 'goal'}{' / v2' if r.get('logging_version')=='cross-document-v2' else ''}) & {r['successes']}/{r['attempts']} & [{100*lo:.1f}, {100*hi:.1f}] & {100*r['mean_check_fraction']:.1f} & {wall} & {r['median_clicks'] if r['median_clicks'] is not None else '--'} \\\\")
-    (out/'batch_table.tex').write_text('\\begin{table}[h!]\\centering\\small\n\\caption{Prospective instrument batch: goal-only and static notes, both with visible tutorial hints. CI: 95\\% Wilson interval; checks: mean fraction passed.}\n\\begin{tabular}{@{}l c c r r r@{}}\\toprule\nTask & Passed/attempts & CI (\\%) & Checks (\\%) & Wall med. (s) & Clicks med.\\\\\\midrule\n'+'\n'.join(lines)+'\n\\bottomrule\\end{tabular}\n\\end{table}\n'+f"\\small Infrastructure-only failures: {data['infrastructure_errors']}; excluded from task-success denominators and retained in the attempt manifest.\\normalsize\n")
+        lines.append(f"{r['name']} ({'notes' if r['guidance']=='static-notes' else 'goal'}{' / Dec19' if r.get('cohort')=='comparison-20261219-screen-v1' else ' / v2' if r.get('logging_version')=='cross-document-v2' else ''}) & {r['successes']}/{r['attempts']} & [{100*lo:.1f}, {100*hi:.1f}] & {100*r['mean_check_fraction']:.1f} & {wall} & {r['median_clicks'] if r['median_clicks'] is not None else '--'} \\\\")
+    (out/'batch_table.tex').write_text('\\begin{table}[h!]\\centering\\small\n\\caption{Prospective instrument batch: goal-only and static notes, both with visible tutorial hints. CI: 95\\% Wilson interval; checks: mean fraction passed.}\n\\begin{tabular}{@{}l c c r r r@{}}\\toprule\nTask & Passed/attempts & CI (\\%) & Checks (\\%) & Wall med. (s) & Clicks med.\\\\\\midrule\n'+'\n'.join(lines)+'\n\\bottomrule\\end{tabular}\n\\end{table}\n'+r"\small Seven retired EDS-map attempts are retained for audit and excluded from this comparison.\normalsize"+'\n'+f"\\small Infrastructure-only failures: {data['infrastructure_errors']}; excluded from task-success denominators and retained in the attempt manifest.\\normalsize\n")
 
 
     robot_lines=[]
@@ -111,8 +113,8 @@ def figures(data):
         if p.exists():ax.imshow(Image.open(p))
         ax.set_title(name,loc='left',fontsize=10,pad=5);ax.axis('off')
     fig.tight_layout(pad=.5);fig.savefig(f/'tasks.pdf',bbox_inches='tight',dpi=200);plt.close(fig)
-    rows=data['groups'];fig,(a,b)=plt.subplots(1,2,figsize=(10,max(3.0,len(rows)*.35)),gridspec_kw={'width_ratios':[1.3,1]})
-    labels=[r['name'].replace('full acquisition','full scan')+(' + notes' if r['guidance']=='static-notes' else '') for r in rows];ys=list(range(len(rows)))
+    rows=[r for r in data['groups'] if r.get('task_validity')!='invalid_task_definition'];fig,(a,b)=plt.subplots(1,2,figsize=(10,max(3.0,len(rows)*.35)),gridspec_kw={'width_ratios':[1.3,1]})
+    labels=[r['name'].replace('full acquisition','full scan')+(' + notes' if r['guidance']=='static-notes' else '')+(' · Dec19' if r.get('cohort')=='comparison-20261219-screen-v1' else '') for r in rows];ys=list(range(len(rows)))
     a.barh(ys,[r['success_rate']*100 for r in rows],color='#148E91',height=.55)
     for y,r in zip(ys,rows):
         lo,hi=r['wilson95'];a.plot([100*lo,100*hi],[y,y],color='#172e45',linewidth=1.5);a.text(103,y,f"{r['successes']}/{r['attempts']}",va='center',fontsize=8)

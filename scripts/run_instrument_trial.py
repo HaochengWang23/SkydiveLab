@@ -37,6 +37,7 @@ def main():
     p.add_argument('--runtime-lib', type=pathlib.Path)
     p.add_argument('--ffmpeg', required=True)
     p.add_argument('--guidance', type=pathlib.Path)
+    p.add_argument('--cohort', default='prospective-20261219')
     a = p.parse_args()
     tasks = json.loads((ROOT/'dist/instruments.json').read_text())['tasks']
     task = next((t for t in tasks if t['id']==a.task), None)
@@ -58,7 +59,8 @@ def main():
     if a.guidance: prompt+='\n\nProcedural notes:\n'+a.guidance.read_text()
     (out/'prompt.txt').write_text(prompt)
     manifest={'schema':'skydivetolab.attempt.v1','attempt_id':tag,'task_id':a.task,
-              'repeat':a.repeat,'scene_seed':None,'operator':operator,'budget_s':a.budget,
+              'repeat':a.repeat,'scene_seed':None,'operator':operator,'budget_s':a.budget,'cohort':a.cohort,
+              'task_revision':task.get('revision','original-scope-v1'),
               'guidance':'static-notes' if a.guidance else 'goal-only',
               'guidance_sha256':hashlib.sha256(a.guidance.read_bytes()).hexdigest() if a.guidance else None,
               'prompt_sha256':hashlib.sha256(prompt.encode()).hexdigest(),
@@ -97,7 +99,7 @@ def main():
             if record: break
             time.sleep(.25)
         if record:
-            record['metadata'].update(service='OpenAI Skydive',client='Freefall',client_version='0.4.2',model_id=None,official_skydive=False)
+            record['metadata'].update(service='OpenAI Skydive',client='Freefall',client_version='0.4.2',model_id=None,official_skydive=False,cohort=a.cohort)
             record['evaluation_notes']={'attempt_id':tag,'guidance':manifest['guidance'],'budget_s':a.budget,'human_interventions':0,'screen_only':True,'selection':'prospective repeated trial; retain all attempts'}
             (out/'record.json').write_text(json.dumps(record,indent=2)+'\n')
             manifest.update(status='submitted',outcome=record['evaluation']['success'],record='record.json')

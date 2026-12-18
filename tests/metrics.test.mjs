@@ -2,6 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {summarizeRun,groupRuns} from '../dist/modules/metrics.mjs';
+test('invalid EDS mixed-branch tasks remain auditable but cannot enter score groups',async()=>{
+ const raw=JSON.parse(await readFile('evidence/skydive-eds-point.json','utf8'));
+ const audit=summarizeRun({...raw,task_id:'eds-maps'});
+ assert.equal(audit.task_validity,'invalid_task_definition');
+ assert.equal(groupRuns([audit]).length,0);
+ assert.equal(groupRuns([audit,summarizeRun(raw)]).length,1);
+});
 test('real successful and empty records retain failed attempts and do not double count pointerup',async()=>{
   const good=summarizeRun(JSON.parse(await readFile('evidence/labosbench-xrd-development.json','utf8')));
   const empty=summarizeRun(JSON.parse(await readFile('evidence/labosbench-xrd-empty-check.json','utf8')));
@@ -63,5 +70,7 @@ test('cross-document logging retains trusted instrument inputs across resets and
  const s=summarizeRun(r);assert.equal(s.success,false);assert.equal(r.document_sessions.length,3);
  assert.equal(r.events.filter(e=>e.type==='click'&&e.target==='retake-txt').length,2);
  assert.equal(s.clicks,26);assert.equal(new Set(r.events.map(e=>e.document_id)).size,2);
- assert.equal(groupRuns([s,{...s,logging_version:'final-document-v1'}]).length,2);
+ assert.equal(groupRuns([s]).length,0);
+ const active={...s,task_id:'logging-regression-control',task_validity:'active'};
+ assert.equal(groupRuns([active,{...active,logging_version:'final-document-v1'}]).length,2);
 });

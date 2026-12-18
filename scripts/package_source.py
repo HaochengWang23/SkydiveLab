@@ -1,9 +1,16 @@
 """Build a portable source release without local environments or hosting identity."""
 import pathlib
 import zipfile
+import json
+import re
 
 root = pathlib.Path(__file__).resolve().parents[1]
-out = root / 'dist/downloads/skydivetolab-v0.1.2.zip'
+version = json.loads((root/'package.json').read_text())['version']
+if not re.fullmatch(r'\d+\.\d+\.\d+',version):
+    raise ValueError('Release version must be a numeric semantic version')
+out = root / f'dist/downloads/skydivetolab-v{version}.zip'
+if out.exists():
+    raise FileExistsError('Keep existing release archives immutable; choose a new release version')
 out.parent.mkdir(parents=True, exist_ok=True)
 allowed = {'.gitignore', 'README.md', 'README.zh-CN.md', 'LICENSE', 'CONTRIBUTING.md',
            'THIRD_PARTY_NOTICES.md', 'package.json', 'scripts', 'tests',
@@ -20,7 +27,7 @@ for item in sorted(root.rglob('*')):
     if item.suffix in {'.pyc', '.zip'}:
         continue
     files.append(item)
-with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as archive:
+with zipfile.ZipFile(out, 'x', zipfile.ZIP_DEFLATED) as archive:
     for item in files:
-        archive.write(item, pathlib.Path('skydivetolab-v0.1.2') / item.relative_to(root))
+        archive.write(item, pathlib.Path(f'skydivetolab-v{version}') / item.relative_to(root))
 print(f'Portable source release: {out} ({len(files)} files, {out.stat().st_size} bytes)')

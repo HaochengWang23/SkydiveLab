@@ -1,4 +1,4 @@
-import {zh} from './zh.mjs?rev=20261219e';
+import {zh} from './zh.mjs?rev=20261219f';
 let lang='en';
 try{lang=localStorage.getItem('skydive-lab.language')==='zh'?'zh':'en';}catch{}
 const canonical=new WeakMap(), attributes=new WeakMap();
@@ -7,6 +7,7 @@ export function t(text){
   if(lang==='en')return text;
   if(zh[text])return zh[text];
   const patterns=[
+    [/^(\d+)\/(\d+) checks · (.*?) · (\d+) lab actions · (.*?) simulated$/,(a,b,c,d,e)=>`${a}/${b} 项检查 · ${c.replace(' s',' 秒')} · ${d} 次实验操作 · 仿真 ${e.replace(' s',' 秒')}`],
     [/^([\d.]+) s simulated$/,n=>`仿真 ${n} 秒`],
     [/^(\d+) \/ (\d+) actions$/,(n,b)=>`${n} / ${b} 次操作`],
     [/^(\d+) projects?$/,n=>`${n} 个项目`],

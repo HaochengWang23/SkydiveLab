@@ -1,5 +1,5 @@
 // Staged: mount only after both exact cohorts pass the evidence publication gate.
-import {getLanguage} from './i18n.mjs?rev=20261219h';
+import {getLanguage} from './i18n.mjs?rev=20261219i';
 const root=document.getElementById('planning-panel');
 const make=(tag,text,className)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el;};
 const models=['gpt-5.6-sol','gpt-5.6-terra'],conditions=['direct','plan-act'],seeds=[601,602,603];

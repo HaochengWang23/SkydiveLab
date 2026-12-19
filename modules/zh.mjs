@@ -1,4 +1,11 @@
 export const zh = {
+'Adaptive serial dilution':'自适应串行稀释',
+'ADAPTIVE SERIAL · NEW REVISION':'自适应串行 · 新版本',
+'Read a new dilution route.':'读懂新的稀释路线。',
+'Stock, target wells and dilution ratios vary with the seed.':'原液、目标孔位与稀释比例随种子变化。',
+'Variable initialization + fresh final readings':'变化的初始化 + 最终有效读数',
+'Five independent development tasks, one shared lab.':'五项独立开发任务，共用一间实验室。',
+
 'EDS area composite':'EDS 区域合成图','LabOSBench · Audited task scope':'LabOSBench · 已审计任务范围','19 s · Original screen recording':'19 秒 · 原始实测录屏','Area analysis through the composite map, with an audited output check.':'完成区域分析到合成图显示，使用经过审计的输出检查。',
 
 'valid prospective instrument attempts':'次有效前瞻性仪器测评','retired-task attempts retained for audit; excluded from comparison':'次已停用任务记录，仅作审计，不纳入比较','infrastructure-only errors':'次基础设施错误','Intervals: Wilson 95%; wall time includes loading and waits.':'区间为 Wilson 95%；耗时含加载与等待。',
@@ -154,3 +161,5 @@ Object.assign(zh, {"INDEPENDENT CALIBRATION SIMULATOR · DEVELOPMENT": "独立�
 Object.assign(zh, {"Calibration results require a separately reviewed agent cohort.": "校准测评结果需来自单独审阅的 Agent 实验批次。"});
 
 Object.assign(zh,{"7 robot tasks · 7 instrument workflows · 5 versioned browser tasks": "7 项机器人任务 · 7 项仪器流程 · 5 项版本化浏览器任务", "Five browser tasks. Ready to try.": "五项浏览器任务，可直接体验。", "Unknown concentration, dilution targets, serial procedure, reader recovery and calibration.": "未知浓度、稀释目标、串行流程、读数仪恢复与标定。", "Open calibration": "打开标定实验", "Reference calibration": "参考标准标定", "Calibrate, dilute and estimate": "标定、稀释与浓度估计", "Replay calibration actions": "回放标定操作", "Measure five standards twice, fit the response curve, and estimate an unknown sample. First prespecified direct run; schematic public-JSON replay.": "测量五种标准样品各两次，拟合响应曲线，估计未知样品。首个预设普通方法实测；以公开 JSON 重建示意回放。", "Schematic calibration replay from the first prespecified Sol direct run": "首个预设 Sol 普通方法实测的标定示意回放"});
+
+Object.assign(zh, {"7 robot tasks · 7 instrument workflows · 6 versioned browser tasks": "7 项机器人任务 · 7 项仪器流程 · 6 项版本化浏览器任务", "Six browser tasks. Ready to try.": "六项浏览器任务，可直接体验。", "Unknown concentration, dilution targets, fixed and adaptive serial routes, reader recovery and calibration.": "未知浓度、稀释目标、固定与自适应串行路径、读数仪恢复与标定。", "Open adaptive dilution": "打开自适应稀释实验"});

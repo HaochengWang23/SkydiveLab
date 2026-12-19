@@ -1,4 +1,4 @@
-import {summarizeRun,groupRuns} from './metrics.mjs?rev=20261219h';
+import {summarizeRun,groupRuns} from './metrics.mjs?rev=20261219i';
 const $=id=>document.getElementById(id), records=new Map();
 let kind='agent_trial',catalog;
 const fmt=(v,suffix='')=>v===null?'—':`${Number(v.toFixed(2))}${suffix}`;
@@ -44,7 +44,7 @@ $('export-summary').onclick=()=>{
   const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));const a=element('a','');a.href=url;a.download='skydivetolab-task-summary.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 try{
-  catalog=await (await fetch('./instruments.json')).json();const robots=await (await fetch('./robots.json')).json();catalog.tasks.push(...robots.tasks,{id:'browser-quantify',name:'Unknown sample concentration'},{id:'browser-dilution',name:'Dilution targets'},{id:'browser-recovery',name:'Instrument recovery'},{id:'browser-serial',name:'Serial dilution v2'},{id:'browser-calibration',name:'Calibrate, then quantify'},{id:'autobio-screw_loosen',name:'Dual-arm cap removal'},{id:'autobio-tube_transfer',name:'Tube rack transfer'},{id:'autobio-pipette',name:'Dual-arm pipetting'},{id:'autobio-thermal_cycler_close',name:'Thermal cycler lid closure'});
+  catalog=await (await fetch('./instruments.json')).json();const robots=await (await fetch('./robots.json')).json();catalog.tasks.push(...robots.tasks,{id:'browser-quantify',name:'Unknown sample concentration'},{id:'browser-dilution',name:'Dilution targets'},{id:'browser-recovery',name:'Instrument recovery'},{id:'browser-serial',name:'Serial dilution v2'},{id:'browser-serial-flex',name:'Adaptive serial dilution'},{id:'browser-calibration',name:'Calibrate, then quantify'},{id:'autobio-screw_loosen',name:'Dual-arm cap removal'},{id:'autobio-tube_transfer',name:'Tube rack transfer'},{id:'autobio-pipette',name:'Dual-arm pipetting'},{id:'autobio-thermal_cycler_close',name:'Thermal cycler lid closure'});
   const manifest=await (await fetch('./records/index.json')).json();
   const settled=await Promise.allSettled(manifest.records.map(async url=>{const response=await fetch(url);if(!response.ok)throw new Error(url);const r=await response.json(),summary=summarizeRun(r);records.set(summary.run_id,{summary,url});}));
   const errors=settled.filter(r=>r.status==='rejected');$('benchmark-status').textContent=errors.length?`${errors.length} records could not be loaded.`:'Published records loaded. Import an export to inspect your own run.';render();

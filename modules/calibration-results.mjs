@@ -1,5 +1,5 @@
 // Mount only reviewed, complete comparison data. This module is not a trial input.
-import {getLanguage} from './i18n.mjs?rev=20261219h';
+import {getLanguage} from './i18n.mjs?rev=20261219i';
 const root=document.getElementById('calibration-panel');
 const make=(tag,text,className)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e;};
 const models=['gpt-5.6-sol','gpt-5.6-terra'],conditions=['direct','memory'];

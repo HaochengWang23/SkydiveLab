@@ -84,6 +84,24 @@ def build(plan_file, preview=False):
                 row['review_sha256']=reviews[row['attempt_id']]
             attempts.append(row)
     attempts.sort(key=lambda row:row['execution_order'])
+    continuation_audits=[]
+    for file in sorted((ROOT/'docs/evaluation').glob('xrd-resource-continuation-*.json')):
+        audit=json.loads(file.read_text())
+        if audit.get('master_plan_sha256')!=digest(plan_file):continue
+        prefix=audit.get('preserved_prefix',[])
+        if ([p['cell'] for p in prefix]+audit.get('remaining_cells',[])!=master['cells']
+                or audit.get('whole_trial_retry') is not False or audit.get('timeout_or_budget_increase') is not False):
+            raise ValueError('Continuation changed the original cells or settings')
+        for preserved in prefix:
+            row=next((r for r in attempts if r['attempt_id']==preserved['attempt_id']),None)
+            folder=ROOT/'evidence/private/api-batch'/preserved['attempt_id']
+            if (row is None or row['status']!=preserved['status'] or row['outcome']!=preserved['outcome']
+                    or digest(folder/'attempt.json')!=preserved['manifest_sha256']
+                    or digest(folder/'resource-review.json')!=preserved['review_sha256']):
+                raise ValueError('Continuation does not preserve actual reviewed prefix')
+        continuation_audits.append({'path':str(file.relative_to(ROOT)),'sha256':digest(file),
+                                   'preserved_attempts':len(prefix),'never_started_suffix_cells':len(audit['remaining_cells']),
+                                   'whole_trial_retry':False,'settings_unchanged':True})
     grouped=defaultdict(list)
     for row in attempts:grouped[(row['model_requested'],row['agent_method'])].append(row)
     groups=[]
@@ -122,10 +140,13 @@ def build(plan_file, preview=False):
     data={'schema':'skydivetolab.xrd-resource-comparison.v1','study':master['study'],
           'master_plan_sha256':digest(plan_file),'cohort_plan_sha256':master['cohort_plan_sha256'],
           'evaluated_implementation_commit':next(iter(plans.values()))['evaluated_implementation_commit'],
+          'analysis_implementation_sha256':{str(p.relative_to(ROOT)):digest(p) for p in
+              [Path(__file__).resolve(),ROOT/'scripts/collect_model_results.py',ROOT/'scripts/xrd_save_state.py']},
           'planned_cells':master['planned_cells'],'completed_cells':len(attempts),'complete':complete,
           'publication_ready':complete and not preview and len(reviews)==master['planned_cells'],
           'preview_only':preview,'attempts':attempts,'groups':groups,'pairs':pairs,
           'review_sha256_by_attempt':reviews,
+          'continuation_audits':continuation_audits,
           'execution_guided_evolution':False,'full_sciencecua_reproduction':False,
           'limits':['Known deterministic XRD scene with repeated stochastic agent runs, not independent scientific instances or held-out tasks.',
                     'The fixed library was constructed by requested Sol after source-format development; query retrieval is project-defined.',
@@ -133,6 +154,7 @@ def build(plan_file, preview=False):
                     'No hard generation-token/dollar cap; incomplete request usage is not zero or complete billed usage.',
                     'Original declared checks are interaction latches, not independent scientific correctness. The save-configuration proxy has separate limited scope.',
                     'Fixed alternating order is not randomized; tiny samples, within-model order imbalance and missingness preclude a causal ranking.',
+                    'Any audited infrastructure continuation preserves failed cells and introduces an explicit timing gap before never-started cells.',
                     'Development attempts, original scripted controls and construction requests are excluded from this formal matrix.']}
     return data,collected,exports
 

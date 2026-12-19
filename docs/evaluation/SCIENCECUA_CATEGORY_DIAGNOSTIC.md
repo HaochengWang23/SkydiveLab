@@ -14,6 +14,8 @@ Offline diagnostics use the actual pinned function, not a rewritten approximatio
 
 ## Source-format development
 
+![Retained source-structure diagnostics and all three construction decisions](../../dist/research/resource-construction-diagnostic.png)
+
 The [v2 resource](resources/xrd-visible-1ce7e1b/xrd-visible-instructions-chapters-v2.html) adds only the editorial heading `XRD operation sequence` before the existing ordered list. Removing that exact heading recovers the original resource byte for byte. The seven instructions, source URL, attribution and license are unchanged. The original resource and both failed/irrelevant construction attempts remain immutable. No local checker rule, numeric recipe, model trace or evaluator feedback was added.
 
 An offline parser and explicit structural-revision fixture verified that restoring the two visible H2 sections makes operation evidence eligible while preserving all source parts. That fixture is deterministic scaffolding, not a model-generated result or proof of usefulness.

@@ -46,7 +46,10 @@ def main():
         if not group or not group['scored_attempts']:
             a.text(i,.48,'No scored\nattempt',ha='center',va='center',fontsize=7,color=grey);continue
         value=group['success_rate_conditional'];lo,hi=group['wilson95_conditional']
-        a.errorbar(i,value,yerr=[[value-lo],[hi-value]],fmt='o',ms=5,color=colors[i],capsize=4,lw=1.2)
+        if lo>value+1e-12 or hi<value-1e-12:raise ValueError('Interval inconsistent with observed fraction')
+        # The unchanged Wilson routine can return +5e-17 at k=0. Clamp only
+        # plotting distances against roundoff; do not rewrite stored intervals.
+        a.errorbar(i,value,yerr=[[max(0,value-lo)],[max(0,hi-value)]],fmt='o',ms=5,color=colors[i],capsize=4,lw=1.2)
         a.text(i,1.085,f"{group['successes']}/{group['scored_attempts']} · U{group['infrastructure_unknown']}",ha='center',fontsize=7,color=ink)
     a.set(xlim=(-.5,3.5),ylim=(-.07,1.16),xticks=range(4),xticklabels=labels,yticks=[0,.5,1],yticklabels=['0%','50%','100%'])
     a.set_ylabel('Conditional success · Wilson 95%')
@@ -59,10 +62,10 @@ def main():
             proxy=row['save_configuration']['consistent_save_state']
             if proxy is not None:b.scatter(x+.028,int(proxy),s=20,marker='s',facecolors='none',edgecolors=ink,zorder=3)
         missing=sum(r['check_fraction'] is None for r in rows)
-        if missing:b.text(i,.05,f'{missing} no record',ha='center',fontsize=6.7,color=orange)
+        if missing:b.text(i,.12,f'{missing} absent\nrecord',ha='center',fontsize=6.2,color=orange)
     b.scatter([],[],s=20,color=grey,label='Declared-check fraction')
     b.scatter([],[],s=20,marker='s',facecolors='none',edgecolors=ink,label='Save-time proxy')
-    b.legend(loc='lower right',fontsize=6.6,frameon=False)
+    b.legend(loc='center left',fontsize=6.6,frameon=False)
     b.set(xlim=(-.5,3.5),ylim=(-.07,1.12),xticks=range(4),xticklabels=labels,yticks=[0,.5,1],yticklabels=['0','0.5','1'])
     b.set_ylabel('Check fraction / proxy')
     c.set_title('c  Paired submitted time',loc='left',weight='bold')
@@ -87,17 +90,19 @@ def main():
             d.scatter(x,row['requests'],s=25,marker='^' if infra else 'o',
                       facecolors=orange if infra else 'none' if i%2 and not reads else colors[i],
                       edgecolors=orange if infra else colors[i],zorder=3)
-            if i%2:d.annotate(f'r{reads}',(x,row['requests']),xytext=(3,4),textcoords='offset points',fontsize=6,color=ink)
+            if i%2:d.annotate(f'r{reads}',(x,row['requests']),xytext=(4,7),textcoords='offset points',fontsize=5.8,color=ink)
         if rows:
             med=statistics.median(r['requests'] for r in rows);d.plot([i-.26,i+.26],[med,med],color=colors[i],lw=1.2)
     d.set(xlim=(-.5,3.5),ylim=(0,max([r['requests'] for r in data['attempts']]+[30])*1.23),xticks=range(4),xticklabels=labels)
     d.set_ylabel('Policy requests · all attempts')
-    d.text(.02,.04,'r = completed document reads\nHollow query marker = no read\nLookups included in the shared budget',transform=d.transAxes,fontsize=6.1,color=grey)
+    d.scatter([],[],s=25,marker='^',color=orange,label='Infrastructure unknown')
+    d.legend(loc='upper right',frameon=False,fontsize=6.2)
     if args.preview:
         fig.suptitle(f"INCOMPLETE PRIVATE PREVIEW · {data['completed_cells']}/12 finalized · not publication-ready",fontsize=9.2,color=orange,y=.97)
     else:fig.suptitle('Known-task XRD: goal-only versus query-enabled Resource-to-Skill component',fontsize=10,color=ink)
     fig.text(.075,.075,'Query availability does not imply document use. Save-time proxy ≠ independent scientific validity.',fontsize=7,color=grey)
-    fig.text(.075,.043,f'{pair_n}/6 submitted pairs; all pass/fail outcomes retained. Fixed order, tiny known-task sample, requested CLI labels.',fontsize=6.8,color=grey)
+    fig.text(.075,.043,'r = completed document reads; hollow query marker = no read. Lookups share the total request budget.',fontsize=6.5,color=grey)
+    fig.text(.075,.012,f'{pair_n}/6 submitted pairs; all pass/fail outcomes retained. Fixed order, tiny known-task sample, requested CLI labels.',fontsize=6.5,color=grey)
     output.parent.mkdir(parents=True,exist_ok=True)
     for suffix in ('.png','.pdf','.svg'):fig.savefig(output.with_suffix(suffix),dpi=300,facecolor='white',bbox_inches='tight',pad_inches=.06)
     plt.close(fig)

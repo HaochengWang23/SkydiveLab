@@ -5,7 +5,7 @@
   <p>Scientific robot tasks, instrument workflows and recorded screen-agent trials.</p>
   <p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
   <p><a href="https://haochengwang23.github.io/SkydivetoLab/">Website</a> · <a href="https://haochengwang23.github.io/SkydivetoLab/demos.html">Demos</a> · <a href="docs/AGENT_QUICKSTART.md">Run an agent</a> · <a href="docs/SETUP.md">Setup guide</a></p>
-  <p><sub>v0.1.11 · Open scientific task platform</sub></p>
+  <p><sub>v0.1.12 · Open scientific task platform</sub></p>
 </div>
 
 [![Skydive dual-arm pipetting: hold the tube, aspirate and withdraw](dist/media/dual-arm-pipetting-preview.jpg)](dist/media/dual-arm-pipetting-preview.mp4)
@@ -158,6 +158,18 @@ All **12 actual attempts** from requested Sol/Terra × direct/planner-worker × 
 
 - [All attempts, pairs and source bindings](dist/research/serial-flex-planning-comparison.json), [frozen protocol and continuation audits](docs/evaluation/SERIAL_FLEX_COMPARISON.md), [task and grading controls](docs/evaluation/SERIAL_FLEX_TASK.md).
 - The new demo reconstructs the prospectively selected first planning cell, Sol/701, from public scientific JSON. It is a state schematic with policy waiting omitted, not original screen video. New original recordings and plans remain private.
-- Current coverage: **20 task entries, 15 demo cards, 150 indexed public records including development**. CLI accounting: **92 actual, 80 scored, 12 infrastructure unknowns**, separately from 55 Skydive-service attempts. Versioned v1/v2/v3/v4 records replay through their original engines.
+- Historical v0.1.11 snapshot: **20 task entries, 15 demo cards, 150 indexed public records including development**. CLI accounting at that release: **92 actual, 80 scored, 12 infrastructure unknowns**, separately from 55 Skydive-service attempts. Versioned v1/v2/v3/v4 records replay through their original engines.
 
 This is a project-defined planning baseline, not ScienceCUA reproduction, a causal benefit or a model ranking. The experimental ScienceCUA CLI path passed one live protocol check. Two source-only construction attempts are retained: the first completed 14 requests but exported only an irrelevant licensing Skill; the second stopped after 14 completed and one failed request and also exported only a licensing Skill. Those two artifacts remain rejected. An offline category audit led to a third, predeclared source-format development run: 13 successful requests produced one source-cited operational Skill, now frozen for a separate component comparison. A declared development validation read it and submitted 8/9 original XRD interaction checks; this is not a formal comparison or a full ScienceCUA score. See the [diagnostic and scope](docs/evaluation/SCIENCECUA_CATEGORY_DIAGNOSTIC.md). [Construction reviews](dist/research/sciencecua-construction-20261219-1.json) and [second development attempt](dist/research/sciencecua-construction-20261219-2.json) remain separate from agent trials. Older scores and archives are preserved.
+
+
+## Frozen source-derived skill comparison (v0.1.12)
+
+The released Resource-to-Skill constructor now produced one reviewed operational XRD Skill after an explicitly documented source-chapter formatting adaptation. All seven original visible instructions and attribution were preserved; two earlier negative construction attempts remain retained. The third run completed 13 requests, and its six cited steps were frozen before evaluation. This is an adapted construction component plus a project-defined query consumer, not full ScienceCUA or online evolution.
+
+- Twelve separately prespecified goal-only/query-enabled attempts crossed requested Sol/Terra and three repetitions under the same 180-second / 40-policy-request budget. Lookups share that budget. All original attempts and both audited continuations are retained; none was rerun.
+- Nine submissions each pass 8/9 original checks and miss S4; three request-timeout outcomes remain unknown. All nine have consistent observed save-time power/configuration, a separate simulator-state proxy rather than independent scientific output certification. Original primary outcomes remain failures.
+- Only one of six query-enabled trials read the Skill body. Query availability is not actual use, and no method gain or causal model ranking follows. All four observed submitted pairs take longer in the query-enabled condition; missing pairs and the small fixed-order design remain explicit.
+- Current coverage: **20 task entries, 15 demo cards, 159 indexed public records including development**. Total CLI accounting: **104 actual / 89 scored / 15 infrastructure unknowns**, separate from **55 Skydive-service attempts**. Development validations and construction requests are not added to this formal count.
+
+[All twelve outcomes and provenance](dist/research/xrd-resource-comparison.json) · [Frozen protocol and interpretation](docs/evaluation/XRD_RESOURCE_COMPARISON.md) · [Construction source-format diagnostic](docs/evaluation/SCIENCECUA_CATEGORY_DIAGNOSTIC.md). Older scores, release archives and report versions remain unchanged.

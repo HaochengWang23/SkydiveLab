@@ -5,7 +5,7 @@
   <p>科学场景机器人任务、仪器操作与屏幕代理实测平台。</p>
   <p><a href="README.md">English</a> · <strong>简体中文</strong></p>
   <p><a href="https://haochengwang23.github.io/SkydivetoLab/">项目网站</a> · <a href="https://haochengwang23.github.io/SkydivetoLab/demos.html">演示</a> · <a href="docs/AGENT_QUICKSTART.md">运行代理</a> · <a href="docs/SETUP.md">安装说明</a></p>
-  <p><sub>v0.1.11 · 开放科学任务平台</sub></p>
+  <p><sub>v0.1.12 · 开放科学任务平台</sub></p>
 </div>
 
 [![Skydive 双臂移液：夹持试管、吸液与撤离](dist/media/dual-arm-pipetting-preview.jpg)](dist/media/dual-arm-pipetting-preview.mp4)
@@ -158,6 +158,18 @@ v0.1.10 时为 **19 项任务、14 个演示卡片、142 条公开索引记录�
 
 - [全部尝试、配对结果与来源](dist/research/serial-flex-planning-comparison.json)、[冻结协议和中断恢复审查](docs/evaluation/SERIAL_FLEX_COMPARISON.md)、[任务与判分开发对照](docs/evaluation/SERIAL_FLEX_TASK.md)。
 - 新演示采用预设首个规划组合 Sol/701 的公开科学 JSON 重建；是状态示意回放，省略策略等待，不是原始屏幕录像。新原始计划和录像保留私有。
-- 当前 **20 项任务、15 个演示卡片、150 条公开索引记录（包含开发检查）**；CLI 总计 **92 次实际尝试、80 次可评分、12 次基础设施结果未知**；另有 55 次 Skydive 服务尝试。v1/v2/v3/v4 各按原始引擎重放。
+- v0.1.11 历史快照为 **20 项任务、15 个演示卡片、150 条公开索引记录（包含开发检查）**；该版本 CLI 总计 **92 次实际尝试、80 次可评分、12 次基础设施结果未知**；另有 55 次 Skydive 服务尝试。v1/v2/v3/v4 各按原始引擎重放。
 
 这仍是项目自定义规划基线，不是 ScienceCUA 复现、因果收益或模型排名。ScienceCUA 的 CLI 路径已通过一次真实协议检查，并保留两次仅基于来源的构建尝试：首轮14次请求完成，但只导出与 XRD 操作无关的许可来源技能；第二轮14次请求完成、一次传输失败，也只导出许可技能。这两套产物仍不用于评测。离线审计发现任务类别未覆盖根节点中的操作文字；第三次预先声明的来源格式开发仅增加章节标题，13次请求全部完成，生成一项有原文引用的操作技能并冻结。后续独立开发验证读取了它、完成扫描保存并提交原始8/9检查；开发验证不计入正式方法对照，也没有完整 ScienceCUA 成绩。参见[诊断和边界](docs/evaluation/SCIENCECUA_CATEGORY_DIAGNOSTIC.md)。[首轮审阅](dist/research/sciencecua-construction-20261219-1.json)与[第二轮开发记录](dist/research/sciencecua-construction-20261219-2.json)和 Agent 试验分开。旧版成绩和发行包保留。
+
+
+## 冻结来源技能的方法对照（v0.1.12）
+
+已实际运行原版 Resource-to-Skill 构建器，并在明确记录的来源章节格式适配后得到一项 XRD 操作技能。原有七条界面说明和完整署名均保留；此前两次无关或中断的构建没有删除。第三轮13次请求完成，六步技能逐项核对原文引用后固定，再进行评测。这是构建组件加本地检索接口的适配，不是完整 ScienceCUA 或在线演化。
+
+- 十二次独立冻结的对照，交叉请求 Sol／Terra、仅目标／允许技能查询和三次重复；同为180秒、40次策略请求，文档查询也计入预算。所有尝试及两次保留超时记录的续接均保留，不重跑单元。
+- 九次提交均为原始8/9检查，缺少 S4；三次请求超时保持未知。九次保存时电源和参数配置均满足单独的仿真状态指标，但它不是图谱科学有效性的独立认证。原始主指标仍为未通过，没有重算。
+- 六次允许检索的轮次中，只有一次实际读取技能正文。提供检索不等于实际使用，不能声称方法收益或因果排名。四组可观测提交配对在检索条件下均更慢；缺失配对、固定顺序和小样本限制一并报告。
+- 当前 **20项任务、15个演示卡片、159条公开索引记录（含开发检查）**；CLI总计 **104次实际尝试、89次可评分、15次基础设施结果未知**；另有 **55次 Skydive 服务尝试**。来源构建和开发验证不计入正式对照次数。
+
+[全部十二次结果和来源](dist/research/xrd-resource-comparison.json) · [冻结协议和解释](docs/evaluation/XRD_RESOURCE_COMPARISON.md) · [来源格式诊断](docs/evaluation/SCIENCECUA_CATEGORY_DIAGNOSTIC.md)。旧版成绩、发行包及报告版本保持不变。

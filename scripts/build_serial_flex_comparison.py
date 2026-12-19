@@ -213,6 +213,13 @@ CLI & Method & Passed & CI (\%) & Wall s ($n$) & All calls & Plan calls & Infra\
             r'The \FlexPlanningPlannerRequests{} reserved planning requests consume the same budget as worker requests, including incomplete calls. '
             r'These deterministic known-task pairs do not establish a causal effect or a general method advantage.'+'\n')
         (generated/'flex_planning_description.tex').write_text(description)
+        compact=(r'\textbf{Variable-initialization results.} \FlexPlanningSuccesses{}/\FlexPlanningScored{} scored attempts pass; '+unknown_text+'. '
+            f'Across all twelve starts, the post-hoc binary success-fraction range is {100*bounds[0]:.1f}--{100*bounds[1]:.1f}\\%, '
+            'allowing each unknown to pass or fail; this is not a confidence interval or outcome imputation. '
+            'Median paired submitted-time differences (planning minus direct) are '+ '; '.join(descriptions)+'. '
+            'Pairs without two submission times are omitted. Planning consumes the shared request/wall budget. '
+            'Repeated missingness and this small known-generator sample do not establish a causal benefit.'+'\n')
+        (generated/'flex_planning_description_compact.tex').write_text(compact)
         (destination/'serial-flex-planning-results.json').write_text(json.dumps({'schema':'skydivetolab.figure-provenance.v1','study':STUDY,
             'master_plan_sha256':data['master_plan_sha256'],'sources':data['sources'],'continuation_audits':data['continuation_audits'],'generator_sha256':sha(Path(__file__)),
             'image_sha256':sha(image),'scope':data['scope']},indent=2)+'\n')

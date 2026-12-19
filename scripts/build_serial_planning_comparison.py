@@ -92,10 +92,17 @@ def load(preview=False):
         pairs.append({'model_requested':model,'scene_seed':seed,'category':category,
             'submitted_wall_delta_planner_minus_direct_s':round(b['submitted_wall_s']-a['submitted_wall_s'],6) if both_submitted else None,
             'policy_request_delta_planner_minus_direct':b['requests']-a['requests'] if observed else None})
+    audits=[]
+    for path in sorted((ROOT/'docs/evaluation').glob('serial-planning-continuation-*.json')):
+        audit=json.loads(path.read_text())
+        if audit.get('master_plan_sha256')!=sha(master_file) or audit.get('no_whole_trial_retries') is not True:
+            raise ValueError('Invalid continuation provenance')
+        audits.append({'path':'docs/evaluation/'+path.name,'sha256':sha(path),'decision':audit['decision'],
+                       'continuation_script_sha256':audit['continuation_script_sha256']})
     return {'schema':'skydivetolab.serial-planning-comparison.v1','study':STUDY,
         'master_plan_sha256':sha(master_file),'planned_cells':12,'completed_cells':len(rows),
         'complete':len(rows)==12,'publication_reviewed':not preview,'budget_s':480,'max_requests':100,
-        'sources':sources,'groups':groups,'paired_outcomes':pairs,'attempts':rows,
+        'sources':sources,'continuation_audits':audits,'groups':groups,'paired_outcomes':pairs,'attempts':rows,
         'scope':'Exploratory known-task serial-v2 comparison; shared planner/worker budget, persistent worker in both conditions. Not ScienceCUA, randomized/held-out evidence or a model ranking.'}
 
 
@@ -150,7 +157,7 @@ def build(preview=False):
     if not preview:
         target=ROOT/'dist/research/serial-planning-comparison.json';target.parent.mkdir(parents=True,exist_ok=True);target.write_text(json.dumps(data,indent=2)+'\n')
         (destination/'serial-planning-results.json').write_text(json.dumps({'schema':'skydivetolab.figure-provenance.v1','study':STUDY,
-            'master_plan_sha256':data['master_plan_sha256'],'sources':data['sources'],'generator_sha256':sha(Path(__file__)),
+            'master_plan_sha256':data['master_plan_sha256'],'sources':data['sources'],'continuation_audits':data['continuation_audits'],'generator_sha256':sha(Path(__file__)),
             'image_sha256':sha(image),'scope':data['scope']},indent=2)+'\n')
     print(image)
 

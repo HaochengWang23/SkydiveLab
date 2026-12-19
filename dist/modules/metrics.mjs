@@ -1,8 +1,8 @@
-import {replay} from './engine-registry.mjs?rev=20261219h';
+import {replay} from './engine-registry.mjs?rev=20261219flex1';
 // Shared by the browser dashboard and the offline report command.
 const finite = x => typeof x === 'number' && Number.isFinite(x) && x >= 0;
 export function summarizeRun(record) {
-  if(['skydive-lab/run-v1','skydive-lab/run-v2','skydive-lab/run-v3'].includes(record?.schema)) {
+  if(['skydive-lab/run-v1','skydive-lab/run-v2','skydive-lab/run-v3','skydive-lab/run-v4'].includes(record?.schema)) {
     const m=record.metadata, unsubmitted=record.attempt_status==='unsubmitted'&&m?.trial_kind==='agent_trial'&&!!record.evaluation_notes?.attempt_id;
     if(!record.run_id||!m?.operator||!['development','agent_trial','human_trial'].includes(m.trial_kind))throw new Error('Incomplete browser experiment metadata');
     const verified=replay(record);
@@ -11,7 +11,7 @@ export function summarizeRun(record) {
     const calls=Array.isArray(record.telemetry?.model_calls)?record.telemetry.model_calls:null;
     const latencies=calls?.filter(c=>finite(c.latency_s)).map(c=>c.latency_s)||[];
     const tokens=key=>calls?.every(c=>Number.isInteger(c[key])&&c[key]>=0)?calls.reduce((n,c)=>n+c[key],0):null;
-    const required=verified.calibration_checks?Object.keys(verified.calibration_checks).length:verified.checks?verified.checks.length+Number(!!verified.route):record.task==='calibration'?5:['dilution','serial'].includes(record.task)?(record.task==='serial'?4:3):1;
+    const required=verified.calibration_checks?Object.keys(verified.calibration_checks).length:verified.checks?verified.checks.length+Number(!!verified.route):record.task==='calibration'?5:record.task==='serial-flex'?4:['dilution','serial'].includes(record.task)?(record.task==='serial'?4:3):1;
     const passed=unsubmitted?null:verified.calibration_checks?Object.values(verified.calibration_checks).filter(Boolean).length:verified.checks?verified.checks.filter(c=>c.passed).length+Number(verified.route?.passed??false):verified.success?1:0;
     return {run_id:record.run_id,task_id:'browser-'+record.task,scene_seed:record.seed,operator:m.operator,
       trial_kind:m.trial_kind,official_skydive:false,service:m.service||null,client:m.client||null,

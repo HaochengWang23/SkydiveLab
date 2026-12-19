@@ -76,3 +76,20 @@ test('receiver binds calibration measurements, fitted coefficients and failure c
   assert.equal(record.verification.success,true);assert.equal(record.result.calibration.n,10);
  }finally{await f.close();}
 });
+test('adaptive serial receiver rejects changed task initialization and binds v4 separately',async()=>{
+ const f=await fixture('serial-flex');
+ try{
+  const s=new LabSession('serial-flex',902);let from='S1',source=s.problem.stock_um;
+  for(const {well:to,target_um:target} of s.problem.targets){
+   const sample=300*target/source;
+   s.apply({type:'transfer',from,to,volume:sample});s.apply({type:'transfer',from:'B0',to,volume:300-sample});
+   s.apply({type:'mix',well:to});from=to;source=target;
+  }
+  for(const well of s.problem.route)s.apply({type:'measure',well});s.apply({type:'submit'});
+  const run=s.export(),changed=structuredClone(run);changed.problem.targets[0].target_um++;
+  assert.equal((await f.post(changed)).status,400);assert.equal((await f.post(run)).status,200);
+  const record=JSON.parse(await readFile(path.join(f.folder,'record.json'),'utf8'));
+  assert.equal(record.schema,'skydive-lab/run-v4');assert.equal(record.trial_revision,'browser-serial-flex-v1');
+  assert.equal(record.verification.success,true);assert.deepEqual(record.problem,s.problem);
+ }finally{await f.close();}
+});

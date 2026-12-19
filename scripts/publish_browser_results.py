@@ -17,6 +17,8 @@ def digest(file): return hashlib.sha256(file.read_bytes()).hexdigest()
 def public_record(raw, attempt, engine_sha256, *, cohort=COHORT, task_revision='browser-experiments-v1'):
     allowed=('schema','version','task','seed','actions','result')
     result={key:copy.deepcopy(raw[key]) for key in allowed}
+    if raw['task']=='serial-flex':
+        result['problem']=copy.deepcopy(raw['problem'])
     result.update(run_id=attempt['attempt_id'],trial_revision=task_revision,engine_sha256=engine_sha256)
     original=raw.get('metadata',{})
     result['metadata']={'operator':attempt['agent_method']+' / '+attempt['model_requested'],

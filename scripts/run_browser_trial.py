@@ -105,7 +105,7 @@ def main():
     parser.add_argument('--codex-home', type=Path)
     parser.add_argument('--model', required=True)
     parser.add_argument('--list-models', action='store_true')
-    parser.add_argument('--task', choices=['quantify','dilution','recovery','serial','calibration'])
+    parser.add_argument('--task', choices=['quantify','dilution','recovery','serial','calibration','serial-flex'])
     parser.add_argument('--seed', type=int, required=True)
     parser.add_argument('--repeat', type=int, default=1)
     parser.add_argument('--budget', type=int, default=180)
@@ -157,8 +157,8 @@ def main():
     if not 1 <= args.budget <= 900 or not 1 <= args.max_requests <= 200 or args.repeat < 1:
         parser.error('Invalid trial limits')
     if not 0 <= args.seed <= 4294967295:parser.error('Invalid seed')
-    task = {'name':{'quantify':'Unknown sample','dilution':'Serial dilution','recovery':'Instrument recovery','serial':'Serial dilution v2','calibration':'Calibrate, then quantify'}[args.task],
-            'revision':'browser-calibration-v1' if args.task=='calibration' else 'browser-serial-v2' if args.task=='serial' else 'browser-experiments-v1'}
+    task = {'name':{'quantify':'Unknown sample','dilution':'Serial dilution','recovery':'Instrument recovery','serial':'Serial dilution v2','calibration':'Calibrate, then quantify','serial-flex':'Adaptive serial dilution'}[args.task],
+            'revision':'browser-serial-flex-v1' if args.task=='serial-flex' else 'browser-calibration-v1' if args.task=='calibration' else 'browser-serial-v2' if args.task=='serial' else 'browser-experiments-v1'}
     if Path(f'/tmp/.X11-unix/X{args.display}').exists(): parser.error('Display already used')
     import socket
     with socket.socket() as reservation:

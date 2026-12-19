@@ -1,4 +1,11 @@
 export const zh = {
+'Adaptive serial dilution':'自适应串行稀释',
+'ADAPTIVE SERIAL · NEW REVISION':'自适应串行 · 新版本',
+'Read a new dilution route.':'读懂新的稀释路线。',
+'Stock, target wells and dilution ratios vary with the seed.':'原液、目标孔位与稀释比例随种子变化。',
+'Variable initialization + fresh final readings':'变化的初始化 + 最终有效读数',
+'Five independent development tasks, one shared lab.':'五项独立开发任务，共用一间实验室。',
+
 'EDS area composite':'EDS 区域合成图','LabOSBench · Audited task scope':'LabOSBench · 已审计任务范围','19 s · Original screen recording':'19 秒 · 原始实测录屏','Area analysis through the composite map, with an audited output check.':'完成区域分析到合成图显示，使用经过审计的输出检查。',
 
 'valid prospective instrument attempts':'次有效前瞻性仪器测评','retired-task attempts retained for audit; excluded from comparison':'次已停用任务记录，仅作审计，不纳入比较','infrastructure-only errors':'次基础设施错误','Intervals: Wilson 95%; wall time includes loading and waits.':'区间为 Wilson 95%；耗时含加载与等待。',

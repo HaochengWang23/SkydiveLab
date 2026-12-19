@@ -1,4 +1,5 @@
-import { LabSession, TASKS, replay } from './engine-registry.mjs?rev=20261219h';
+import { LabSession, TASKS, replay } from './engine-registry.mjs?rev=20261219flex1';
+import {getLanguage} from './i18n.mjs?rev=20261219h';
 import { benchSVG, chartSVG } from './bench.mjs?rev=20261219h';
 const $ = id => document.getElementById(id);
 const escape = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -28,7 +29,7 @@ function start(task=currentTask, seed=Number($('seed').value)) {
 function feedback(message,error=false){$('feedback').textContent=message;$('feedback').classList.toggle('error',error);}
 function render() {
   const s=session.observe(), task=TASKS[currentTask];
-  $('task-title').textContent=task.title;$('task-brief').textContent=task.objective;
+  $('task-title').textContent=s.title;$('task-brief').textContent=getLanguage()==='zh'&&s.objective_zh?s.objective_zh:s.objective;
   $('steps').textContent=s.steps;$('sim-time').textContent=s.simulation_s;$('budget').textContent=`${s.remaining} actions left`;
   $('run-status').textContent=s.sealed?(s.result.success?'Completed':'Finished'):s.reader.fault?'Needs attention':'Ready';
   $('device-label').textContent=s.reader.fault?'READER · '+s.reader.fault.replaceAll('_',' '):'READER READY';
@@ -36,7 +37,7 @@ function render() {
   $('bench').innerHTML=benchSVG(s,selected);$('chart').innerHTML=chartSVG(s.readings.filter(r=>r.current!==false));
   $('readings').innerHTML=s.readings.length?s.readings.slice().reverse().map(r=>`<div class="reading"><b>${escape(r.well)}</b><span class="value">${r.absorbance===null?escape(r.message):r.absorbance.toFixed(4)+' AU'}</span><span class="range ${r.status==='VALID'&&r.current!==false?'valid':''}">${r.current===false?'STALE':r.status.replaceAll('_',' ')}</span></div>`).join(''):'<p class="empty">Your measurements will appear here.</p>';
   const w=s.wells[selected];$('well-info').textContent=`${selected}: ${w.volume} µL · ${w.mixed?'mixed':'not mixed'} · capacity ${w.capacity} µL`;
-  $('estimate-label').hidden=['dilution','serial'].includes(currentTask);$('log-count').textContent=`${s.steps} recorded actions`;
+  $('estimate-label').hidden=['dilution','serial','serial-flex'].includes(currentTask);$('log-count').textContent=`${s.steps} recorded actions`;
   $('events').innerHTML=session.history.map(e=>`<li><b>${e.time_s}s</b> · ${escape(e.receipt.message||e.action.type)}</li>`).join('');
   $('evaluation').hidden=!s.sealed;
   if(s.sealed){
@@ -58,8 +59,8 @@ $('mix').onclick=()=>act({type:'mix',well:$('well').value});$('measure').onclick
 $('well').onchange=()=>{selected=$('well').value;render();};
 document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>act({type:b.dataset.action}));
 $('submit').onclick=()=>{
-  if(!['dilution','serial'].includes(currentTask)&&$('estimate').value.trim()===''){feedback('Enter an estimate before submitting.',true);return;}
-  act({type:'submit',...(['dilution','serial'].includes(currentTask)?{}:{concentration:Number($('estimate').value)})});
+  if(!['dilution','serial','serial-flex'].includes(currentTask)&&$('estimate').value.trim()===''){feedback('Enter an estimate before submitting.',true);return;}
+  act({type:'submit',...(['dilution','serial','serial-flex'].includes(currentTask)?{}:{concentration:Number($('estimate').value)})});
 };
 $('new-run').onclick=()=>{if(!session.steps||session.sealed||confirm('Start a new run? The current run will be replaced. Export it first if you want to keep it.'))start();};
 document.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>{if(b.dataset.task!==currentTask){if(!session.steps||session.sealed||confirm('Switch experiment and start a new run?'))start(b.dataset.task);}});
@@ -78,3 +79,5 @@ try {
   }
 }catch{}
 if(!restored)start(currentTask,params.has('seed')?Number(params.get('seed')):17);
+
+window.addEventListener('languagechange',()=>{if(session)render();});

@@ -20,4 +20,16 @@ class BrowserExportChecks(unittest.TestCase):
         self.assertEqual(result['attempt_status'],'unsubmitted');self.assertFalse(result['metadata']['official_skydive'])
         self.assertEqual(raw['metadata']['operator'],'private session tag')
 
+    def test_variable_task_problem_is_public_replay_input_not_private_policy_text(self):
+        problem={'stock_um':108,'route':['A6','A1','B6'],'targets':[{'well':'A6','target_um':36,'minimum_ul':120}]}
+        raw={'schema':'skydive-lab/run-v4','version':'0.4.0-serial-flex.1','task':'serial-flex','seed':700,
+             'problem':problem,'actions':[],'result':None,'operational_plan':'private strategy'}
+        attempt={'attempt_id':'flex-fixture','agent_method':'screen-json','model_requested':'requested-test',
+                 'status':'unsubmitted','guidance':'goal-only'}
+        result=public_record(raw,attempt,'fixture',cohort='flex-fixture',task_revision='browser-serial-flex-v1')
+        self.assertEqual(result['problem'],problem)
+        self.assertNotIn('private strategy',json.dumps(result))
+        result['problem']['stock_um']=1
+        self.assertEqual(problem['stock_um'],108)
+
 if __name__=='__main__':unittest.main()

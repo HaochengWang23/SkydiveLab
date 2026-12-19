@@ -1,4 +1,4 @@
-import {LabSession,replay} from './engine-registry.mjs?rev=20261219h';
+import {LabSession,replay} from './engine-registry.mjs?rev=20261219flex1';
 import {benchSVG,chartSVG} from './bench.mjs?rev=20261219h';
 import {t,getLanguage} from './i18n.mjs?rev=20261219h';
 import {calibrationChartSVG} from './calibration-replay-chart.mjs?rev=20261219h';
@@ -62,7 +62,7 @@ try{
  const file=new URLSearchParams(location.search).get('record')||'browser-20261218T235631-serial-r1-0c8675.json';
  if(!/^browser-[a-zA-Z0-9_-]+\.json$/.test(file))throw Error('Invalid public record filename');
  const response=await fetch('./records/'+file);if(!response.ok)throw Error('Public record unavailable');run=await response.json();
- if(!['skydive-lab/run-v1','skydive-lab/run-v2','skydive-lab/run-v3'].includes(run.schema))throw Error('Unsupported replay record');
+ if(!['skydive-lab/run-v1','skydive-lab/run-v2','skydive-lab/run-v3','skydive-lab/run-v4'].includes(run.schema))throw Error('Unsupported replay record');
  replay(run);
  const s=new LabSession(run.task,run.seed);states=[{state:s.observe(),entry:null}];
  for(const entry of run.actions){s.apply(entry.action);states.push({state:s.observe(),entry});}

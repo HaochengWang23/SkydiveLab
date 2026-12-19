@@ -189,6 +189,7 @@ class CliFunctionRelay:
                 'model_requested':self.model,'internal_model_identity_verified':False,'synthetic_fixture':self.fixture,
                 'max_requests':self.max_requests,'max_input_bytes':self.max_input_bytes,
                 'max_return_chars_after_generation':self.max_return_chars,'max_wall_s':self.max_wall_s,
+                'request_timeout_s':self.timeout,
                 'max_output_tokens':None,'dollar_cap':None,'exact_input_token_cap':None,
                 'generation_output_cap':None,'native_cli_tools':False,'function_execution':'upstream application only',
                 'buffered_streaming':True,'per_http_request_history':'fresh ephemeral CLI conversation; full provided message history',

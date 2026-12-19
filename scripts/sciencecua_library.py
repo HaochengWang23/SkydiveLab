@@ -60,7 +60,7 @@ def citation_ids(value):
     return set()
 
 
-def freeze(construction_file, result_file, export_root, review_file, *, fixture=False):
+def freeze(construction_file, result_file, export_root, review_file, *, fixture=False, construction_transport='direct-model-api'):
     construction_file=Path(construction_file);result_file=Path(result_file)
     export_root=Path(export_root);review_file=Path(review_file)
     manifest_file=export_root/'manifest.json';audit_file=export_root/'audit/skills.json'
@@ -73,10 +73,21 @@ def freeze(construction_file, result_file, export_root, review_file, *, fixture=
     if construction.get('status')!='completed' or result.get('outcome')!='succeeded':
         raise ValueError('Construction must actually succeed, not merely exit with code zero')
     gate=construction.get('transport_budget',{});calls=gate.get('attempts',[])
+    cli_transport='official-cli-structured-text-function-adaptation'
+    if construction_transport not in ('direct-model-api',cli_transport):
+        raise ValueError('Unknown construction transport intake')
+    if construction.get('construction_transport')==cli_transport and construction_transport!=cli_transport:
+        raise ValueError('CLI adaptation requires explicit construction transport intake')
+    if construction_transport==cli_transport:
+        if fixture:raise ValueError('Synthetic CLI libraries cannot be accepted through real intake')
+        from sciencecua_cli_library_gate import validate_cli_ledger
+        budget=validate_cli_ledger(construction)
+    else:
+        budget={k:gate.get(k) for k in ('max_requests','forwarded_attempts','max_input_bytes_per_request','max_output_tokens_per_request')}
     if not fixture and any(c.get('synthetic') for c in calls):
         raise ValueError('Synthetic request ledgers cannot enter evaluation')
     if (not calls or gate.get('forwarded_attempts')!=len(calls) or gate.get('stop_reason') or
-            any(c.get('outcome')!='completed' for c in calls)):
+            any(c.get('outcome')!=('succeeded' if construction_transport==cli_transport else 'completed') for c in calls)):
         raise ValueError('Missing successful construction request ledger')
     if manifest.get('schema_version')!='codex-agent-entries.v1' or audit.get('schema_version')!='v8':
         raise ValueError('Unsupported pinned upstream export schema')
@@ -88,6 +99,9 @@ def freeze(construction_file, result_file, export_root, review_file, *, fixture=
     if (not review.get('reviewed_by') or review.get('source_only') is not True or
             review.get('no_evaluation_feedback') is not True or review.get('approved_for_evaluation') is not True):
         raise ValueError('Source and evaluation-separation review is required')
+    if construction_transport==cli_transport and (review.get('construction_transport')!=cli_transport or
+            review.get('inference_adaptation_reviewed') is not True):
+        raise ValueError('CLI inference adaptation must be explicitly reviewed')
     if not isinstance(construction.get('source_sha256'),str) or not re.fullmatch('[a-f0-9]{64}',construction['source_sha256']):
         raise ValueError('Missing source resource hash')
     if review.get('source_sha256')!=construction['source_sha256']:raise ValueError('Reviewed resource differs')
@@ -130,12 +144,16 @@ def freeze(construction_file, result_file, export_root, review_file, *, fixture=
             'upstream_commit':UPSTREAM_COMMIT,'upstream_run_id':manifest['run_id'],
             'software_name':manifest.get('software_name'),'target_version':manifest.get('target_version'),
             'source_sha256':construction['source_sha256'],'construction_model_requested':construction.get('model'),
-            'construction_budget':{k:gate.get(k) for k in ('max_requests','forwarded_attempts','max_input_bytes_per_request','max_output_tokens_per_request')},
+            'construction_transport':construction_transport,'construction_budget':budget,
             'construction_smoke_with_reduced_candidates':construction.get('construction_smoke_with_reduced_candidates'),
             'execution_guided_evolution':False,'full_method_reproduction':False,
             'review_sha256':digest(review_file),'artifact_bindings':bindings,
             'review_assertion_scope':'Evaluator source/separation review; hashes and flags do not prove semantic correctness or adversarial security.',
             'lookup_settings':copy.deepcopy(LOOKUP_SETTINGS),'entries':output}
+    if construction_transport==cli_transport:
+        bundle.update(construction_implementation_sha256=copy.deepcopy(construction['implementation_sha256']),
+                      construction_cli_binary_sha256=construction['cli_binary_sha256'],
+                      construction_inference_semantics=construction['inference_semantics'])
     bundle['library_sha256']=canonical_digest(bundle)
     return bundle
 
@@ -212,7 +230,8 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('construction','result','export-root','review','output'):parser.add_argument('--'+name,type=Path,required=True)
     parser.add_argument('--fixture',action='store_true',help='Synthetic development export; never eligible for real evaluation')
-    args=parser.parse_args();bundle=freeze(args.construction,args.result,args.export_root,args.review,fixture=args.fixture)
+    parser.add_argument('--construction-transport',choices=['direct-model-api','official-cli-structured-text-function-adaptation'],default='direct-model-api')
+    args=parser.parse_args();bundle=freeze(args.construction,args.result,args.export_root,args.review,fixture=args.fixture,construction_transport=args.construction_transport)
     args.output.parent.mkdir(parents=True,exist_ok=True)
     with args.output.open('x',encoding='utf-8') as file:file.write(json.dumps(bundle,indent=2,ensure_ascii=False)+'\n')
     print(json.dumps({'library_sha256':bundle['library_sha256'],'library_kind':bundle['library_kind'],'entries':len(bundle['entries']),

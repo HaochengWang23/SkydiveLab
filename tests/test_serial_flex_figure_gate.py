@@ -49,6 +49,9 @@ class FlexPlanningFigureChecks(unittest.TestCase):
         self.assertIsNone(data['paired_outcomes'][0]['policy_request_delta_planner_minus_direct'])
         unknown=data['groups'][1];self.assertEqual(unknown['infrastructure'],1);self.assertEqual(unknown['scored'],0)
         self.assertIsNone(unknown['success_rate']);self.assertIsNone(unknown['wilson95'])
+        sensitivity=data['missing_outcome_sensitivity']
+        self.assertEqual(sensitivity['success_fraction_bounds'],[.5,1.0])
+        self.assertFalse(sensitivity['imputed_outcomes']);self.assertEqual(sensitivity['actual_starts'],2)
 
     def test_flags_cannot_replace_exact_coverage_and_no_outputs_on_refusal(self):
         for value in self.data.values():value.update(complete=True,publication_reviewed=True)
@@ -77,6 +80,9 @@ class FlexPlanningFigureChecks(unittest.TestCase):
         self.assertIsNone(pair['submitted_wall_delta_planner_minus_direct_s'])
         self.assertEqual(pair['policy_request_delta_planner_minus_direct'],1)
         self.assertEqual(data['attempts'][0]['unassigned_reserved_requests'],0)
+        # A known unsubmitted failure is scored as failure, not missing.
+        self.assertEqual(data['missing_outcome_sensitivity']['success_fraction_bounds'],[11/12,11/12])
+        self.assertEqual(data['missing_outcome_sensitivity']['unknown_outcomes'],0)
 
 
 if __name__=='__main__':unittest.main()

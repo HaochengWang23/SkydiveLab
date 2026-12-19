@@ -99,10 +99,21 @@ def load(preview=False):
             raise ValueError('Invalid continuation provenance')
         audits.append({'path':'docs/evaluation/'+path.name,'sha256':sha(path),'decision':audit['decision'],
                        'continuation_script_sha256':audit['continuation_script_sha256']})
+    # Post-hoc sensitivity description, not a new primary endpoint or an
+    # imputation. Every unknown binary outcome can be either pass or fail.
+    completed=len(rows);successes=sum(r['outcome'] is True for r in rows)
+    unknowns=sum(r['status']=='infrastructure_error' for r in rows)
+    sensitivity={'analysis':'post-hoc missing-outcome sensitivity; not a confidence interval',
+        'denominator':'all finalized actual starts, including infrastructure unknowns',
+        'actual_starts':completed,'verified_successes':successes,'unknown_outcomes':unknowns,
+        'success_fraction_bounds':[successes/completed,(successes+unknowns)/completed] if completed else None,
+        'imputed_outcomes':False,
+        'scope':'Describes binary task-outcome missingness only, not a population estimate, causal effect, availability correction or ranking.'}
     return {'schema':'skydivetolab.serial-flex-planning-comparison.v1','study':STUDY,
         'master_plan_sha256':sha(master_file),'planned_cells':12,'completed_cells':len(rows),
         'complete':len(rows)==12,'publication_reviewed':not preview,'budget_s':480,'max_requests':100,
         'sources':sources,'continuation_audits':audits,'groups':groups,'paired_outcomes':pairs,'attempts':rows,
+        'missing_outcome_sensitivity':sensitivity,
         'scope':'Exploratory variable-initialization adaptive-serial-v1 comparison; shared planner/worker budget, persistent worker in both conditions. Not ScienceCUA, randomized/held-out evidence or a model ranking.'}
 
 
@@ -189,7 +200,12 @@ CLI & Method & Passed & CI (\%) & Wall s ($n$) & All calls & Plan calls & Infra\
         pair_text=(f'Observed paired total-request differences range from ${min(request_deltas):+d}$ to ${max(request_deltas):+d}$; '
             f'planning takes longer in {sum(v>0 for v in time_deltas)} observed pairs and less time in {sum(v<0 for v in time_deltas)}. ') if request_deltas and time_deltas else ''
         failure_text=''  # Per-attempt infrastructure reasons remain in the complete ledger.
+        bounds=data['missing_outcome_sensitivity']['success_fraction_bounds']
+        sensitivity_text=(f"Among all twelve starts, {counts['FlexPlanningSuccesses']} have verified success. "
+            f'Allowing unknown outcomes to be either pass or fail gives a post-hoc success-fraction range of {100*bounds[0]:.1f}--{100*bounds[1]:.1f}\\%; '
+            'this is not a confidence interval or outcome imputation. ')
         description=(r'\textbf{Results and availability.} All \FlexPlanningTrials{} cells are finalized: \FlexPlanningSuccesses{} of \FlexPlanningScored{} scored attempts pass; '+unknown_text+'. '
+            +sensitivity_text+
             r'The ledger retains every attempt and any audited continuation without whole-trial retries. '
             r'Median paired submitted-time differences (planning minus direct) are '+ '; '.join(descriptions)+'. '
             r'Time differences omit pairs without two observed submission times. '

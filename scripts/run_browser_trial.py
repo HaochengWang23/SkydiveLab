@@ -119,14 +119,18 @@ def main():
     parser.add_argument('--ffmpeg')
     parser.add_argument('--guidance', type=Path)
     parser.add_argument('--memory-chars',type=int,default=0,help='Explicit operational-note method; 0 disables it')
+    parser.add_argument('--planning-interval',type=int,default=0,help='Separate screenshot planner every N dispatched UI actions; 0 disables it')
     parser.add_argument('--validation-only', action='store_true', help='Infrastructure smoke test; never a model evaluation')
     parser.add_argument('--cohort', default='integration-20261219')
     args = parser.parse_args()
     if not 0<=args.memory_chars<=1200:parser.error('--memory-chars must be 0..1200')
     if args.memory_chars and (args.backend!='codex-session' or args.guidance):
         parser.error('Operational-note condition requires codex-session and no static guidance')
+    if not 0<=args.planning_interval<=32:parser.error('--planning-interval must be 0..32')
+    if args.planning_interval and (args.backend!='codex-session' or args.guidance or args.memory_chars):
+        parser.error('Planning condition requires codex-session, no notes and no static guidance')
     method='screen-json-v2'
-    session=None
+    session=None;planner_session=None;planning=None
     if args.backend in ['codex-cli','codex-session']:
         if not args.codex_cli or not args.codex_home:parser.error('Explicit --codex-cli and --codex-home required')
         args.provider='ChatGPT-Codex-CLI'
@@ -139,6 +143,7 @@ def main():
         else:
             method='codex-session-screen-json-v2';provider['protocol']='codex-app-server-image'
             if args.memory_chars:method='codex-session-screen-memory-json-v1'
+            if args.planning_interval:method='codex-session-screen-plan-act-v1'
     else:
         try: provider = load_provider(args.provider)
         except ValueError as error: parser.error(str(error))
@@ -172,6 +177,9 @@ def main():
     if args.memory_chars:
         from screen_memory_policy import memory_instructions,memory_schema,parse_memory_action,with_memory
         instructions+=memory_instructions(args.memory_chars)
+    if args.planning_interval:
+        from screen_planning_policy import PlanningState,PLANNER_INSTRUCTIONS,plan_schema
+        planning=PlanningState(args.planning_interval)
     (out/'prompt.txt').write_text(instructions + '\n\n' + prompt)
     manifest = {'schema': 'skydivetolab.attempt.v1', 'attempt_id': tag, 'task_id': args.task,
                 'repeat': args.repeat, 'scene_seed': args.seed, 'operator': operator,
@@ -195,12 +203,22 @@ def main():
                 'human_interventions': 0, 'screen_only': True, 'status': 'starting',
                 'started_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
                 'record': None, 'outcome': None, 'requests': 0}
+    if planning:
+        manifest.update(planning_interval=args.planning_interval,planner_requests=0,planner_updates=0,
+                        worker_requests=0,dispatched_ui_actions=0,
+                        conversation_history='Two separate persistent ephemeral conversations per trial: screenshot planner and action worker',
+                        policy_backend_sha256=hashlib.sha256((ROOT/'scripts/eval_codex_session.py').read_bytes()).hexdigest(),
+                        planning_adapter_sha256=hashlib.sha256((ROOT/'scripts/screen_planning_policy.py').read_bytes()).hexdigest())
+        (out/'planner-instructions.txt').write_text(PLANNER_INSTRUCTIONS+'\n')
     def save(): (out/'attempt.json').write_text(json.dumps(manifest, indent=2)+'\n')
     save()
     if args.backend!='api':provider['trace_root']=str(out/'policy-calls')
     if args.backend=='codex-session':
         from eval_codex_session import CodexScreenSession
         session=CodexScreenSession(provider,args.model,response_schema=memory_schema() if args.memory_chars else None);inference=session.infer
+        if planning:
+            planner_provider={**provider,'trace_root':str(out/'planner-calls')}
+            planner_session=CodexScreenSession(planner_provider,args.model,response_schema=plan_schema(),role='planner')
     env = os.environ.copy()
     env.update(DISPLAY=f':{args.display}', XAUTHORITY=str(out/'Xauthority'))
     xenv = env.copy()
@@ -217,7 +235,7 @@ def main():
     configuration={'task':args.task,'seed':args.seed,'run_id':tag,'port':args.port,
                    'output_dir':str(receiver.resolve()),'metadata':{
                        'operator':operator,'trial_kind':'development' if args.validation_only else 'agent_trial',
-                       'assistance':'Visible objective and controls; no procedural notes'+('; built-in OLS fit with intercept and inverse prediction' if args.task=='calibration' else '')+('; model-authored operational note, at most '+str(args.memory_chars)+' characters' if args.memory_chars else '')+('; static notes' if args.guidance else ''),
+                       'assistance':'Visible objective and controls; no procedural notes'+('; built-in OLS fit with intercept and inverse prediction' if args.task=='calibration' else '')+('; model-authored operational note, at most '+str(args.memory_chars)+' characters' if args.memory_chars else '')+('; separate screenshot planner; all planner calls share trial budget' if planning else '')+('; static notes' if args.guidance else ''),
                        'cohort':args.cohort,'model_id':args.model,'agent_method':method}}
     (out/'receiver-config.json').write_text(json.dumps(configuration,indent=2)+'\n')
     def launch(command, log, custom_env=env):
@@ -275,17 +293,38 @@ def main():
             image = 'data:image/png;base64,' + base64.b64encode(shot.read_bytes()).decode()
             current = prompt + '\nRecent action history:\n' + json.dumps(history[-16:])
             if args.memory_chars:current=with_memory(current,memory)
+            is_planner=planning is not None and planning.due()
             request_start = time.monotonic()
             manifest['requests'] += 1; save()
             remaining = args.budget - (time.monotonic() - agent_start)
             if remaining<=0:manifest['stop_reason']='wall_budget';break
-            response = inference(provider,args.model,instructions,current,image,args.max_output_tokens,min(40,max(1,remaining)))
+            if is_planner:
+                planning.reserve();manifest['planner_requests']=planning.requests;save()
+                response=planner_session.infer(planner_provider,args.model,PLANNER_INSTRUCTIONS,
+                    planning.planner_prompt(current),image,args.max_output_tokens,min(40,max(1,remaining)))
+            else:
+                if planning:
+                    current=planning.worker_prompt(current)
+                    manifest['worker_requests']+=1;save()
+                response = inference(provider,args.model,instructions,current,image,args.max_output_tokens,min(40,max(1,remaining)))
             trace = {'turn':turn,'elapsed_s':round(time.monotonic()-agent_start,3),
                      'request_wall_s':round(time.monotonic()-request_start,3), **response}
+            if planning:trace['policy_role']='planner' if is_planner else 'worker'
+            if is_planner:
+                try:trace['operational_plan_chars']=planning.accept(response['text'])
+                except (ValueError,json.JSONDecodeError) as error:
+                    trace['planning_error']=type(error).__name__
+                manifest['planner_updates']=planning.updates;save()
+                with (out/'trace.jsonl').open('a') as handle:handle.write(json.dumps(trace)+'\n')
+                # One attempt per checkpoint. An invalid plan retains the previous
+                # valid plan; it never becomes an input action or triggers a retry.
+                continue
             try:
                 if args.memory_chars:action,next_memory=parse_memory_action(response['text'],args.memory_chars)
                 else:action=parse_action(response['text'])
                 execute(action, args.xdotool, xenv)
+                if planning:
+                    planning.action_dispatched();manifest['dispatched_ui_actions']=planning.ui_actions;save()
                 if args.memory_chars:
                     memory=next_memory
                     trace['operational_note_chars']=len(memory)
@@ -306,6 +345,9 @@ def main():
         if record:
             record['metadata'].update(model_id=args.model, provider=args.provider, agent_method=method,cohort=args.cohort)
             record['evaluation_notes'] = {k:manifest[k] for k in ['attempt_id','budget_s','guidance','human_interventions','screen_only']}
+            if planning:
+                record['evaluation_notes'].update({k:manifest[k] for k in ('planning_interval','planner_requests','planner_updates',
+                    'worker_requests','dispatched_ui_actions','planning_adapter_sha256','policy_backend_sha256')})
             calls=[]
             for line in (out/'trace.jsonl').read_text().splitlines():
                 entry=json.loads(line);usage=entry.get('usage',{})
@@ -330,6 +372,7 @@ def main():
         raise
     finally:
         if session is not None:session.close()
+        if planner_session is not None:planner_session.close()
         if 'agent_start' in locals():manifest['agent_wall_s']=round(time.monotonic()-agent_start,3)
         for process in reversed(processes): stop(process)
         for handle in files: handle.close()

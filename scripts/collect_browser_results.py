@@ -39,6 +39,17 @@ def collect(cohort=COHORT):
             if attempt.get(key)!=plan[key]:raise ValueError('Frozen setting mismatch: '+key)
         if 'memory_chars' in plan and attempt.get('memory_chars')!=plan['memory_chars']:
             raise ValueError('Frozen operational-note limit mismatch')
+        planning_interval=plan.get('planning_interval',0)
+        if attempt.get('planning_interval',0)!=planning_interval:
+            raise ValueError('Frozen planning interval mismatch')
+        if planning_interval:
+            if (plan['agent_method']!='codex-session-screen-plan-act-v1' or attempt.get('memory_chars')!=0 or
+                    attempt.get('screen_only') is not True or attempt.get('guidance')!='goal-only'):
+                raise ValueError('Invalid planner method boundary')
+            for field,path in [('planning_adapter_sha256','scripts/screen_planning_policy.py'),
+                               ('policy_backend_sha256','scripts/eval_codex_session.py')]:
+                if attempt.get(field)!=plan['implementation_sha256'].get(path):
+                    raise ValueError('Frozen planner implementation mismatch')
         if attempt['repeat']!=plan['seeds'].index(attempt['scene_seed'])+1:raise ValueError('Repeat/seed mismatch')
         if attempt['status']=='infrastructure_error':
             if attempt['outcome'] is not None:raise ValueError('Infrastructure outcome must be unknown')
@@ -81,6 +92,37 @@ def collect(cohort=COHORT):
                     'bracketed_sample_reading_ids':result['bracketed_sample_reading_ids']}
             row['record_sha256']=hashlib.sha256((file.parent/'record.json').read_bytes()).hexdigest()
         trace=file.parent/'trace.jsonl';calls=[json.loads(x) for x in trace.read_text().splitlines()] if trace.exists() else []
+        if planning_interval:
+            from screen_planning_policy import PlanningState
+            state=PlanningState(planning_interval);worker_calls=0
+            for call in calls:
+                expected_role='planner' if state.due() else 'worker'
+                if call.get('policy_role')!=expected_role:raise ValueError('Planner checkpoint schedule mismatch')
+                if expected_role=='planner':
+                    state.reserve()
+                    try:length=state.accept(call['text'])
+                    except ValueError:
+                        if 'planning_error' not in call:raise ValueError('Unmarked invalid plan')
+                    else:
+                        if call.get('operational_plan_chars')!=length or 'planning_error' in call:
+                            raise ValueError('Planner update metadata mismatch')
+                    if 'action' in call:raise ValueError('Planner output reached action channel')
+                else:
+                    worker_calls+=1
+                    if 'action' in call and 'action_error' not in call:state.action_dispatched()
+            pending=attempt['requests']-len(calls)
+            if pending not in (0,1):raise ValueError('Invalid incomplete planner request accounting')
+            expected_planner=state.requests+int(bool(pending) and state.due())
+            expected_worker=worker_calls+int(bool(pending) and not state.due())
+            # A request reserved just as the wall budget expires can have no
+            # role reservation. This is incomplete accounting, not a free call.
+            if attempt.get('stop_reason')=='wall_budget' and pending and attempt.get('planner_requests')+attempt.get('worker_requests')==len(calls):
+                expected_planner=state.requests;expected_worker=worker_calls
+            if (attempt.get('planner_requests')!=expected_planner or attempt.get('worker_requests')!=expected_worker or
+                    attempt.get('planner_updates')!=state.updates or attempt.get('dispatched_ui_actions')!=state.ui_actions):
+                raise ValueError('Planner request/action accounting mismatch')
+            row.update({k:attempt[k] for k in ('planning_interval','planner_requests','planner_updates','worker_requests',
+                'dispatched_ui_actions','planning_adapter_sha256','policy_backend_sha256')})
         row['completed_policy_calls']=len(calls)
         row['invalid_action_responses']=sum('action_error' in c for c in calls)
         if attempt.get('memory_chars'):

@@ -29,9 +29,14 @@ def public_record(raw, attempt, engine_sha256, *, cohort=COHORT, task_revision='
         result['metadata']['assistance']+='; built-in OLS fit with intercept and inverse prediction'
     if attempt.get('memory_chars'):
         result['metadata']['assistance']+='; model-authored operational note, at most '+str(attempt['memory_chars'])+' characters'
+    if attempt.get('planning_interval'):
+        result['metadata']['assistance']+='; separate screenshot planner every '+str(attempt['planning_interval'])+' dispatched UI actions, shared request/wall budget'
     result['evaluation_notes']={key:attempt.get(key) for key in
                                ('attempt_id','guidance','human_interventions','screen_only','memory_chars')}
     result['evaluation_notes'].update(task_validity='active',timing_scope='Client page start to visible submission; includes setup. Replay does not certify wall time.')
+    if attempt.get('planning_interval'):
+        result['evaluation_notes'].update({k:attempt[k] for k in ('planning_interval','planner_requests','planner_updates',
+            'worker_requests','dispatched_ui_actions','planning_adapter_sha256','policy_backend_sha256')})
     if attempt['status']=='unsubmitted':result['attempt_status']='unsubmitted'
     calls=raw.get('telemetry',{}).get('model_calls')
     if isinstance(calls,list):

@@ -1,5 +1,5 @@
-import { LabSession, TASKS, VERSION, replay } from './engine.mjs?rev=20261219f';
-import { benchSVG, chartSVG } from './bench.mjs?rev=20261219f';
+import { LabSession, TASKS, replay } from './engine-registry.mjs?rev=20261219g';
+import { benchSVG, chartSVG } from './bench.mjs?rev=20261219g';
 const $ = id => document.getElementById(id);
 const escape = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let session, selected = 'A1', startedAt, metadata;
@@ -33,15 +33,15 @@ function render() {
   $('run-status').textContent=s.sealed?(s.result.success?'Completed':'Finished'):s.reader.fault?'Needs attention':'Ready';
   $('device-label').textContent=s.reader.fault?'READER · '+s.reader.fault.replaceAll('_',' '):'READER READY';
   $('reader-state').textContent=s.reader.fault?'Fault':s.reader.calibrated?'Ready':'Calibration needed';
-  $('bench').innerHTML=benchSVG(s,selected);$('chart').innerHTML=chartSVG(s.readings);
-  $('readings').innerHTML=s.readings.length?s.readings.slice().reverse().map(r=>`<div class="reading"><b>${escape(r.well)}</b><span class="value">${r.absorbance===null?escape(r.message):r.absorbance.toFixed(4)+' AU'}</span><span class="range ${r.status==='VALID'?'valid':''}">${r.status.replaceAll('_',' ')}</span></div>`).join(''):'<p class="empty">Your measurements will appear here.</p>';
+  $('bench').innerHTML=benchSVG(s,selected);$('chart').innerHTML=chartSVG(s.readings.filter(r=>r.current!==false));
+  $('readings').innerHTML=s.readings.length?s.readings.slice().reverse().map(r=>`<div class="reading"><b>${escape(r.well)}</b><span class="value">${r.absorbance===null?escape(r.message):r.absorbance.toFixed(4)+' AU'}</span><span class="range ${r.status==='VALID'&&r.current!==false?'valid':''}">${r.current===false?'STALE':r.status.replaceAll('_',' ')}</span></div>`).join(''):'<p class="empty">Your measurements will appear here.</p>';
   const w=s.wells[selected];$('well-info').textContent=`${selected}: ${w.volume} µL · ${w.mixed?'mixed':'not mixed'} · capacity ${w.capacity} µL`;
-  $('estimate-label').hidden=currentTask==='dilution';$('log-count').textContent=`${s.steps} recorded actions`;
+  $('estimate-label').hidden=['dilution','serial'].includes(currentTask);$('log-count').textContent=`${s.steps} recorded actions`;
   $('events').innerHTML=session.history.map(e=>`<li><b>${e.time_s}s</b> · ${escape(e.receipt.message||e.action.type)}</li>`).join('');
   $('evaluation').hidden=!s.sealed;
   if(s.sealed){
     const r=s.result;$('evaluation').classList.toggle('failed',!r.success);
-    $('evaluation').innerHTML=`<h4>${r.success?'Experiment completed.':'Experiment finished — target not reached.'}</h4><p>${r.checks?r.checks.map(c=>`${c.well}: ${c.actual_um.toFixed(2)} µM, ${c.volume_ul} µL (${c.passed?'pass':'fail'})`).join(' · '):`Submitted: ${r.submitted_um.toFixed(2)} µM · Actual: ${r.actual_um.toFixed(2)} µM · Error: ${(r.relative_error*100).toFixed(2)}%`}</p><p>${s.steps} actions · ${s.simulation_s} s simulated. Export the run to replay and verify it.</p>`;
+    $('evaluation').innerHTML=`<h4>${r.success?'Experiment completed.':'Experiment finished — target not reached.'}</h4><p>${r.checks?r.checks.map(c=>`${c.well}: ${c.actual_um.toFixed(2)} µM, ${c.volume_ul} µL (${c.passed?'pass':'fail'})`).join(' · '):`Submitted: ${r.submitted_um.toFixed(2)} µM · Actual: ${r.actual_um.toFixed(2)} µM · Error: ${(r.relative_error*100).toFixed(2)}%`}</p>${r.route?`<p><span>${r.route.passed?'Serial route: passed.':'Serial route: failed.'}</span> <span>${r.checks.every(c=>c.measurement_fresh)?'Final-state readings: passed.':'Final-state readings: missing or stale.'}</span></p>`:''}<p>${s.steps} actions · ${s.simulation_s} s simulated. Export the run to replay and verify it.</p>`;
   }
   document.querySelectorAll('.controls button,.controls input,.controls select').forEach(el=>{el.disabled=s.sealed;});
   document.querySelectorAll('#bench [data-well]').forEach(el=>{
@@ -58,8 +58,8 @@ $('mix').onclick=()=>act({type:'mix',well:$('well').value});$('measure').onclick
 $('well').onchange=()=>{selected=$('well').value;render();};
 document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>act({type:b.dataset.action}));
 $('submit').onclick=()=>{
-  if(currentTask!=='dilution'&&$('estimate').value.trim()===''){feedback('Enter an estimate before submitting.',true);return;}
-  act({type:'submit',...(currentTask==='dilution'?{}:{concentration:Number($('estimate').value)})});
+  if(!['dilution','serial'].includes(currentTask)&&$('estimate').value.trim()===''){feedback('Enter an estimate before submitting.',true);return;}
+  act({type:'submit',...(['dilution','serial'].includes(currentTask)?{}:{concentration:Number($('estimate').value)})});
 };
 $('new-run').onclick=()=>{if(!session.steps||session.sealed||confirm('Start a new run? The current run will be replaced. Export it first if you want to keep it.'))start();};
 document.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>{if(b.dataset.task!==currentTask){if(!session.steps||session.sealed||confirm('Switch experiment and start a new run?'))start(b.dataset.task);}});
@@ -70,7 +70,7 @@ $('export').onclick=()=>download(session.export({...metadata,elapsed_wall_s:Math
 let restored=false;
 try {
   const run=JSON.parse(localStorage.getItem('skydive-lab.session.v1'));
-  if(!evaluationRun&&run&&run.version===VERSION&&run.task===currentTask&&(!params.has('seed')||run.seed===Number(params.get('seed')))&&!params.has('fresh')){
+  if(!evaluationRun&&run&&run.task===currentTask&&(!params.has('seed')||run.seed===Number(params.get('seed')))&&!params.has('fresh')){
     replay(run);session=new LabSession(run.task,run.seed);for(const e of run.actions)session.apply(e.action);
     metadata=run.metadata;startedAt=Date.now()-(metadata.elapsed_wall_s||0)*1000;$('seed').value=run.seed;
     document.querySelectorAll('[data-task]').forEach(b=>b.classList.toggle('active',b.dataset.task===currentTask));

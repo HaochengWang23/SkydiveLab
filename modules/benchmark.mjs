@@ -1,4 +1,4 @@
-import {summarizeRun,groupRuns} from './metrics.mjs?rev=20261219f';
+import {summarizeRun,groupRuns} from './metrics.mjs?rev=20261219g';
 const $=id=>document.getElementById(id), records=new Map();
 let kind='agent_trial',catalog;
 const fmt=(v,suffix='')=>v===null?'—':`${Number(v.toFixed(2))}${suffix}`;
@@ -18,12 +18,12 @@ function render(){
   for(const row of rows){
     const tr=document.createElement('tr'),name=document.createElement('td');
     name.title=row.assistance;name.append(element('strong',catalog.tasks.find(t=>t.id===row.task_id)?.name||row.task_id),element('small',row.operator),element('small',row.assistance.length>65?row.assistance.slice(0,62)+'…':row.assistance));tr.append(name);
-    for(const text of [`${row.successes} / ${row.attempts} · ${Math.round(row.success_rate*100)}%`,`${Math.round(row.check_fraction*100)}%`,fmt(row.median_wall_s,' s'),`${fmt(row.median_clicks)} / ${fmt(row.median_keydowns)}`,fmt(row.median_robot_commands),fmt(row.median_sim_s,' s'),fmt(row.median_model_calls)])tr.append(element('td',text));
+    for(const text of [`${row.successes} / ${row.attempts} · ${Math.round(row.success_rate*100)}%`,row.check_fraction===null?'—':`${Math.round(row.check_fraction*100)}%`,fmt(row.median_wall_s,' s'),`${fmt(row.median_clicks)} / ${fmt(row.median_keydowns)}`,fmt(row.median_robot_commands),fmt(row.median_sim_s,' s'),fmt(row.median_model_calls)])tr.append(element('td',text));
     $('benchmark-rows').append(tr);
   }
   for(const entry of entries){
     const r=entry.summary,box=element('article','','benchmark-record');
-    box.append(element('span',r.task_validity==='invalid_task_definition'?'AUDIT ONLY · INVALID TASK':r.success?'CHECKS PASSED':'INCOMPLETE',r.success?'record-pass':'record-fail'),element('h3',catalog.tasks.find(t=>t.id===r.task_id)?.name||r.task_id),element('p',`${r.passed}/${r.required} checks · ${fmt(r.wall_s,' s')} · ${r.implementation==='independent-browser-experiment'?`${r.simulator_actions} lab actions · ${fmt(r.sim_s,' s')} simulated`:typeof r.robot_commands==='number'?`${r.robot_commands} robot commands · ${fmt(r.sim_s,' s')} simulated`:`${fmt(r.clicks)} clicks · ${fmt(r.keydowns)} keydowns`}`),element('small',r.operator));
+    box.append(element('span',r.task_validity==='invalid_task_definition'?'AUDIT ONLY · INVALID TASK':r.success?'CHECKS PASSED':'INCOMPLETE',r.success?'record-pass':'record-fail'),element('h3',catalog.tasks.find(t=>t.id===r.task_id)?.name||r.task_id),element('p',`${r.passed===null?'No submitted check result':`${r.passed}/${r.required} checks`} · ${fmt(r.wall_s,' s')} · ${r.implementation==='independent-browser-experiment'?`${r.simulator_actions} lab actions · ${fmt(r.sim_s,' s')} simulated`:typeof r.robot_commands==='number'?`${r.robot_commands} robot commands · ${fmt(r.sim_s,' s')} simulated`:`${fmt(r.clicks)} clicks · ${fmt(r.keydowns)} keydowns`}`),element('small',r.operator));
     const link=element('a','Download run JSON','text-link');link.href=entry.url;link.download=`${r.task_id}-${r.run_id}.json`;box.append(link);$('benchmark-records').append(box);
   }
   for(const b of document.querySelectorAll('[data-kind]')){b.classList.toggle('active',b.dataset.kind===kind);b.setAttribute('aria-pressed',String(b.dataset.kind===kind));}
@@ -44,7 +44,7 @@ $('export-summary').onclick=()=>{
   const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));const a=element('a','');a.href=url;a.download='skydivetolab-task-summary.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 try{
-  catalog=await (await fetch('./instruments.json')).json();const robots=await (await fetch('./robots.json')).json();catalog.tasks.push(...robots.tasks,{id:'browser-quantify',name:'Unknown sample concentration'},{id:'browser-dilution',name:'Dilution targets'},{id:'browser-recovery',name:'Instrument recovery'},{id:'autobio-screw_loosen',name:'Dual-arm cap removal'},{id:'autobio-tube_transfer',name:'Tube rack transfer'},{id:'autobio-pipette',name:'Dual-arm pipetting'},{id:'autobio-thermal_cycler_close',name:'Thermal cycler lid closure'});
+  catalog=await (await fetch('./instruments.json')).json();const robots=await (await fetch('./robots.json')).json();catalog.tasks.push(...robots.tasks,{id:'browser-quantify',name:'Unknown sample concentration'},{id:'browser-dilution',name:'Dilution targets'},{id:'browser-recovery',name:'Instrument recovery'},{id:'browser-serial',name:'Serial dilution v2'},{id:'autobio-screw_loosen',name:'Dual-arm cap removal'},{id:'autobio-tube_transfer',name:'Tube rack transfer'},{id:'autobio-pipette',name:'Dual-arm pipetting'},{id:'autobio-thermal_cycler_close',name:'Thermal cycler lid closure'});
   const manifest=await (await fetch('./records/index.json')).json();
   const settled=await Promise.allSettled(manifest.records.map(async url=>{const response=await fetch(url);if(!response.ok)throw new Error(url);const r=await response.json(),summary=summarizeRun(r);records.set(summary.run_id,{summary,url});}));
   const errors=settled.filter(r=>r.status==='rejected');$('benchmark-status').textContent=errors.length?`${errors.length} records could not be loaded.`:'Published records loaded. Import an export to inspect your own run.';render();

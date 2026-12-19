@@ -113,6 +113,11 @@
     "./records/browser-20261218T222512-dilution-r3-92ee42.json",
     "./records/browser-20261218T222946-dilution-r3-919d54.json",
     "./records/browser-20261218T223442-recovery-r3-d0b4e0.json",
-    "./records/browser-20261218T223740-recovery-r3-115e58.json"
+    "./records/browser-20261218T223740-recovery-r3-115e58.json",
+    "./records/browser-20261218T235631-serial-r1-0c8675.json",
+    "./records/browser-20261218T235944-serial-r1-bc90fa.json",
+    "./records/browser-20261219T000319-serial-r2-f30e59.json",
+    "./records/browser-20261219T000645-serial-r2-0d51c1.json",
+    "./records/browser-20261219T000959-serial-r3-2915e4.json"
   ]
 }

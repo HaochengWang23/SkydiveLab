@@ -137,3 +137,5 @@ Responses / 兼容 Chat 测评程序也已实现并联调；API 模型与 Scienc
 12 轮预设尝试交叉请求 Sol／Terra、均保留会话历史的普通／显式备忘方法和种子 501–503。12 轮均提交并通过，没有基础设施故障或整轮重跑；四组各为 3/3（Wilson 95% 区间 43.9–100%）。提交浓度相对仿真真值的最大误差 0.774%。两种方法均使用界面自带 OLS 拟合和逆预测，备忘条件增加不超过 1,200 字符的模型自写操作备忘，不是 ScienceCUA。每个模型请求标识只有三组配对，不能据此排名。[完整结果](dist/research/calibration-memory-comparison.json)、[冻结协议](docs/evaluation/CALIBRATION_MEMORY_COMPARISON.md)、[任务规则](docs/evaluation/CALIBRATION_TASK.md)。
 
 新增首个预设 Sol 普通方法实测的公开 JSON 交互回放，省略策略等待，明确不是原始录屏。新增原始录像保持私有。现有 19 项任务、131 条公开索引记录（包括开发检查）；CLI 累计 68 次实际尝试，其中 61 次可计分、7 次基础设施结果未知，与 55 次 Skydive 服务尝试分开。旧任务的规则与结果不变。
+
+v0.1.9 后续分析：[六组配对用时与请求差值](dist/research/calibration-paired-description.json)、[事后分析范围说明](docs/evaluation/CALIBRATION_PAIRED_DESCRIPTION.md)已补充。备忘条件四组更慢、两组更快，十二次尝试均通过；这是确定顺序下已知任务的描述，不能据此判断因果效果或排名。原 v0.1.9 压缩包保持不变。

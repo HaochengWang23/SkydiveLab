@@ -3,7 +3,7 @@ import {getLanguage} from './i18n.mjs?rev=20261219h';
 const root=document.getElementById('calibration-panel');
 const make=(tag,text,className)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e;};
 const models=['gpt-5.6-sol','gpt-5.6-terra'],conditions=['direct','memory'];
-let data;
+let data,paired;
 function render(){
  if(!root||!data)return;
  const zh=getLanguage()==='zh',pick=(en,cn)=>zh?cn:en;
@@ -48,7 +48,19 @@ function render(){
   ['https://github.com/HaochengWang23/SkydivetoLab/blob/311cef3c30feb72157774a37211efb6658ee3686/docs/evaluation/CALIBRATION_MEMORY_COMPARISON.md','Frozen method protocol','冻结的方法协议',false]]){
   const link=make('a',pick(en,cn),'text-link');link.href=href;if(download)link.download='';links.append(link);
  }
- panel.append(links);root.replaceChildren(panel);
+ panel.append(links);
+ if(paired){
+  const details=make('details'),summary=make('summary',pick('Inspect per-seed time and request differences · post-hoc','查看逐种子的用时与请求差值 · 事后描述分析'));
+  details.append(summary,make('p',pick('The note condition is slower in four pairs and faster in two; all twelve attempts pass. Differences below are note minus direct. Deterministic order and three pairs per requested model do not identify a causal effect.','备忘条件在四组配对中更慢、两组中更快；十二次尝试均通过。下列差值为备忘减普通方法。确定的执行顺序和每个模型仅三组配对，不能识别因果效果。'),'field-note'));
+  const image=make('img');image.src='./media/calibration-paired-differences.png';image.className='model-comparison-chart';image.alt=pick('All six note-minus-direct differences in submitted time and policy requests','全部六组配对中，备忘减普通方法的提交用时与策略请求差值');details.append(image);
+  const box=make('div',undefined,'benchmark-table-wrap'),table=make('table',undefined,'benchmark-table model-table'),head=make('thead'),row=make('tr');
+  for(const label of [pick('Requested model / seed','模型请求标识 / 种子'),pick('Direct time','普通方法用时'),pick('Note time','备忘用时'),pick('Time difference','用时差值'),pick('Request difference','请求差值')])row.append(make('th',label));
+  head.append(row);table.append(head);const body=make('tbody'),signed=(x,d=0)=>x===null?'—':`${x>=0?'+':''}${x.toFixed(d)}`;
+  for(const p of paired.pairs){const row=make('tr');for(const value of [p.model_requested+' / '+p.scene_seed,p.direct_submitted_wall_s===null?'—':p.direct_submitted_wall_s.toFixed(2)+' s',p.note_submitted_wall_s===null?'—':p.note_submitted_wall_s.toFixed(2)+' s',signed(p.note_minus_direct_wall_s,2)+' s',signed(p.note_minus_direct_policy_requests)])row.append(make('td',value));body.append(row);}
+  table.append(body);box.append(table);details.append(box);
+  const link=make('a',pick('Download every paired difference and provenance','下载全部配对差值与来源'),'text-link');link.href='./research/calibration-paired-description.json';link.download='';details.append(link);panel.append(details);
+ }
+ root.replaceChildren(panel);
 }
 if(root){
  try{
@@ -58,6 +70,12 @@ if(root){
    const groups=data.groups.filter(g=>g.model_requested===model&&g.condition===condition);
    if(groups.length!==1||groups[0].actual_attempts!==3)throw Error();
   }
+  try{
+   const response=await fetch('./research/calibration-paired-description.json');if(!response.ok)throw Error();const candidate=await response.json();
+   if(candidate.schema!=='skydivetolab.calibration-paired-description.v1'||candidate.study!==data.study||candidate.master_plan_sha256!==data.master_plan_sha256||candidate.pairs.length!==6)throw Error();
+   const keys=new Set(candidate.pairs.map(p=>p.model_requested+'/'+p.scene_seed));
+   if(keys.size!==6||models.some(m=>[501,502,503].some(s=>!keys.has(m+'/'+s))))throw Error();paired=candidate;
+  }catch{paired=null;}
   render();
  }catch{data=null;root.replaceChildren(make('p',getLanguage()==='zh'?'完整审阅的校准方法对照结果尚未发布。':'The complete, reviewed calibration comparison is not published yet.','field-note'));}
  window.addEventListener('languagechange',render);

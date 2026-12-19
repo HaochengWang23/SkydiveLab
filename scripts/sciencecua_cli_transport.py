@@ -193,6 +193,7 @@ class CliFunctionRelay:
                 'generation_output_cap':None,'native_cli_tools':False,'function_execution':'upstream application only',
                 'buffered_streaming':True,'per_http_request_history':'fresh ephemeral CLI conversation; full provided message history',
                 'unsupported_sampling_controls':'temperature/top_p/token caps not enforced; requested values recorded',
+                'request_count_scope':'Forwarded construction HTTP requests / CLI turns; hidden internal CLI transport retries are not enumerated',
                 'stop_reason':self.blocked,'forwarded_attempts':len(self.rows),'attempts':copy.deepcopy(self.rows)}
 
     def invoke(self, payload):

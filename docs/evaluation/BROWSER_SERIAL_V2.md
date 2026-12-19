@@ -29,3 +29,9 @@ These controls call the engine directly: zero model calls, zero browser-policy t
 Future model comparisons use a **new frozen cohort**, not the existing 18-cell v1 cohort. Match requested model, visible objective, UI, wall/request limits and seeds across conditions. Preserve every attempt, including infrastructure failures and unsubmitted runs. Construction or development controls never enter the agent denominator. The task was developed and inspected here, so results are exploratory and cannot be described as unseen generalization.
 
 Seeds vary only the simulated optical noise for this task; they do not vary the target concentrations or route. This is a simple symbolic liquid model without contamination, pipette error, liquid-level effects or independently calibrated measurement uncertainty. Passing certifies the declared simulator checks, not the validity of a physical assay. The registered engine components and their hashes must be preserved with each cohort; no implementation changes are allowed within a frozen batch.
+
+## Completed six-cell snapshot
+
+The evaluated interface is pinned at source commit `01fd44076154a75eadd49581a2236501a5f09c37`; its 16 protocol hashes were verified before export. Sol completes 2/3 scored attempts; Terra completes 2/2 scored attempts plus one unknown request-timeout outcome. All four submissions satisfy endpoint, route and freshness checks (12 target wells). Sol/403 returns `done` on its first policy call with zero lab actions; a Translate popup is visible in that input, without evidence of a causal role. Terra/403 times out on request 28 before the trial wall limit; its outcome is not scored. No cell was retried.
+
+The public state-replay viewer uses only sanitized run JSON. It omits policy waiting and mouse motion and is not an original screen recording. Original recordings remain private pending separate publication privacy review.

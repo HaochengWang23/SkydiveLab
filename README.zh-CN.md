@@ -5,7 +5,7 @@
   <p>科学场景机器人任务、仪器操作与屏幕代理实测平台。</p>
   <p><a href="README.md">English</a> · <strong>简体中文</strong></p>
   <p><a href="https://haochengwang23.github.io/SkydivetoLab/">项目网站</a> · <a href="https://haochengwang23.github.io/SkydivetoLab/demos.html">演示</a> · <a href="docs/AGENT_QUICKSTART.md">运行代理</a> · <a href="docs/SETUP.md">安装说明</a></p>
-  <p><sub>v0.1.7 · 开放科学任务平台</sub></p>
+  <p><sub>v0.1.8 · 开放科学任务平台</sub></p>
 </div>
 
 [![Skydive 双臂移液：夹持试管、吸液与撤离](dist/media/dual-arm-pipetting-preview.jpg)](dist/media/dual-arm-pipetting-preview.mp4)
@@ -126,3 +126,7 @@ Responses / 兼容 Chat 测评程序也已实现并联调；API 模型与 Scienc
 ### 串行稀释任务（v2）
 
 新增独立任务要求按 S1→A1→A2→A3 转移，并测量各孔最终状态。原稀释目标任务与已有成绩保留，参见[任务规则与开发对照](docs/evaluation/BROWSER_SERIAL_V2.md)。新版模型对照使用单独冻结的批次，开发对照不计入代理成绩。
+
+## 连续稀释 v2 结果（v0.1.8）
+
+六轮预设尝试：请求 Sol 完成 2/3 次有效评分尝试；Terra 完成 2/2，另有一轮请求超时、结果未知。四次提交均满足路径与最终状态读数要求。首次直接返回 `done`、没有实验操作的失败被保留，未重跑。[完整记录](dist/research/browser-serial-cli-20261219-v2.json)、[结果审计](dist/research/browser-serial-outcome-audit.json)和[公开 JSON 状态回放](https://haochengwang23.github.io/SkydivetoLab/replay.html)分别说明结果与时间含义。新增原始录屏留在本地，等待单独完成公开前隐私检查。

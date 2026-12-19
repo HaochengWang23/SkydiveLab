@@ -5,7 +5,7 @@
   <p>Scientific robot tasks, instrument workflows and recorded screen-agent trials.</p>
   <p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
   <p><a href="https://haochengwang23.github.io/SkydivetoLab/">Website</a> · <a href="https://haochengwang23.github.io/SkydivetoLab/demos.html">Demos</a> · <a href="docs/AGENT_QUICKSTART.md">Run an agent</a> · <a href="docs/SETUP.md">Setup guide</a></p>
-  <p><sub>v0.1.7 · Open scientific task platform</sub></p>
+  <p><sub>v0.1.8 · Open scientific task platform</sub></p>
 </div>
 
 [![Skydive dual-arm pipetting: hold the tube, aspirate and withdraw](dist/media/dual-arm-pipetting-preview.jpg)](dist/media/dual-arm-pipetting-preview.mp4)
@@ -126,3 +126,7 @@ The first prespecified Sol concentration run has a full 61.1 s original recordin
 ### Serial procedure task (v2)
 
 A separate browser task now requires the S1→A1→A2→A3 transfer chain and valid readings of the final well states. The original dilution-target task and recorded outcomes are retained. See [task rules and development controls](docs/evaluation/BROWSER_SERIAL_V2.md). New model comparisons require a separate frozen cohort; development controls are not agent results.
+
+## Serial-v2 results (v0.1.8)
+
+Six prespecified attempts: requested Sol 2/3 scored completions; Terra 2/2 plus one unknown request-timeout outcome. All four submissions meet route and final-state reading requirements. The first-response `done`/no-action failure is retained without retry. [Full attempt ledger](dist/research/browser-serial-cli-20261219-v2.json), [outcome audit](dist/research/browser-serial-outcome-audit.json), and [public-JSON state replay](https://haochengwang23.github.io/SkydivetoLab/replay.html) keep outcomes and timing scopes explicit. New original recordings remain local pending publication privacy review.

@@ -12,7 +12,7 @@ export function summarizeRun(record) {
     const latencies=calls?.filter(c=>finite(c.latency_s)).map(c=>c.latency_s)||[];
     const tokens=key=>calls?.every(c=>Number.isInteger(c[key])&&c[key]>=0)?calls.reduce((n,c)=>n+c[key],0):null;
     const required=verified.checks?verified.checks.length+Number(!!verified.route):['dilution','serial'].includes(record.task)?(record.task==='serial'?4:3):1;
-    const passed=unsubmitted?0:verified.checks?verified.checks.filter(c=>c.passed).length+Number(verified.route?.passed??false):verified.success?1:0;
+    const passed=unsubmitted?null:verified.checks?verified.checks.filter(c=>c.passed).length+Number(verified.route?.passed??false):verified.success?1:0;
     return {run_id:record.run_id,task_id:'browser-'+record.task,scene_seed:record.seed,operator:m.operator,
       trial_kind:m.trial_kind,official_skydive:false,service:m.service||null,client:m.client||null,
       model_id:m.model_id||null,agent_method:m.agent_method||null,cohort:m.cohort||'not-recorded',
@@ -88,7 +88,8 @@ export function groupRuns(runs) {
     cohort:rows[0].cohort,logging_version:rows[0].logging_version,task_revision:rows[0].task_revision,adapter_version:rows[0].adapter_version,upstream_commit:rows[0].upstream_commit,assistance:rows[0].assistance,implementation:rows[0].implementation,implementation_sha256:rows[0].implementation_sha256,
     attempts:rows.length,successes:rows.filter(r=>r.success).length,
     success_rate:rows.filter(r=>r.success).length/rows.length,
-    check_fraction:rows.reduce((s,r)=>s+r.passed/r.required,0)/rows.length,
+    check_fraction:rows.every(r=>finite(r.passed)&&r.required>0)?rows.reduce((s,r)=>s+r.passed/r.required,0)/rows.length:null,
+    check_fraction_observed_attempts:rows.filter(r=>finite(r.passed)&&r.required>0).length,
     median_wall_s:rows.every(r=>finite(r.wall_s))?median(rows.map(r=>r.wall_s)):null,
     median_success_wall_s:rows.filter(r=>r.success).every(r=>finite(r.wall_s))?median(rows.filter(r=>r.success).map(r=>r.wall_s)):null,
     median_clicks:rows.every(r=>finite(r.clicks))?median(rows.map(r=>r.clicks)):null,median_keydowns:rows.every(r=>finite(r.keydowns))?median(rows.map(r=>r.keydowns)):null,

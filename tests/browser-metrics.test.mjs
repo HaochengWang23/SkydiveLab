@@ -21,6 +21,8 @@ test('unsubmitted browser attempts are explicit failures with no invented submis
  const s=new LabSession('recovery',902),meta={operator:'test-policy',trial_kind:'agent_trial'};
  const raw={...s.export(meta),run_id:'unsubmitted-test',attempt_status:'unsubmitted',evaluation_notes:{attempt_id:'unsubmitted-test'}};
  const summary=summarizeRun(raw);assert.equal(summary.success,false);assert.equal(summary.wall_s,null);assert.equal(summary.simulator_actions,0);
+ assert.equal(summary.passed,null);assert.equal(groupRuns([summary])[0].check_fraction,null);
+ assert.equal(groupRuns([summary])[0].check_fraction_observed_attempts,0);
  assert.throws(()=>summarizeRun({...raw,attempt_status:undefined}),/not submitted/);
  assert.throws(()=>summarizeRun({...record(),attempt_status:'unsubmitted',evaluation_notes:{attempt_id:'wrong'}}),/Invalid unsubmitted/);
 });

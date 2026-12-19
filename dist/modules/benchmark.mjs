@@ -18,12 +18,12 @@ function render(){
   for(const row of rows){
     const tr=document.createElement('tr'),name=document.createElement('td');
     name.title=row.assistance;name.append(element('strong',catalog.tasks.find(t=>t.id===row.task_id)?.name||row.task_id),element('small',row.operator),element('small',row.assistance.length>65?row.assistance.slice(0,62)+'…':row.assistance));tr.append(name);
-    for(const text of [`${row.successes} / ${row.attempts} · ${Math.round(row.success_rate*100)}%`,`${Math.round(row.check_fraction*100)}%`,fmt(row.median_wall_s,' s'),`${fmt(row.median_clicks)} / ${fmt(row.median_keydowns)}`,fmt(row.median_robot_commands),fmt(row.median_sim_s,' s'),fmt(row.median_model_calls)])tr.append(element('td',text));
+    for(const text of [`${row.successes} / ${row.attempts} · ${Math.round(row.success_rate*100)}%`,row.check_fraction===null?'—':`${Math.round(row.check_fraction*100)}%`,fmt(row.median_wall_s,' s'),`${fmt(row.median_clicks)} / ${fmt(row.median_keydowns)}`,fmt(row.median_robot_commands),fmt(row.median_sim_s,' s'),fmt(row.median_model_calls)])tr.append(element('td',text));
     $('benchmark-rows').append(tr);
   }
   for(const entry of entries){
     const r=entry.summary,box=element('article','','benchmark-record');
-    box.append(element('span',r.task_validity==='invalid_task_definition'?'AUDIT ONLY · INVALID TASK':r.success?'CHECKS PASSED':'INCOMPLETE',r.success?'record-pass':'record-fail'),element('h3',catalog.tasks.find(t=>t.id===r.task_id)?.name||r.task_id),element('p',`${r.passed}/${r.required} checks · ${fmt(r.wall_s,' s')} · ${r.implementation==='independent-browser-experiment'?`${r.simulator_actions} lab actions · ${fmt(r.sim_s,' s')} simulated`:typeof r.robot_commands==='number'?`${r.robot_commands} robot commands · ${fmt(r.sim_s,' s')} simulated`:`${fmt(r.clicks)} clicks · ${fmt(r.keydowns)} keydowns`}`),element('small',r.operator));
+    box.append(element('span',r.task_validity==='invalid_task_definition'?'AUDIT ONLY · INVALID TASK':r.success?'CHECKS PASSED':'INCOMPLETE',r.success?'record-pass':'record-fail'),element('h3',catalog.tasks.find(t=>t.id===r.task_id)?.name||r.task_id),element('p',`${r.passed===null?'No submitted check result':`${r.passed}/${r.required} checks`} · ${fmt(r.wall_s,' s')} · ${r.implementation==='independent-browser-experiment'?`${r.simulator_actions} lab actions · ${fmt(r.sim_s,' s')} simulated`:typeof r.robot_commands==='number'?`${r.robot_commands} robot commands · ${fmt(r.sim_s,' s')} simulated`:`${fmt(r.clicks)} clicks · ${fmt(r.keydowns)} keydowns`}`),element('small',r.operator));
     const link=element('a','Download run JSON','text-link');link.href=entry.url;link.download=`${r.task_id}-${r.run_id}.json`;box.append(link);$('benchmark-records').append(box);
   }
   for(const b of document.querySelectorAll('[data-kind]')){b.classList.toggle('active',b.dataset.kind===kind);b.setAttribute('aria-pressed',String(b.dataset.kind===kind));}

@@ -1,12 +1,14 @@
-import {LabSession,replay} from './engine-registry.mjs?rev=20261219g';
-import {benchSVG,chartSVG} from './bench.mjs?rev=20261219g';
-import {t} from './i18n.mjs?rev=20261219g';
+import {LabSession,replay} from './engine-registry.mjs?rev=20261219h';
+import {benchSVG,chartSVG} from './bench.mjs?rev=20261219h';
+import {t,getLanguage} from './i18n.mjs?rev=20261219h';
+import {calibrationChartSVG} from './calibration-replay-chart.mjs?rev=20261219h';
 const $=id=>document.getElementById(id);
 let run,states=[],index=0,time=0,total=0,playing=false,lastFrame=0;
 function render(){
  const current=states[index],s=current.state,action=current.entry?.action;
+ const zh=getLanguage()==='zh';
  $('replay-bench').innerHTML=benchSVG(s,action?.well||action?.to||'A1').replaceAll('role="button"','role="presentation"').replaceAll('tabindex="0"','');
- $('replay-chart').innerHTML=chartSVG(s.readings.filter(r=>r.current!==false));
+ $('replay-chart').innerHTML=s.task==='calibration'?calibrationChartSVG(s):chartSVG(s.readings.filter(r=>r.current!==false));
  $('replay-counter').textContent=`${index} / ${states.length-1} actions · ${time.toFixed(1)} / ${total} s simulated`;
  $('replay-action').textContent=current.entry?.receipt.message||t('Initial laboratory state.');
  $('replay-readings').textContent=s.readings.map(r=>`${r.well}: ${r.absorbance===null?r.status:r.absorbance.toFixed(4)+' AU'}${r.current===false?' · STALE':''}`).join(' · ')||t('No recorded readings yet.');
@@ -15,6 +17,28 @@ function render(){
     run.attempt_status==='unsubmitted'?t('Unsubmitted attempt: no submitted check result.'):
     t('Replay in progress; the recorded final result is shown only at submission.');
  if(s.sealed&&s.result.checks)$('replay-result').textContent+=' '+s.result.checks.map(c=>`${c.well}: ${c.actual_um} µM, ${c.volume_ul} µL`).join(' · ');
+ if(s.sealed&&s.result.calibration_checks){
+  const names={reference_curve_fitted:'标准曲线已拟合',current_sample_reading:'当前样品读数有效',sample_within_reference_interval:'样品处于标准区间',concentration_within_tolerance:'浓度误差达标',reader_ready:'仪器就绪'};
+  $('replay-result').textContent+=(zh?` 提交 ${s.result.submitted_um.toFixed(2)} µM；实际 ${s.result.actual_um.toFixed(2)} µM；相对误差 ${(100*s.result.relative_error).toFixed(2)}%。 `:` Submitted ${s.result.submitted_um.toFixed(2)} µM; actual ${s.result.actual_um.toFixed(2)} µM; relative error ${(100*s.result.relative_error).toFixed(2)}%. `)+Object.entries(s.result.calibration_checks).map(([name,passed])=>(zh?names[name]:name.replaceAll('_',' '))+': '+(zh?(passed?'通过':'未通过'):(passed?'pass':'fail'))).join(' · ');
+ }
+ if(s.calibration)$('replay-readings').textContent+=` · Fitted A = ${s.calibration.intercept.toFixed(6)} + ${s.calibration.slope.toFixed(6)} × C; ${s.calibration.n} reference readings.`;
+ if(run.task==='calibration'){
+  const scene=$('replay-bench').parentElement;
+  if($('replay-chart').parentElement!==scene)scene.append($('replay-chart'));
+  const counts=Object.keys(s.standards).map(well=>well+' × '+s.readings.filter(r=>r.well===well&&r.status==='VALID').length).join(' · ');
+  const sample=s.readings.filter(r=>/^A/.test(r.well)).at(-1);
+  const parts=[(zh?'标准测量次数：':'Reference reading counts: ')+counts];
+  if(sample)parts.push(`${sample.well}: ${sample.absorbance===null?sample.status:sample.absorbance.toFixed(4)+' AU'}${sample.current===false?' · STALE':''}`);
+  if(s.calibration)parts.push(`Fitted A = ${s.calibration.intercept.toFixed(6)} + ${s.calibration.slope.toFixed(6)} × C; n=${s.calibration.n}.`);
+  $('replay-readings').textContent=parts.join(' ');
+  $('replay-audit').href='https://github.com/HaochengWang23/SkydivetoLab/blob/311cef3c30feb72157774a37211efb6658ee3686/docs/evaluation/CALIBRATION_TASK.md';
+  $('replay-audit').textContent=zh?'校准任务与判分说明':'Calibration task and grading scope';
+ }
+ if(run.metadata?.trial_kind==='development'){
+  $('replay-model').textContent=zh?'无模型调用（开发对照）':'No model calls (development)';
+  $('replay-validation').textContent=t('Receipts and final result independently replayed.')+' '+(zh?'脚本开发对照；不属于 Agent 测评。':'Scripted development control; not an agent trial.');
+  $('replay-scope').textContent=zh?'本开发对照从公开 JSON 重建，没有模型调用，不附带 Agent 屏幕录像。':'This scripted development control is reconstructed from public JSON, with no model calls or attached agent screen recording.';
+ }
  $('replay-timeline').value=time;$('replay-prev').disabled=index===0;$('replay-next').disabled=index===states.length-1;
  $('replay-play').disabled=total===0;$('replay-play').textContent=t(playing?'Pause':'Play');
 }
@@ -34,7 +58,7 @@ try{
  const file=new URLSearchParams(location.search).get('record')||'browser-20261218T235631-serial-r1-0c8675.json';
  if(!/^browser-[a-zA-Z0-9_-]+\.json$/.test(file))throw Error('Invalid public record filename');
  const response=await fetch('./records/'+file);if(!response.ok)throw Error('Public record unavailable');run=await response.json();
- if(!['skydive-lab/run-v1','skydive-lab/run-v2'].includes(run.schema))throw Error('Unsupported replay record');
+ if(!['skydive-lab/run-v1','skydive-lab/run-v2','skydive-lab/run-v3'].includes(run.schema))throw Error('Unsupported replay record');
  replay(run);
  const s=new LabSession(run.task,run.seed);states=[{state:s.observe(),entry:null}];
  for(const entry of run.actions){s.apply(entry.action);states.push({state:s.observe(),entry});}

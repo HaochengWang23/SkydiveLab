@@ -129,7 +129,9 @@ def build(preview=False):
         (ROOT/'dist/research/calibration-memory-comparison.json').write_text(json.dumps(data,indent=2)+'\n')
         generated=ROOT/'paper/generated';generated.mkdir(parents=True,exist_ok=True);slash=chr(92)
         scored=sum(g['scored'] for g in data['groups']);infra=12-scored
-        counts={'CalibrationTrials':12,'CalibrationScored':scored,'CalibrationInfra':infra,'CalibrationNumeric':observed}
+        counts={'CalibrationTrials':12,'CalibrationScored':scored,'CalibrationInfra':infra,'CalibrationNumeric':observed,
+            'CalibrationSuccesses':sum(g['successes'] for g in data['groups']),
+            'CalibrationMaxErrorPercent':f"{max((abs(v) for v in values),default=0):.3f}" if values else '--'}
         (generated/'calibration_counts.tex').write_text('\n'.join(slash+'newcommand{'+slash+k+'}{'+str(v)+'}' for k,v in counts.items())+'\n')
         lines=[]
         for g in data['groups']:

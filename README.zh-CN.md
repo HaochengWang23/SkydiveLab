@@ -5,7 +5,7 @@
   <p>科学场景机器人任务、仪器操作与屏幕代理实测平台。</p>
   <p><a href="README.md">English</a> · <strong>简体中文</strong></p>
   <p><a href="https://haochengwang23.github.io/SkydivetoLab/">项目网站</a> · <a href="https://haochengwang23.github.io/SkydivetoLab/demos.html">演示</a> · <a href="docs/AGENT_QUICKSTART.md">运行代理</a> · <a href="docs/SETUP.md">安装说明</a></p>
-  <p><sub>v0.1.8 · 开放科学任务平台</sub></p>
+  <p><sub>v0.1.9 · 开放科学任务平台</sub></p>
 </div>
 
 [![Skydive 双臂移液：夹持试管、吸液与撤离](dist/media/dual-arm-pipetting-preview.jpg)](dist/media/dual-arm-pipetting-preview.mp4)
@@ -130,3 +130,10 @@ Responses / 兼容 Chat 测评程序也已实现并联调；API 模型与 Scienc
 ## 连续稀释 v2 结果（v0.1.8）
 
 六轮预设尝试：请求 Sol 完成 2/3 次有效评分尝试；Terra 完成 2/2，另有一轮请求超时、结果未知。四次提交均满足路径与最终状态读数要求。首次直接返回 `done`、没有实验操作的失败被保留，未重跑。[完整记录](dist/research/browser-serial-cli-20261219-v2.json)、[结果审计](dist/research/browser-serial-outcome-audit.json)和[公开 JSON 状态回放](https://haochengwang23.github.io/SkydivetoLab/replay.html)分别说明结果与时间含义。新增原始录屏留在本地，等待单独完成公开前隐私检查。
+
+
+## 标定实验普通／备忘方法对照（v0.1.9）
+
+12 轮预设尝试交叉请求 Sol／Terra、均保留会话历史的普通／显式备忘方法和种子 501–503。12 轮均提交并通过，没有基础设施故障或整轮重跑；四组各为 3/3（Wilson 95% 区间 43.9–100%）。提交浓度相对仿真真值的最大误差 0.774%。两种方法均使用界面自带 OLS 拟合和逆预测，备忘条件增加不超过 1,200 字符的模型自写操作备忘，不是 ScienceCUA。每个模型请求标识只有三组配对，不能据此排名。[完整结果](dist/research/calibration-memory-comparison.json)、[冻结协议](docs/evaluation/CALIBRATION_MEMORY_COMPARISON.md)、[任务规则](docs/evaluation/CALIBRATION_TASK.md)。
+
+新增首个预设 Sol 普通方法实测的公开 JSON 交互回放，省略策略等待，明确不是原始录屏。新增原始录像保持私有。现有 19 项任务、131 条公开索引记录（包括开发检查）；CLI 累计 68 次实际尝试，其中 61 次可计分、7 次基础设施结果未知，与 55 次 Skydive 服务尝试分开。旧任务的规则与结果不变。

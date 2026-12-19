@@ -1,5 +1,5 @@
 // Independent, idealized calibration exercise. Never changes a legacy grader.
-import {LabSession as OriginalSession} from './engine.mjs?rev=20261219g';
+import {LabSession as OriginalSession} from './engine.mjs?rev=20261219h';
 export const CALIBRATION_VERSION='0.3.0-calibration.1';
 export const STANDARDS=Object.freeze({B1:5,B2:10,B3:20,B4:30,B5:40});
 export const CALIBRATION_TASK={

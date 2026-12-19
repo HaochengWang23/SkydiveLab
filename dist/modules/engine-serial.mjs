@@ -1,5 +1,5 @@
 // New task revision. The original v0.1.0 engine and its grades remain intact.
-import {LabSession as OriginalSession} from './engine.mjs?rev=20261219g';
+import {LabSession as OriginalSession} from './engine.mjs?rev=20261219h';
 export const SERIAL_VERSION='0.2.0-serial.1';
 export const SERIAL_TASK={
   title:'Serial dilution v2',subtitle:'Follow the chain. Measure the final preparations.',

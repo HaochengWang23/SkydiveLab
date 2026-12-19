@@ -5,7 +5,7 @@
   <p>Scientific robot tasks, instrument workflows and recorded screen-agent trials.</p>
   <p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
   <p><a href="https://haochengwang23.github.io/SkydivetoLab/">Website</a> · <a href="https://haochengwang23.github.io/SkydivetoLab/demos.html">Demos</a> · <a href="docs/AGENT_QUICKSTART.md">Run an agent</a> · <a href="docs/SETUP.md">Setup guide</a></p>
-  <p><sub>v0.1.8 · Open scientific task platform</sub></p>
+  <p><sub>v0.1.9 · Open scientific task platform</sub></p>
 </div>
 
 [![Skydive dual-arm pipetting: hold the tube, aspirate and withdraw](dist/media/dual-arm-pipetting-preview.jpg)](dist/media/dual-arm-pipetting-preview.mp4)
@@ -130,3 +130,10 @@ A separate browser task now requires the S1→A1→A2→A3 transfer chain and va
 ## Serial-v2 results (v0.1.8)
 
 Six prespecified attempts: requested Sol 2/3 scored completions; Terra 2/2 plus one unknown request-timeout outcome. All four submissions meet route and final-state reading requirements. The first-response `done`/no-action failure is retained without retry. [Full attempt ledger](dist/research/browser-serial-cli-20261219-v2.json), [outcome audit](dist/research/browser-serial-outcome-audit.json), and [public-JSON state replay](https://haochengwang23.github.io/SkydivetoLab/replay.html) keep outcomes and timing scopes explicit. New original recordings remain local pending publication privacy review.
+
+
+## Calibration direct/note comparison (v0.1.9)
+
+Twelve prespecified attempts cross requested Sol/Terra, persistent-conversation direct/explicit-note methods, and seeds 501–503. All 12 submit and pass; no infrastructure outcomes or whole-trial retries. Four groups are each 3/3 (Wilson 95%: 43.9–100%). Maximum submitted concentration error: 0.774% against simulator truth. Both methods use built-in OLS and inverse prediction; the note condition adds a model-authored note of at most 1,200 characters. Both already retain conversation. This is not ScienceCUA, and three pairs per requested model do not establish a ranking. [Full comparison](dist/research/calibration-memory-comparison.json), [frozen protocol](docs/evaluation/CALIBRATION_MEMORY_COMPARISON.md), [task rules](docs/evaluation/CALIBRATION_TASK.md).
+
+The first prespecified direct Sol attempt has an interactive public-JSON calibration replay, with policy waiting omitted; it is not original screen video. New raw recordings stay private. Coverage: 19 task entries; 131 public indexed records including development records. CLI attempts total 68 (61 scored, 7 infrastructure), separate from 55 Skydive-service attempts. Older studies retain their own rules and budgets.

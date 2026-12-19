@@ -118,6 +118,18 @@
     "./records/browser-20261218T235944-serial-r1-bc90fa.json",
     "./records/browser-20261219T000319-serial-r2-f30e59.json",
     "./records/browser-20261219T000645-serial-r2-0d51c1.json",
-    "./records/browser-20261219T000959-serial-r3-2915e4.json"
+    "./records/browser-20261219T000959-serial-r3-2915e4.json",
+    "./records/browser-20261219T013513-calibration-r1-d29a01.json",
+    "./records/browser-20261219T014401-calibration-r1-c41e7d.json",
+    "./records/browser-20261219T014653-calibration-r2-43c4a7.json",
+    "./records/browser-20261219T015651-calibration-r2-fac0e2.json",
+    "./records/browser-20261219T020003-calibration-r3-b05928.json",
+    "./records/browser-20261219T020838-calibration-r3-7bbf12.json",
+    "./records/browser-20261219T013715-calibration-r1-8d7a60.json",
+    "./records/browser-20261219T014008-calibration-r1-d58920.json",
+    "./records/browser-20261219T014956-calibration-r2-cbc509.json",
+    "./records/browser-20261219T015348-calibration-r2-452900.json",
+    "./records/browser-20261219T020218-calibration-r3-dae325.json",
+    "./records/browser-20261219T020528-calibration-r3-9456d6.json"
   ]
 }

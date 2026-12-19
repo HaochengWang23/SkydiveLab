@@ -6,7 +6,7 @@ Two requested CLI identifiers, `gpt-5.6-sol` and `gpt-5.6-terra`, are tested und
 
 ## Method and shared accounting
 
-The planner receives the visible objective, current screenshot, last sixteen action/error entries and previous operational plan. It returns three short fields: observable state (600 characters), next operations (1,200), and completion checks (600). It has a separate persistent ephemeral conversation, no UI driver and the same disabled native tools and approval boundary as the worker. The worker receives the latest valid plan as labeled task data. Plans remain private; public exports retain only method, call counts, length statistics and implementation hashes.
+The planner receives the visible objective, current screenshot, last sixteen action/error entries and previous operational plan. It returns three short fields: observable state (600 characters), next operations (1,200), and completion checks (600). It has a separate persistent ephemeral conversation, no UI driver and the same disabled native tools and approval boundary as the worker. The worker receives the latest valid plan as labeled task data. Plans remain private; public exports retain only method, call counts and implementation hashes.
 
 One planner request occurs before any UI action and after every eight successfully dispatched UI actions. Mouse moves, waits, keyboard operations and other allowed input actions count toward this interval; these are not laboratory simulator actions. An invalid worker response does not advance the interval. An invalid plan consumes a request, preserves the previous valid plan, and is not retried at that checkpoint. No plan is parsed or executed as an input action. The planner cannot read the evaluator or scientific record.
 
@@ -25,3 +25,9 @@ Development used seed 600, excluded from agent results. One launch failed before
 The queue defaults to a zero-call plan. Actual execution requires `--run` and explicit official CLI, existing login home, display runtime and FFmpeg paths. It never copies login credentials. A lock and exact-cell scan reject duplicate or active attempts. Each cell rechecks all frozen hashes. Any interruption cleans up the runner's owned sessions and display processes; it does not touch other user processes.
 
 Final publication requires every cell to be finalized, original final frames visually inspected, raw scientific results independently replayed, and SHA-bound evidence reviews accepted by the existing publication gate. No provisional outcome appears as a final leaderboard entry.
+
+## Recorded continuation after an infrastructure stop
+
+The initial queue stopped at Sol/planner seed 601: one reserved planner request timed out at the unchanged forty-second limit, before any completed model response or UI action. Its outcome remains unknown and it is never retried. The original video ending shows the initial interface and a translation popup; that observation does not identify a cause of inference timeout. [Continuation audit 1](serial-planning-continuation-20261219-1.json) binds the original two-attempt prefix, unchanged master plan, manifest hashes and separate continuation-script hash. It permits only the remaining ten untouched cells in their original order and stops again on new infrastructure errors. This is an administrative continuation after the specified stop, not a replacement attempt or increased timeout.
+
+The final figure builder requires exact complete reviewed cohorts and their plan/review/source bindings. Private incomplete previews label unfinished cells and infrastructure unknowns separately. Per-attempt stacked request counts include the planning requests; missing paired submission times remain absent. No provisional figure is a public result.

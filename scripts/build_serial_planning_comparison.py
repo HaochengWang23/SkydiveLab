@@ -156,6 +156,27 @@ def build(preview=False):
     plt.close(fig)
     if not preview:
         target=ROOT/'dist/research/serial-planning-comparison.json';target.parent.mkdir(parents=True,exist_ok=True);target.write_text(json.dumps(data,indent=2)+'\n')
+        generated=ROOT/'paper/generated';generated.mkdir(parents=True,exist_ok=True);slash=chr(92)
+        counts={'PlanningTrials':len(data['attempts']),'PlanningScored':sum(g['scored'] for g in data['groups']),
+            'PlanningInfra':sum(g['infrastructure'] for g in data['groups']),'PlanningSuccesses':sum(g['successes'] for g in data['groups']),
+            'PlanningObservedPairs':sum(p['category']!='unobserved_or_infrastructure' for p in data['paired_outcomes']),
+            'PlanningPolicyRequests':sum(r['requests'] for r in data['attempts']),
+            'PlanningPlannerRequests':sum(r['planner_requests'] for r in data['attempts']),
+            'PlanningWorkerRequests':sum(r['worker_requests'] for r in data['attempts'])}
+        (generated/'planning_counts.tex').write_text('\n'.join(slash+'newcommand{'+slash+key+'}{'+str(value)+'}' for key,value in counts.items())+'\n')
+        lines=[]
+        for group in data['groups']:
+            ci='--' if group['wilson95'] is None else '[%d, %d]' % tuple(round(100*v) for v in group['wilson95'])
+            wall='--' if group['median_submitted_wall_s'] is None else f"{group['median_submitted_wall_s']:.2f} ({group['submitted_time_n']})"
+            calls='--' if group['median_policy_calls'] is None else f"{group['median_policy_calls']:g}"
+            planner='--' if group['median_planner_requests'] is None else f"{group['median_planner_requests']:g}"
+            lines.append(f"{'Sol' if group['model_requested']==MODELS[0] else 'Terra'} & {'Direct' if group['condition']=='direct' else 'Plan + act'} & {group['successes']}/{group['scored']} & {ci} & {wall} & {calls} & {planner} & {group['infrastructure']} "+r'\\')
+        table=r'''\begin{table}[h!]\centering\small
+\caption{Direct/planning serial-v2 comparison, seeds 601--603. Both receive 480 s and 100 total policy requests; planning calls consume this shared budget. Wilson 95\% intervals exclude infrastructure unknowns. Wall medians use submitted runs ($n$); total/planner call medians use scored attempts, including unsubmitted failures. Requested CLI identifiers are not independently verified.}
+\begin{tabular}{@{}l l c c r r r c@{}}\toprule
+CLI & Method & Passed & CI (\%) & Wall s ($n$) & All calls & Plan calls & Infra\\\midrule
+'''+ '\n'.join(lines)+'\n'+r'\bottomrule\end{tabular}\label{tab:planning}\end{table}'+'\n'
+        (generated/'planning_table.tex').write_text(table)
         (destination/'serial-planning-results.json').write_text(json.dumps({'schema':'skydivetolab.figure-provenance.v1','study':STUDY,
             'master_plan_sha256':data['master_plan_sha256'],'sources':data['sources'],'continuation_audits':data['continuation_audits'],'generator_sha256':sha(Path(__file__)),
             'image_sha256':sha(image),'scope':data['scope']},indent=2)+'\n')

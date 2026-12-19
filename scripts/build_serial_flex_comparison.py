@@ -138,7 +138,7 @@ def build(preview=False):
     a.tick_params(length=0)
     for spine in a.spines.values():spine.set_visible(False)
     a.set_title('A  Every planned outcome',loc='left',fontweight='bold',fontsize=8.5,pad=12)
-    a.text(0,-.17,'? infrastructure unknown; – unfinished',transform=a.transAxes,fontsize=6,color='#687b89')
+    a.text(0,-.17,'? infrastructure unknown; – unfinished' if preview else '? infrastructure outcome unknown',transform=a.transAxes,fontsize=6,color='#687b89')
     bar_labels=[]
     for y,(model,seed,condition) in enumerate(itertools.product(MODELS,SEEDS,COHORTS)):
         bar_labels.append(('S' if model==MODELS[0] else 'T')+str(seed)+(' D' if condition=='direct' else ' P'))
@@ -217,8 +217,7 @@ CLI & Method & Passed & CI (\%) & Wall s ($n$) & All calls & Plan calls & Infra\
             f'Across all twelve starts, the post-hoc binary success-fraction range is {100*bounds[0]:.1f}--{100*bounds[1]:.1f}\\%, '
             'allowing each unknown to pass or fail; this is not a confidence interval or outcome imputation. '
             'Median paired submitted-time differences (planning minus direct) are '+ '; '.join(descriptions)+'. '
-            'Pairs without two submission times are omitted. Planning consumes the shared request/wall budget. '
-            'Repeated missingness and this small known-generator sample do not establish a causal benefit.'+'\n')
+            'Pairs without two submission times are omitted; full ledgers and continuation audits remain online.'+'\n')
         (generated/'flex_planning_description_compact.tex').write_text(compact)
         (destination/'serial-flex-planning-results.json').write_text(json.dumps({'schema':'skydivetolab.figure-provenance.v1','study':STUDY,
             'master_plan_sha256':data['master_plan_sha256'],'sources':data['sources'],'continuation_audits':data['continuation_audits'],'generator_sha256':sha(Path(__file__)),

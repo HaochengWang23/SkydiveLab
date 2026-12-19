@@ -1,6 +1,6 @@
 import {LabSession,replay} from './engine-registry.mjs?rev=20261219flex1';
 import {benchSVG,chartSVG} from './bench.mjs?rev=20261219h';
-import {t,getLanguage} from './i18n.mjs?rev=20261219h';
+import {t,getLanguage} from './i18n.mjs?rev=20261219i';
 import {calibrationChartSVG} from './calibration-replay-chart.mjs?rev=20261219h';
 const $=id=>document.getElementById(id);
 let run,states=[],index=0,time=0,total=0,playing=false,lastFrame=0;
@@ -37,6 +37,10 @@ function render(){
  if(['browser-serial-direct-cli-20261219-v3','browser-serial-plan-act-cli-20261219-v1'].includes(run.metadata?.cohort)){
   $('replay-audit').href='./research/serial-planning-comparison.json';
   $('replay-audit').textContent=zh?'规划对照与基础设施记录':'Planning comparison and infrastructure ledger';
+ }
+ if(['browser-serial-flex-direct-cli-20261219-v1','browser-serial-flex-plan-act-cli-20261219-v1'].includes(run.metadata?.cohort)){
+  $('replay-audit').href='./research/serial-flex-planning-comparison.json';
+  $('replay-audit').textContent=zh?'自适应规划对照与全部结果':'Adaptive planning comparison and all outcomes';
  }
  if(run.metadata?.trial_kind==='development'){
   $('replay-model').textContent=zh?'无模型调用（开发对照）':'No model calls (development)';

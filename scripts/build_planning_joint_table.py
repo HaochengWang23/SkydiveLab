@@ -17,7 +17,7 @@ def build():
     studies=[('Fixed route, seeds 601--603',load_fixed()),
              ('Variable initialization, seeds 701--703',load_flex())]
     rows=[r'\begin{table}[h!]\centering\small',
-          r'\caption{Separate direct/planning studies; no pooled success rate. Both use 480 s/100 total policy requests. Fixed route retains at least 100$\mu$L per target; variable initialization changes stock, target concentrations and ordered wells, retaining at least 120$\mu$L. Intervals exclude infrastructure unknowns. Wall medians use submitted attempts ($n$); request medians use scored attempts. CLI names are requested identifiers.}',
+          r'\caption{Separate planning studies; no pooled rate. Shared budget: 480 s/100 total requests. Targets retain at least 100$\mu$L (fixed) or 120$\mu$L (variable). Intervals exclude infrastructure unknowns. Wall medians use submissions ($n$); call medians use scored attempts. CLI names are requested identifiers.}',
           r'\begin{tabular}{@{}l l c c r r r c@{}}\toprule',
           r'CLI & Method & Passed & CI (\%) & Wall s ($n$) & All calls & Plan calls & Infra\\\midrule']
     for index,(label,data) in enumerate(studies):

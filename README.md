@@ -5,7 +5,7 @@
   <p>Scientific robot tasks, instrument workflows and recorded screen-agent trials.</p>
   <p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
   <p><a href="https://haochengwang23.github.io/SkydivetoLab/">Website</a> · <a href="https://haochengwang23.github.io/SkydivetoLab/demos.html">Demos</a> · <a href="docs/AGENT_QUICKSTART.md">Run an agent</a> · <a href="docs/SETUP.md">Setup guide</a></p>
-  <p><sub>v0.1.10 · Open scientific task platform</sub></p>
+  <p><sub>v0.1.11 · Open scientific task platform</sub></p>
 </div>
 
 [![Skydive dual-arm pipetting: hold the tube, aspirate and withdraw](dist/media/dual-arm-pipetting-preview.jpg)](dist/media/dual-arm-pipetting-preview.mp4)
@@ -148,4 +148,16 @@ Twelve newly frozen serial-v2 attempts compare a persistent direct worker with a
 - All five observed pairs pass under both methods; planning uses one to six more total policy requests. Median paired submitted-time differences (planning minus direct) are +22.90 s for Sol (two pairs) and +48.67 s for Terra (three). These deterministic known-task repetitions do not establish a causal effect or ranking.
 - The first submitted planning example (Terra/601) has a public-JSON state replay. Selection is post-hoc and availability-based; the earlier prespecified Sol/601 remains unknown. Raw plans and new original recordings stay private.
 
-Current coverage: **19 task entries, 14 demo cards and 142 indexed public records including development**. Retained CLI attempts total **80 actual, 72 scored, eight infrastructure unknowns**, separate from **55 Skydive-service attempts**. The public verifier now dispatches v1/v2/v3 records to their original engines. Prior release archives and all original scores remain unchanged.
+At v0.1.10, coverage was **19 task entries, 14 demo cards and 142 indexed public records including development**. Retained CLI attempts total **80 actual, 72 scored, eight infrastructure unknowns**, separate from **55 Skydive-service attempts**. The public verifier now dispatches v1/v2/v3 records to their original engines. Prior release archives and all original scores remain unchanged.
+
+## Variable-initialization planning comparison (v0.1.11)
+
+A separate adaptive serial task varies stock, target concentrations, ordered wells and optical noise. Each target retains at least 120 µL, with all three sequential sample links and valid final-state readings required. Eight profiles form one known generator, not eight task families or a held-out split.
+
+All **12 actual attempts** from requested Sol/Terra × direct/planner-worker × seeds 701–703 are retained: **8/8 scored outcomes pass; 4 request-timeout outcomes remain unknown**. Both conditions share 480 seconds/100 total requests, including planning. No whole-trial retries or timeout increases. Deterministic order, very small samples and repeated timeout missingness limit inference; conditional success rates do not correct that missingness.
+
+- [All attempts, pairs and source bindings](dist/research/serial-flex-planning-comparison.json), [frozen protocol and continuation audits](docs/evaluation/SERIAL_FLEX_COMPARISON.md), [task and grading controls](docs/evaluation/SERIAL_FLEX_TASK.md).
+- The new demo reconstructs the prospectively selected first planning cell, Sol/701, from public scientific JSON. It is a state schematic with policy waiting omitted, not original screen video. New original recordings and plans remain private.
+- Current coverage: **20 task entries, 15 demo cards, 150 indexed public records including development**. CLI accounting: **92 actual, 80 scored, 12 infrastructure unknowns**, separately from 55 Skydive-service attempts. Versioned v1/v2/v3/v4 records replay through their original engines.
+
+This is a project-defined planning baseline, not ScienceCUA reproduction, a causal benefit or a model ranking. The experimental ScienceCUA CLI path passed one live protocol check. Two source-only construction attempts are retained: the first completed 14 requests but exported only an irrelevant licensing Skill; the second stopped after 14 completed and one failed request and also exported only a licensing Skill. Neither library is approved for evaluation; no ScienceCUA method score is reported. [Construction reviews](dist/research/sciencecua-construction-20261219-1.json) and [second development attempt](dist/research/sciencecua-construction-20261219-2.json) remain separate from agent trials. Older scores and archives are preserved.

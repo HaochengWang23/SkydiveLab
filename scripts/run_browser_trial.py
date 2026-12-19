@@ -105,7 +105,7 @@ def main():
     parser.add_argument('--codex-home', type=Path)
     parser.add_argument('--model', required=True)
     parser.add_argument('--list-models', action='store_true')
-    parser.add_argument('--task', choices=['quantify','dilution','recovery','serial'])
+    parser.add_argument('--task', choices=['quantify','dilution','recovery','serial','calibration'])
     parser.add_argument('--seed', type=int, required=True)
     parser.add_argument('--repeat', type=int, default=1)
     parser.add_argument('--budget', type=int, default=180)
@@ -118,9 +118,13 @@ def main():
     parser.add_argument('--runtime-lib', type=Path)
     parser.add_argument('--ffmpeg')
     parser.add_argument('--guidance', type=Path)
+    parser.add_argument('--memory-chars',type=int,default=0,help='Explicit operational-note method; 0 disables it')
     parser.add_argument('--validation-only', action='store_true', help='Infrastructure smoke test; never a model evaluation')
     parser.add_argument('--cohort', default='integration-20261219')
     args = parser.parse_args()
+    if not 0<=args.memory_chars<=1200:parser.error('--memory-chars must be 0..1200')
+    if args.memory_chars and (args.backend!='codex-session' or args.guidance):
+        parser.error('Operational-note condition requires codex-session and no static guidance')
     method='screen-json-v2'
     session=None
     if args.backend in ['codex-cli','codex-session']:
@@ -134,6 +138,7 @@ def main():
             inference=infer_cli
         else:
             method='codex-session-screen-json-v2';provider['protocol']='codex-app-server-image'
+            if args.memory_chars:method='codex-session-screen-memory-json-v1'
     else:
         try: provider = load_provider(args.provider)
         except ValueError as error: parser.error(str(error))
@@ -147,8 +152,8 @@ def main():
     if not 1 <= args.budget <= 900 or not 1 <= args.max_requests <= 200 or args.repeat < 1:
         parser.error('Invalid trial limits')
     if not 0 <= args.seed <= 4294967295:parser.error('Invalid seed')
-    task = {'name':{'quantify':'Unknown sample','dilution':'Serial dilution','recovery':'Instrument recovery','serial':'Serial dilution v2'}[args.task],
-            'revision':'browser-serial-v2' if args.task=='serial' else 'browser-experiments-v1'}
+    task = {'name':{'quantify':'Unknown sample','dilution':'Serial dilution','recovery':'Instrument recovery','serial':'Serial dilution v2','calibration':'Calibrate, then quantify'}[args.task],
+            'revision':'browser-calibration-v1' if args.task=='calibration' else 'browser-serial-v2' if args.task=='serial' else 'browser-experiments-v1'}
     if Path(f'/tmp/.X11-unix/X{args.display}').exists(): parser.error('Display already used')
     import socket
     with socket.socket() as reservation:
@@ -162,7 +167,12 @@ def main():
               'The run has already started. Infer any unknown concentration from valid measurements. '
               'Do not change the seed or experiment. Click Finish experiment to submit; use done only after the evaluation is visible.')
     if args.guidance: prompt += '\nProcedural notes:\n' + args.guidance.read_text()
-    (out/'prompt.txt').write_text(INSTRUCTIONS + '\n\n' + prompt)
+    instructions=INSTRUCTIONS
+    memory=''
+    if args.memory_chars:
+        from screen_memory_policy import memory_instructions,memory_schema,parse_memory_action,with_memory
+        instructions+=memory_instructions(args.memory_chars)
+    (out/'prompt.txt').write_text(instructions + '\n\n' + prompt)
     manifest = {'schema': 'skydivetolab.attempt.v1', 'attempt_id': tag, 'task_id': args.task,
                 'repeat': args.repeat, 'scene_seed': args.seed, 'operator': operator,
                 'model_requested': args.model, 'provider': args.provider,
@@ -179,7 +189,9 @@ def main():
                 'conversation_history': 'persistent ephemeral trial' if args.backend=='codex-session' else 'current screenshot and last 16 action/error entries',
                 'guidance': 'static-notes' if args.guidance else 'goal-only',
                 'guidance_sha256': hashlib.sha256(args.guidance.read_bytes()).hexdigest() if args.guidance else None,
-                'prompt_sha256': hashlib.sha256((INSTRUCTIONS+'\n\n'+prompt).encode()).hexdigest(),
+                'prompt_sha256': hashlib.sha256((instructions+'\n\n'+prompt).encode()).hexdigest(),
+                'memory_chars':args.memory_chars,
+                'memory_scope':'Latest self-authored operational note appended each turn; persistent conversation in both conditions' if args.memory_chars else 'No explicit operational note; persistent conversation retained',
                 'human_interventions': 0, 'screen_only': True, 'status': 'starting',
                 'started_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
                 'record': None, 'outcome': None, 'requests': 0}
@@ -188,7 +200,7 @@ def main():
     if args.backend!='api':provider['trace_root']=str(out/'policy-calls')
     if args.backend=='codex-session':
         from eval_codex_session import CodexScreenSession
-        session=CodexScreenSession(provider,args.model);inference=session.infer
+        session=CodexScreenSession(provider,args.model,response_schema=memory_schema() if args.memory_chars else None);inference=session.infer
     env = os.environ.copy()
     env.update(DISPLAY=f':{args.display}', XAUTHORITY=str(out/'Xauthority'))
     xenv = env.copy()
@@ -205,7 +217,7 @@ def main():
     configuration={'task':args.task,'seed':args.seed,'run_id':tag,'port':args.port,
                    'output_dir':str(receiver.resolve()),'metadata':{
                        'operator':operator,'trial_kind':'development' if args.validation_only else 'agent_trial',
-                       'assistance':'Visible objective and controls; no procedural notes'+('; static notes' if args.guidance else ''),
+                       'assistance':'Visible objective and controls; no procedural notes'+('; built-in OLS fit with intercept and inverse prediction' if args.task=='calibration' else '')+('; model-authored operational note, at most '+str(args.memory_chars)+' characters' if args.memory_chars else '')+('; static notes' if args.guidance else ''),
                        'cohort':args.cohort,'model_id':args.model,'agent_method':method}}
     (out/'receiver-config.json').write_text(json.dumps(configuration,indent=2)+'\n')
     def launch(command, log, custom_env=env):
@@ -226,7 +238,8 @@ def main():
                     if r.status==200:break
             except OSError:time.sleep(.1)
         else:raise RuntimeError('Evaluation receiver did not start')
-        url = f'http://127.0.0.1:{args.port}/sandbox.html?' + urlencode({
+        page='calibration.html' if args.task=='calibration' else 'sandbox.html'
+        url = f'http://127.0.0.1:{args.port}/{page}?' + urlencode({
             'task':args.task,'seed':args.seed,'eval_run':tag,'fresh':'1'})+'#lab'
         launch(['/usr/bin/google-chrome','--user-data-dir='+str(out/'chrome-profile'),
                 '--window-size=1280,900','--window-position=0,0','--no-first-run','--disable-sync',
@@ -261,16 +274,21 @@ def main():
                            check=True, capture_output=True, timeout=10)
             image = 'data:image/png;base64,' + base64.b64encode(shot.read_bytes()).decode()
             current = prompt + '\nRecent action history:\n' + json.dumps(history[-16:])
+            if args.memory_chars:current=with_memory(current,memory)
             request_start = time.monotonic()
             manifest['requests'] += 1; save()
             remaining = args.budget - (time.monotonic() - agent_start)
             if remaining<=0:manifest['stop_reason']='wall_budget';break
-            response = inference(provider,args.model,INSTRUCTIONS,current,image,args.max_output_tokens,min(40,max(1,remaining)))
+            response = inference(provider,args.model,instructions,current,image,args.max_output_tokens,min(40,max(1,remaining)))
             trace = {'turn':turn,'elapsed_s':round(time.monotonic()-agent_start,3),
                      'request_wall_s':round(time.monotonic()-request_start,3), **response}
             try:
-                action = parse_action(response['text'])
+                if args.memory_chars:action,next_memory=parse_memory_action(response['text'],args.memory_chars)
+                else:action=parse_action(response['text'])
                 execute(action, args.xdotool, xenv)
+                if args.memory_chars:
+                    memory=next_memory
+                    trace['operational_note_chars']=len(memory)
                 trace['action'] = action
                 history.append(action)
             except (ValueError, json.JSONDecodeError) as error:

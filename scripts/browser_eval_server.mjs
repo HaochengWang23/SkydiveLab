@@ -28,7 +28,7 @@ http.createServer(async(req,res)=>{
     if(submitted)throw Error('already submitted');
     if(verified.steps>=progressSteps){progressSteps=verified.steps;await writeFile(path.join(output,'progress.json'),JSON.stringify(run,null,2)+'\n');}
     if(verified.sealed){
-     const record={...run,run_id:config.run_id,trial_revision:config.task==='serial'?'browser-serial-v2':'browser-experiments-v1',verification:{...verified,receiver:'independent-engine-replay-v1'}};
+     const record={...run,run_id:config.run_id,trial_revision:config.task==='calibration'?'browser-calibration-v1':config.task==='serial'?'browser-serial-v2':'browser-experiments-v1',verification:{...verified,receiver:'independent-engine-replay-v1'}};
      await writeFile(path.join(output,'record.json'),JSON.stringify(record,null,2)+'\n');
      submitted=true;
     }

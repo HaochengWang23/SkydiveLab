@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {LabSession} from '../dist/modules/engine.mjs';
 import {summarizeRun,groupRuns} from '../dist/modules/metrics.mjs';
+import {CalibrationSession} from '../dist/modules/engine-calibration.mjs';
 function record(seed=901){
  const s=new LabSession('quantify',seed);
  s.apply({type:'transfer',from:'S1',to:'A1',volume:20});s.apply({type:'transfer',from:'B0',to:'A1',volume:180});s.apply({type:'mix',well:'A1'});
@@ -33,4 +34,15 @@ test('browser model, revision, engine and cohort groups stay separate while diff
  assert.equal(groupRuns([summarizeRun(a),...changes.map(summarizeRun)]).length,5);
  const measured=summarizeRun({...a,telemetry:{model_calls:[{latency_s:2,input_tokens:3,output_tokens:5},{latency_s:3,input_tokens:null,output_tokens:7}]}});
  assert.equal(measured.model_calls,2);assert.equal(measured.input_tokens,null);assert.equal(measured.output_tokens,12);
+});
+test('calibration reports five replayed checks and never assigns missing checks to an unsubmitted trial',()=>{
+ const s=new CalibrationSession(17),m={operator:'calibration-test',trial_kind:'agent_trial',cohort:'calibration-dev'};
+ const unsubmitted={...s.export(m),run_id:'calibration-unsubmitted',attempt_status:'unsubmitted',evaluation_notes:{attempt_id:'calibration-unsubmitted'}};
+ assert.equal(summarizeRun(unsubmitted).required,5);assert.equal(summarizeRun(unsubmitted).passed,null);
+ s.apply({type:'submit',concentration:s.base.concentration});
+ const raw={...s.export(m),run_id:'calibration-failed'};
+ const summary=summarizeRun(raw);assert.equal(summary.task_id,'browser-calibration');
+ assert.equal(summary.required,5);assert.equal(summary.passed,2);assert.equal(summary.success,false);
+ const tampered=structuredClone(raw);tampered.result.calibration_checks.current_sample_reading=true;
+ assert.throws(()=>summarizeRun(tampered),/mismatch/i);
 });

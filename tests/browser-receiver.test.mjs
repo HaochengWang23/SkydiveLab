@@ -60,3 +60,19 @@ test('receiver binds v2 serial submissions to their separate task and version',a
   assert.equal(record.trial_revision,'browser-serial-v2');assert.equal(record.schema,'skydive-lab/run-v2');
  }finally{await f.close();}
 });
+test('receiver binds calibration measurements, fitted coefficients and failure checks by v3 replay',async()=>{
+ const f=await fixture('calibration');
+ try{
+  assert.equal((await fetch(`http://127.0.0.1:${f.config.port}/calibration.html`)).status,200);
+  const s=new LabSession('calibration',902);
+  for(const well of ['B1','B2','B3','B4','B5'])for(let i=0;i<2;i++)s.apply({type:'measure',well});
+  s.apply({type:'fit_curve'});
+  s.apply({type:'transfer',from:'S1',to:'A1',volume:20});s.apply({type:'transfer',from:'B0',to:'A1',volume:80});s.apply({type:'mix',well:'A1'});s.apply({type:'measure',well:'A1'});
+  const estimate=s.observe().readings.at(-1).inferred_um*5;s.apply({type:'submit',concentration:estimate});
+  const run=s.export(),changed=structuredClone(run);changed.result.calibration.slope+=0.001;
+  assert.equal((await f.post(changed)).status,400);assert.equal((await f.post(run)).status,200);
+  const record=JSON.parse(await readFile(path.join(f.folder,'record.json'),'utf8'));
+  assert.equal(record.schema,'skydive-lab/run-v3');assert.equal(record.trial_revision,'browser-calibration-v1');
+  assert.equal(record.verification.success,true);assert.equal(record.result.calibration.n,10);
+ }finally{await f.close();}
+});

@@ -37,6 +37,8 @@ def collect(cohort=COHORT):
             raise ValueError('Runner differs from frozen protocol')
         for key in ('budget_s','max_requests','reasoning_effort','viewport','agent_method','task_revision','guidance'):
             if attempt.get(key)!=plan[key]:raise ValueError('Frozen setting mismatch: '+key)
+        if 'memory_chars' in plan and attempt.get('memory_chars')!=plan['memory_chars']:
+            raise ValueError('Frozen operational-note limit mismatch')
         if attempt['repeat']!=plan['seeds'].index(attempt['scene_seed'])+1:raise ValueError('Repeat/seed mismatch')
         if attempt['status']=='infrastructure_error':
             if attempt['outcome'] is not None:raise ValueError('Infrastructure outcome must be unknown')
@@ -44,7 +46,7 @@ def collect(cohort=COHORT):
             raise ValueError('Invalid completed attempt')
         row={k:attempt.get(k) for k in ('attempt_id','task_id','scene_seed','repeat','model_requested','agent_method',
              'status','outcome','requests','agent_wall_s','session_wall_s','stop_reason','error_kind','http_status',
-             'guidance','human_interventions','screen_only','prompt_sha256','harness_sha256')}
+             'guidance','human_interventions','screen_only','prompt_sha256','harness_sha256','memory_chars','memory_scope')}
         row.update(submitted_wall_s=None,relative_error=None,scientific_checks_passed=None,scientific_checks_required=None,
                    simulator_actions=None,simulation_s=None)
         if attempt.get('record'):
@@ -69,10 +71,22 @@ def collect(cohort=COHORT):
                      'off_route_transfers':len(result['route']['violations']),
                      'fresh_measurement_wells':sum(c['measurement_fresh'] for c in checks),
                      'endpoint_wells':sum(c['endpoint_passed'] for c in checks)}
+            if 'calibration_checks' in result:
+                row['scientific_checks_passed']=sum(result['calibration_checks'].values())
+                row['scientific_checks_required']=len(result['calibration_checks'])
+                row['calibration_procedure']={
+                    'checks':result['calibration_checks'],
+                    'fit':result['calibration'],
+                    'current_sample_reading_ids':result['current_sample_reading_ids'],
+                    'bracketed_sample_reading_ids':result['bracketed_sample_reading_ids']}
             row['record_sha256']=hashlib.sha256((file.parent/'record.json').read_bytes()).hexdigest()
         trace=file.parent/'trace.jsonl';calls=[json.loads(x) for x in trace.read_text().splitlines()] if trace.exists() else []
         row['completed_policy_calls']=len(calls)
         row['invalid_action_responses']=sum('action_error' in c for c in calls)
+        if attempt.get('memory_chars'):
+            note_lengths=[c['operational_note_chars'] for c in calls if 'operational_note_chars' in c]
+            row['operational_note_updates']=len(note_lengths)
+            row['median_operational_note_chars']=median(note_lengths)
         row['median_completed_call_s']=median([c['request_wall_s'] for c in calls])
         for label in ('input','output'):
             values=[c.get('usage',{}).get(label+'_tokens') for c in calls]

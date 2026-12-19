@@ -25,8 +25,12 @@ def public_record(raw, attempt, engine_sha256, *, cohort=COHORT, task_revision='
                         'client':'Official Codex CLI persistent app-server session',
                         'assistance':'Visible objective and browser controls; no procedural notes',
                         'elapsed_wall_s':original.get('elapsed_wall_s') if attempt['status']=='submitted' else None}
+    if raw['task']=='calibration':
+        result['metadata']['assistance']+='; built-in OLS fit with intercept and inverse prediction'
+    if attempt.get('memory_chars'):
+        result['metadata']['assistance']+='; model-authored operational note, at most '+str(attempt['memory_chars'])+' characters'
     result['evaluation_notes']={key:attempt.get(key) for key in
-                               ('attempt_id','guidance','human_interventions','screen_only')}
+                               ('attempt_id','guidance','human_interventions','screen_only','memory_chars')}
     result['evaluation_notes'].update(task_validity='active',timing_scope='Client page start to visible submission; includes setup. Replay does not certify wall time.')
     if attempt['status']=='unsubmitted':result['attempt_status']='unsubmitted'
     calls=raw.get('telemetry',{}).get('model_calls')

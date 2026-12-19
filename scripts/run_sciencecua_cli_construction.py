@@ -69,6 +69,10 @@ def run_cli_construction(args, *, backend=None, fixture=False):
             'SSE buffered until CLI reply completes','Requested sampling/token limits recorded but not enforced by CLI',
             'Returned-character limit rejects only after generation; it cannot bound already generated tokens',
             'No native CLI tools or copied authentication; pinned upstream application is trusted code, not OS-sandboxed by this relay']}
+    manifest['implementation_sha256']={name:hashlib.sha256((ROOT/name).read_bytes()).hexdigest() for name in
+        ['scripts/run_sciencecua_cli_construction.py','scripts/sciencecua_cli_transport.py',
+         'scripts/eval_codex_session.py','scripts/run_instrument_trial.py']}
+    manifest['cli_binary_sha256']=None if fixture else hashlib.sha256(args.codex_cli.read_bytes()).hexdigest()
     env=os.environ.copy()
     for name in list(env):
         if name.endswith('_API_KEY'):

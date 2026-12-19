@@ -38,6 +38,12 @@ def collect(cohort,closure=None):
         if raw.get('trial_kind')!='agent_trial':raise ValueError('Non-evaluation attempt in matrix')
         if raw.get('harness_sha256')!=plan['implementation_sha256']['scripts/run_api_trial.py']:
             raise ValueError('Runner differs from frozen implementation')
+        if plan.get('require_service_preflight') and raw.get('requests',0)>0:
+            ready=raw.get('service_preflight',{})
+            if (ready.get('status')!='ready' or ready.get('catalog_sha256')!=plan.get('catalog_sha256')
+                    or ready.get('frontend_assets_match') is not True
+                    or ready.get('original_instrument_page_available') is not True):
+                raise ValueError('Model requests made without matching service readiness')
         for key in ['budget_s','max_requests','max_output_tokens','reasoning_effort','input_driver','viewport','agent_method']:
             if key in plan and raw.get(key)!=plan[key]:
                 raise ValueError('Attempt differs from frozen setting: '+key)
@@ -69,6 +75,8 @@ def collect(cohort,closure=None):
         if is_library:
             row.update({k:raw[k] for k in ['library_sha256','library_lookups','library_kind','library_adapter_sha256',
                        'policy_backend_sha256','observation_channels','execution_guided_evolution','full_sciencecua_reproduction']})
+        if plan.get('require_service_preflight'):
+            row['service_preflight']=raw.get('service_preflight')
         if raw['status']=='infrastructure_error':
             if raw['outcome'] is not None:raise ValueError('Infrastructure failure has invented outcome')
         elif raw['status'] not in ['submitted','unsubmitted'] or type(raw['outcome']) is not bool:

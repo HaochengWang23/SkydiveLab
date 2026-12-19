@@ -16,6 +16,7 @@ import secrets
 import subprocess
 import time
 from urllib.parse import urlencode
+import urllib.request
 
 from configure_eval_api import load_provider
 from eval_model_api import ProviderError, infer, parse_action, request_json
@@ -23,6 +24,48 @@ from run_instrument_trial import stop
 
 ROOT = Path(__file__).resolve().parents[1]
 WIDTH, HEIGHT = 1280, 900
+
+
+def check_instrument_service(port, task, fetch=None):
+    """Check the owned local bridge and assets before any policy request.
+
+    This evaluator-only readiness check never supplies HTTP data to the policy.
+    A nonblank screenshot alone also accepts Chrome's connection-error page.
+    """
+    if type(port) is not int or not 1024 <= port <= 65535:
+        raise ProviderError('instrument_service_unavailable')
+    base = 'http://127.0.0.1:'+str(port)
+    if fetch is None:
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *args, **kwargs):
+                return None
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+        def fetch(route):
+            with opener.open(base+route, timeout=3) as response:
+                return response.read(2_000_001)
+    try:
+        catalog_bytes = (ROOT/'dist/instruments.json').read_bytes()
+        catalog = json.loads(catalog_bytes)
+        status = json.loads(fetch('/api/labos/status'))
+        if (status.get('project') != 'LabOSBench' or status.get('commit') != catalog['upstream_commit']
+                or task['instrument'] not in status.get('instruments', [])):
+            raise ValueError('Bridge identity or installed instrument mismatch')
+        for route, expected in [('/instruments.json',catalog_bytes),
+                                ('/instruments.html',(ROOT/'dist/instruments.html').read_bytes()),
+                                ('/modules/instruments.mjs',(ROOT/'dist/modules/instruments.mjs').read_bytes())]:
+            if fetch(route) != expected:
+                raise ValueError('Bridge served different or missing frontend assets')
+        page = fetch('/static/simulator/'+task['path'])
+        if len(page) > 2_000_000 or b'<html' not in page.lower() or b'/modules/labos-frame.mjs' not in page:
+            raise ValueError('Original instrument page or logging bridge missing')
+    except (OSError, ValueError, TypeError, KeyError):
+        raise ProviderError('instrument_service_unavailable') from None
+    return {'status':'ready', 'upstream_commit':catalog['upstream_commit'],
+            'instrument':task['instrument'], 'catalog_sha256':hashlib.sha256(catalog_bytes).hexdigest(),
+            'frontend_assets_match':True, 'original_instrument_page_available':True,
+            'scope':'Evaluator HTTP readiness only; response contents are not supplied to the policy'}
+
+
 INSTRUCTIONS = '''You operate a scientific browser using only screenshots. Return exactly one JSON
 object per turn, no Markdown. Actions: {"action":"click","x":100,"y":200},
 {"action":"double_click","x":100,"y":200}, {"action":"move","x":100,"y":200},
@@ -250,6 +293,7 @@ Discovery catalog (not the full document contents):\n'''+json.dumps(library.cata
         processes.append(process); return process
     start = time.monotonic()
     try:
+        manifest['service_preflight'] = check_instrument_service(args.port, task); save()
         launch([args.xvfb,env['DISPLAY'],'-screen','0',f'{WIDTH}x{HEIGHT}x24','-nolisten','tcp','-auth',env['XAUTHORITY']], 'display.log', xenv)
         for _ in range(40):
             if Path(f'/tmp/.X11-unix/X{args.display}').exists(): break

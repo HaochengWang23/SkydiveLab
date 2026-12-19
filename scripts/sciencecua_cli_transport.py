@@ -26,6 +26,31 @@ class TransportError(ValueError):
     pass
 
 
+def safe_failure(error, stage):
+    """Retain bounded diagnostics, never exception messages, paths or prompts."""
+    kinds = {'request_timeout', 'codex_session_closed', 'codex_session_invalid_json',
+             'codex_session_rpc_error', 'policy_requested_disallowed_tool_or_approval',
+             'construction_used_disallowed_native_tool', 'construction_cli_incomplete',
+             'generated_return_size_limit', 'invalid_structured_reply', 'invalid_text_reply',
+             'invalid_function_reply', 'invalid_function_arguments', 'function_arguments_must_be_object',
+             'nonfinite_json_number'}
+    classes = {TransportError:'TransportError', ProviderError:'ProviderError',
+               OSError:'OSError', FileNotFoundError:'FileNotFoundError',
+               PermissionError:'PermissionError', BrokenPipeError:'BrokenPipeError',
+               TimeoutError:'TimeoutError', KeyError:'KeyError', ValueError:'ValueError',
+               KeyboardInterrupt:'KeyboardInterrupt', SystemExit:'SystemExit'}
+    stages = {'backend', 'session_create', 'process_spawn', 'initialize', 'thread_start',
+              'turn_start', 'wait_reply', 'validate_reply', 'relay_validate_reply'}
+    kind = error.kind if type(error) is ProviderError else (
+        error.args[0] if type(error) is TransportError and len(error.args) == 1 else None)
+    value = {'error_class':classes.get(type(error), 'OtherException'),
+             'error_kind':kind if isinstance(kind, str) and kind in kinds else 'unclassified',
+             'stage':stage if stage in stages else 'unknown'}
+    if isinstance(error, OSError) and type(error.errno) is int:
+        value['os_errno'] = error.errno
+    return value
+
+
 def reject_constant(value):
     raise TransportError('nonfinite_json_number')
 
@@ -124,10 +149,13 @@ class CodexConstructionSession(CodexScreenSession):
         for setting in ['features.shell_tool=false','features.unified_exec=false','features.multi_agent=false',
                         'features.apps=false','features.plugins=false','web_search="disabled"','mcp_servers.node_repl.enabled=false']:
             command.extend(['-c',setting])
+        self.failure_stage = 'process_spawn'
         self.process = subprocess.Popen(command,cwd=self.work.name,env=env,stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,stderr=self.log,start_new_session=True)
+        self.failure_stage = 'initialize'
         self._rpc('initialize',{'clientInfo':{'name':'skydivetolab-construction-adapter','version':'0.1.0'}},deadline)
         self._send({'method':'initialized','params':{}})
+        self.failure_stage = 'thread_start'
         result = self._rpc('thread/start',{'model':self.model,'ephemeral':True,'cwd':self.work.name,
             'sandbox':'read-only','approvalPolicy':'never','baseInstructions':instructions,
             'developerInstructions':'Return only the structured reply. Never call native tools, read files or access services.'},deadline)
@@ -143,9 +171,11 @@ class CodexConstructionSession(CodexScreenSession):
         deadline = time.monotonic()+timeout
         self._start(instructions, deadline)
         request = {k:copy.deepcopy(payload[k]) for k in ('messages','tools','tool_choice') if k in payload}
+        self.failure_stage = 'turn_start'
         result = self._rpc('turn/start',{'threadId':self.thread_id,'effort':'low',
             'input':[{'type':'text','text':json.dumps(request,ensure_ascii=False)}],'outputSchema':schema},deadline)
         turn_id = result['turn']['id'];answer = None;usage = {}
+        self.failure_stage = 'wait_reply'
         while True:
             message = self.pending.pop(0) if self.pending else self._read(deadline)
             method = message.get('method');params = message.get('params',{})
@@ -162,6 +192,7 @@ class CodexConstructionSession(CodexScreenSession):
             elif method == 'turn/completed' and params.get('turn',{}).get('id') == turn_id:
                 if params['turn'].get('status') != 'completed' or not isinstance(answer,str):
                     raise ProviderError('construction_cli_incomplete')
+                self.failure_stage = 'validate_reply'
                 assistant_message(answer, names, required)
                 return {'text':answer,'usage':usage}
 
@@ -212,7 +243,7 @@ class CliFunctionRelay:
                 'requested_controls':{k:payload[k] for k in ('temperature','top_p','max_tokens','max_completion_tokens','max_output_tokens') if k in payload},
                 'outcome':'in_flight','usage':None}
             self.rows.append(row)
-        started = time.monotonic();session = None
+        started = time.monotonic();session = None;stage = 'backend' if self.backend else 'session_create'
         try:
             if self.backend:
                 reply = self.backend(payload, min(self.timeout,remaining))
@@ -222,6 +253,7 @@ class CliFunctionRelay:
                 with self.lock:
                     self.active_session = session
                 reply = session.infer_payload(payload,min(self.timeout,remaining))
+            stage = 'relay_validate_reply'
             if not isinstance(reply.get('text'),str) or len(reply['text']) > self.max_return_chars:
                 raise TransportError('generated_return_size_limit')
             message,finish = assistant_message(reply['text'],names,required)
@@ -236,9 +268,11 @@ class CliFunctionRelay:
             if usage:
                 result['usage']=usage
             return result
-        except BaseException:
+        except BaseException as error:
             with self.lock:
                 row['outcome']='failed';self.blocked='inference_or_protocol_failure'
+                row['failure'] = safe_failure(error, getattr(session, 'failure_stage', stage)
+                                             if stage == 'session_create' else stage)
             raise
         finally:
             if session is not None:

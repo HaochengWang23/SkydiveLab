@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
 from eval_model_api import ProviderError, infer, parse_action, request_json
-from run_api_trial import execute
+from run_api_trial import execute, check_instrument_service, ROOT
 
 
 class ProtocolChecks(unittest.TestCase):
@@ -73,6 +73,30 @@ class ProtocolChecks(unittest.TestCase):
             with patch('run_api_trial.subprocess.run') as driver:
                 with self.assertRaises(ValueError): execute(action,'xdotool',{})
                 driver.assert_not_called()
+
+    def test_instrument_preflight_rejects_unavailable_or_wrong_local_service(self):
+        task=json.loads((ROOT/'dist/instruments.json').read_text())['tasks'][0]
+        for fetch in [lambda route: b'Connection refused',
+                      lambda route: json.dumps({'project':'Other','commit':'wrong','instruments':['xrd']}).encode()]:
+            with self.assertRaisesRegex(ProviderError,'instrument_service_unavailable'):
+                check_instrument_service(9180,task,fetch)
+        with patch('run_api_trial.urllib.request.build_opener') as opener:
+            opener.return_value.open.side_effect=OSError('private network error text')
+            with self.assertRaisesRegex(ProviderError,'instrument_service_unavailable') as raised:
+                check_instrument_service(9180,task)
+            self.assertNotIn('private',str(raised.exception))
+
+    def test_instrument_preflight_requires_exact_frontend_and_original_page(self):
+        catalog=json.loads((ROOT/'dist/instruments.json').read_text());task=catalog['tasks'][0]
+        paths={'/api/labos/status':json.dumps({'project':'LabOSBench','commit':catalog['upstream_commit'],'instruments':['xrd']}).encode(),
+               '/instruments.json':(ROOT/'dist/instruments.json').read_bytes(),
+               '/instruments.html':(ROOT/'dist/instruments.html').read_bytes(),
+               '/modules/instruments.mjs':(ROOT/'dist/modules/instruments.mjs').read_bytes(),
+               '/static/simulator/'+task['path']:b'<html><script src="/modules/labos-frame.mjs"></script></html>'}
+        self.assertEqual(check_instrument_service(9180,task,paths.__getitem__)['status'],'ready')
+        for route in list(paths)[1:]:
+            changed={**paths,route:b'<html>Connection error or stale asset</html>'}
+            with self.assertRaises(ProviderError):check_instrument_service(9180,task,changed.__getitem__)
 
     def test_drag_releases_button_when_motion_fails(self):
         import subprocess

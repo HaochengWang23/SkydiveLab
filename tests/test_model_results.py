@@ -62,6 +62,19 @@ class MatrixAudit(unittest.TestCase):
         with patch.object(collector,'ROOT',self.root),self.assertRaisesRegex(ValueError,'frozen setting: budget_s'):
             collector.collect('cohort')
 
+    def test_new_service_readiness_requirement_cannot_be_satisfied_by_pixel_variance(self):
+        self.plan.update(require_service_preflight=True,catalog_sha256='current-catalog')
+        (self.root/'docs/evaluation/cohort.json').write_text(json.dumps(self.plan))
+        with patch.object(collector,'ROOT',self.root),self.assertRaisesRegex(ValueError,'service readiness'):
+            collector.collect('cohort')
+        for folder in (self.a,self.b,self.c):
+            path=folder/'attempt.json';raw=json.loads(path.read_text())
+            raw['service_preflight']={'status':'ready','catalog_sha256':'current-catalog',
+                'frontend_assets_match':True,'original_instrument_page_available':True}
+            path.write_text(json.dumps(raw))
+        with patch.object(collector,'ROOT',self.root):data,_=collector.collect('cohort')
+        self.assertEqual(data['attempts'][0]['service_preflight']['status'],'ready')
+
     def test_guidance_requires_the_frozen_content_hash(self):
         self.plan['guidance_sha256_by_task']={'eds':'correct-notes-hash'}
         (self.root/'docs/evaluation/cohort.json').write_text(json.dumps(self.plan))

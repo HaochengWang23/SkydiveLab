@@ -8,7 +8,7 @@ import unittest
 import urllib.error
 import urllib.request
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'scripts'))
-from sciencecua_cli_transport import request_contract,assistant_message,CliFunctionRelay,CodexConstructionSession,TransportError
+from sciencecua_cli_transport import request_contract,assistant_message,CliFunctionRelay,CodexConstructionSession,TransportError,safe_failure
 from eval_model_api import ProviderError
 
 TOOL={'type':'function','function':{'name':'read_evidence','description':'Read a supplied source excerpt',
@@ -98,7 +98,30 @@ class ConstructionCliChecks(unittest.TestCase):
             with self.assertRaisesRegex(TransportError,'size_limit'):relay.invoke(PAYLOAD)
             with self.assertRaisesRegex(TransportError,'budget_stopped'):relay.invoke(PAYLOAD)
             self.assertEqual(len(calls),1);self.assertEqual(relay.snapshot()['attempts'][0]['outcome'],'failed')
+            self.assertEqual(relay.snapshot()['attempts'][0]['failure']['error_kind'],'generated_return_size_limit')
             self.assertIsNone(relay.snapshot()['generation_output_cap'])
+        finally:relay.close()
+
+    def test_failure_diagnostics_never_serialize_arbitrary_error_text_or_types(self):
+        secret='SECRET_FIXTURE_DO_NOT_RETAIN'
+        for error in [ProviderError(secret), TransportError(secret), KeyError(secret),
+                      OSError(2,secret,'/private/'+secret), type(secret,(ValueError,),{})(secret)]:
+            diagnostic=safe_failure(error,secret)
+            self.assertNotIn(secret,json.dumps(diagnostic))
+            self.assertEqual(diagnostic['stage'],'unknown')
+        self.assertEqual(safe_failure(ProviderError('request_timeout'),'wait_reply')['error_kind'],'request_timeout')
+        self.assertEqual(safe_failure(FileNotFoundError(2,secret),'process_spawn')['os_errno'],2)
+
+    def test_backend_failure_is_recorded_once_without_retry_or_invented_usage(self):
+        def fail(payload,timeout):raise ProviderError('request_timeout')
+        relay=CliFunctionRelay({},'fixture',backend=fail,fixture=True);relay.start()
+        try:
+            with self.assertRaises(ProviderError):relay.invoke(PAYLOAD)
+            row=relay.snapshot()['attempts'][0]
+            self.assertEqual(row['failure'],{'error_class':'ProviderError','error_kind':'request_timeout','stage':'backend'})
+            self.assertIsNone(row['usage']);self.assertEqual(row['outcome'],'failed')
+            with self.assertRaises(TransportError):relay.invoke(PAYLOAD)
+            self.assertEqual(len(relay.snapshot()['attempts']),1)
         finally:relay.close()
 
 

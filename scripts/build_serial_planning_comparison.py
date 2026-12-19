@@ -177,6 +177,19 @@ def build(preview=False):
 CLI & Method & Passed & CI (\%) & Wall s ($n$) & All calls & Plan calls & Infra\\\midrule
 '''+ '\n'.join(lines)+'\n'+r'\bottomrule\end{tabular}\label{tab:planning}\end{table}'+'\n'
         (generated/'planning_table.tex').write_text(table)
+        descriptions=[]
+        for model in MODELS:
+            observed=[p for p in data['paired_outcomes'] if p['model_requested']==model and p['submitted_wall_delta_planner_minus_direct_s'] is not None]
+            values=[p['submitted_wall_delta_planner_minus_direct_s'] for p in observed]
+            name='Sol' if model==MODELS[0] else 'Terra'
+            descriptions.append(name+(': no paired submitted time' if not values else f": ${median(values):+.2f}$ s ($n={len(values)}$)"))
+        description=(r'\textbf{Results and availability.} All \PlanningTrials{} cells are finalized: \PlanningSuccesses{} of \PlanningScored{} scored attempts pass; \PlanningInfra{} infrastructure outcomes remain unknown. '
+            r'The ledger retains every attempt and any audited continuation without whole-trial retries. '
+            r'Median paired submitted-time differences (planning minus direct) are '+ '; '.join(descriptions)+'. '
+            r'Time differences omit pairs without two observed submission times. '
+            r'The \PlanningPlannerRequests{} reserved planning requests consume the same budget as worker requests, including incomplete calls. '
+            r'These deterministic known-task pairs do not establish a causal effect or a general method advantage.'+'\n')
+        (generated/'planning_description.tex').write_text(description)
         (destination/'serial-planning-results.json').write_text(json.dumps({'schema':'skydivetolab.figure-provenance.v1','study':STUDY,
             'master_plan_sha256':data['master_plan_sha256'],'sources':data['sources'],'continuation_audits':data['continuation_audits'],'generator_sha256':sha(Path(__file__)),
             'image_sha256':sha(image),'scope':data['scope']},indent=2)+'\n')

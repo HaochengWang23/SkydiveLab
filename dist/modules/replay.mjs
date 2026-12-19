@@ -34,6 +34,10 @@ function render(){
   $('replay-audit').href='https://github.com/HaochengWang23/SkydivetoLab/blob/311cef3c30feb72157774a37211efb6658ee3686/docs/evaluation/CALIBRATION_TASK.md';
   $('replay-audit').textContent=zh?'校准任务与判分说明':'Calibration task and grading scope';
  }
+ if(['browser-serial-direct-cli-20261219-v3','browser-serial-plan-act-cli-20261219-v1'].includes(run.metadata?.cohort)){
+  $('replay-audit').href='./research/serial-planning-comparison.json';
+  $('replay-audit').textContent=zh?'规划对照与基础设施记录':'Planning comparison and infrastructure ledger';
+ }
  if(run.metadata?.trial_kind==='development'){
   $('replay-model').textContent=zh?'无模型调用（开发对照）':'No model calls (development)';
   $('replay-validation').textContent=t('Receipts and final result independently replayed.')+' '+(zh?'脚本开发对照；不属于 Agent 测评。':'Scripted development control; not an agent trial.');

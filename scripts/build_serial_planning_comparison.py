@@ -183,10 +183,21 @@ CLI & Method & Passed & CI (\%) & Wall s ($n$) & All calls & Plan calls & Infra\
             values=[p['submitted_wall_delta_planner_minus_direct_s'] for p in observed]
             name='Sol' if model==MODELS[0] else 'Terra'
             descriptions.append(name+(': no paired submitted time' if not values else f": ${median(values):+.2f}$ s ($n={len(values)}$)"))
-        description=(r'\textbf{Results and availability.} All \PlanningTrials{} cells are finalized: \PlanningSuccesses{} of \PlanningScored{} scored attempts pass; \PlanningInfra{} infrastructure outcomes remain unknown. '
+        unknown_text='one infrastructure outcome remains unknown' if counts['PlanningInfra']==1 else str(counts['PlanningInfra'])+' infrastructure outcomes remain unknown'
+        request_deltas=[p['policy_request_delta_planner_minus_direct'] for p in data['paired_outcomes'] if p['policy_request_delta_planner_minus_direct'] is not None]
+        time_deltas=[p['submitted_wall_delta_planner_minus_direct_s'] for p in data['paired_outcomes'] if p['submitted_wall_delta_planner_minus_direct_s'] is not None]
+        pair_text=(f'Observed paired total-request differences range from ${min(request_deltas):+d}$ to ${max(request_deltas):+d}$; '
+            f'planning takes longer in {sum(v>0 for v in time_deltas)} observed pairs and less time in {sum(v<0 for v in time_deltas)}. ') if request_deltas and time_deltas else ''
+        first_timeout=any(r['model_requested']==MODELS[0] and r['scene_seed']==601 and r['condition']=='plan-act' and
+            r['status']=='infrastructure_error' and r.get('error_kind')=='request_timeout' and r.get('completed_policy_calls')==0 and
+            r.get('dispatched_ui_actions')==0 for r in data['attempts'])
+        failure_text=('The Sol/601 initial planner request timed out without a completed response or UI action; a linked evaluator audit allowed only untouched cells to continue. '
+            if first_timeout else '')
+        description=(r'\textbf{Results and availability.} All \PlanningTrials{} cells are finalized: \PlanningSuccesses{} of \PlanningScored{} scored attempts pass; '+unknown_text+'. '
             r'The ledger retains every attempt and any audited continuation without whole-trial retries. '
             r'Median paired submitted-time differences (planning minus direct) are '+ '; '.join(descriptions)+'. '
             r'Time differences omit pairs without two observed submission times. '
+            +pair_text+failure_text+
             r'The \PlanningPlannerRequests{} reserved planning requests consume the same budget as worker requests, including incomplete calls. '
             r'These deterministic known-task pairs do not establish a causal effect or a general method advantage.'+'\n')
         (generated/'planning_description.tex').write_text(description)

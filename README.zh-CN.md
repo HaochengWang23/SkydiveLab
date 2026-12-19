@@ -5,7 +5,7 @@
   <p>科学场景机器人任务、仪器操作与屏幕代理实测平台。</p>
   <p><a href="README.md">English</a> · <strong>简体中文</strong></p>
   <p><a href="https://haochengwang23.github.io/SkydivetoLab/">项目网站</a> · <a href="https://haochengwang23.github.io/SkydivetoLab/demos.html">演示</a> · <a href="docs/AGENT_QUICKSTART.md">运行代理</a> · <a href="docs/SETUP.md">安装说明</a></p>
-  <p><sub>v0.1.9 · 开放科学任务平台</sub></p>
+  <p><sub>v0.1.10 · 开放科学任务平台</sub></p>
 </div>
 
 [![Skydive 双臂移液：夹持试管、吸液与撤离](dist/media/dual-arm-pipetting-preview.jpg)](dist/media/dual-arm-pipetting-preview.mp4)
@@ -136,6 +136,16 @@ Responses / 兼容 Chat 测评程序也已实现并联调；API 模型与 Scienc
 
 12 轮预设尝试交叉请求 Sol／Terra、均保留会话历史的普通／显式备忘方法和种子 501–503。12 轮均提交并通过，没有基础设施故障或整轮重跑；四组各为 3/3（Wilson 95% 区间 43.9–100%）。提交浓度相对仿真真值的最大误差 0.774%。两种方法均使用界面自带 OLS 拟合和逆预测，备忘条件增加不超过 1,200 字符的模型自写操作备忘，不是 ScienceCUA。每个模型请求标识只有三组配对，不能据此排名。[完整结果](dist/research/calibration-memory-comparison.json)、[冻结协议](docs/evaluation/CALIBRATION_MEMORY_COMPARISON.md)、[任务规则](docs/evaluation/CALIBRATION_TASK.md)。
 
-新增首个预设 Sol 普通方法实测的公开 JSON 交互回放，省略策略等待，明确不是原始录屏。新增原始录像保持私有。现有 19 项任务、131 条公开索引记录（包括开发检查）；CLI 累计 68 次实际尝试，其中 61 次可计分、7 次基础设施结果未知，与 55 次 Skydive 服务尝试分开。旧任务的规则与结果不变。
+新增首个预设 Sol 普通方法实测的公开 JSON 交互回放，省略策略等待，明确不是原始录屏。新增原始录像保持私有。截至 v0.1.9，共有 19 项任务、131 条公开索引记录（包括开发检查）；当时 CLI 累计 68 次实际尝试，其中 61 次可计分、7 次基础设施结果未知，与 55 次 Skydive 服务尝试分开。旧任务的规则与结果不变。
 
 v0.1.9 后续分析：[六组配对用时与请求差值](dist/research/calibration-paired-description.json)、[事后分析范围说明](docs/evaluation/CALIBRATION_PAIRED_DESCRIPTION.md)已补充。备忘条件四组更慢、两组更快，十二次尝试均通过；这是确定顺序下已知任务的描述，不能据此判断因果效果或排名。原 v0.1.9 压缩包保持不变。
+
+## 相同总预算的规划方法对照（v0.1.10）
+
+新增十二次独立冻结的串行稀释 v2 测评：请求 Sol/Terra，种子 601–603，对照保留会话的直接执行器与独立的同模型截图规划器加执行器。规划请求也计入相同的 480 秒、100 次策略请求预算。十一项可评分尝试全部通过；首个 Sol 规划请求在生成回复或操作界面前超时，结果保持未知，不重跑。其余未运行单元经过绑定哈希的审查后按原设置继续。这是本项目自定义规划基线，不是 ScienceCUA 复现。
+
+- [全部十二次尝试、配对结果与来源绑定](dist/research/serial-planning-comparison.json)、[冻结协议](docs/evaluation/SERIAL_PLANNING_COMPARISON.md)、[中断恢复审查](docs/evaluation/serial-planning-continuation-20261219-1.json)。
+- 五组可观测配对均在两种方法下通过；规划条件多消耗一至六次总请求。配对提交用时差值（规划减直接）的中位数为 Sol +22.90 秒（两组）、Terra +48.67 秒（三组）。固定顺序的已知任务重复不能支持因果效果或排名。
+- 新增首个已提交规划案例（Terra/601）的公开 JSON 实验状态回放。它是事后按可用性选取的案例；更早的预设 Sol/601 未知结果仍保留。原始计划与新增原始录屏保持私有。
+
+当前为 **19 项任务、14 个演示卡片、142 条公开索引记录（包含开发检查）**；CLI 共 **80 次实际尝试、72 次可评分、8 次基础设施结果未知**，与 **55 次 Skydive 服务尝试**分开。公开核验命令已按记录版本调用 v1/v2/v3 原始引擎。旧版本压缩包和原始成绩保持不变。

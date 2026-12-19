@@ -1,0 +1,13 @@
+# v0.1.10 — Shared-budget screenshot planning
+
+Adds a complete, separately frozen twelve-attempt serial-v2 study: requested Sol/Terra × direct/planner-worker × seeds 601–603, 480 seconds and 100 total policy requests per trial. Planner calls consume the common budget. Both workers retain persistent conversations; planning adds a separate persistent same-model screenshot session. This is a project-defined planning baseline, not ScienceCUA.
+
+- Eleven scored attempts pass; one Sol/601 first-planner request times out before a completed response or UI action. It remains unknown and is never retried. A public, hash-bound evaluator continuation audit allows only the remaining untouched cells with unchanged settings.
+- All five observable pairs pass in both conditions. Planning uses one to six more total requests; four pairs take longer and one less time. Median paired submitted-time differences are +22.90 s for requested Sol (two pairs) and +48.67 s for Terra (three). These small deterministic known-task repetitions do not establish a causal effect or method/model ranking.
+- The bilingual website shows every cell, unknowns, observed-time denominators, planner/worker allocation and linked provenance. A method schematic is available as vector/PDF/PNG.
+- The first submitted planning example, Terra/601, has an interactive public-record state replay. This is post-hoc availability selection, not the prespecified first planning cell; the earlier Sol/601 unknown remains in the ledger. Raw plans and new original recordings remain private.
+- Public `npm run verify` now dispatches v1/v2/v3 records to their original versioned evaluators; it does not upgrade or rescore old records. The generic dashboard now names the calibration task correctly.
+
+Current scope: 19 task entries, 14 demo cards and 142 public indexed records including development records. Retained CLI attempts: 80 actual, 72 scored, eight unknown infrastructure outcomes; separate Skydive-service attempts remain 55. Requested CLI identifiers do not independently verify internal model identities. Earlier serial results retain their different 360-second/80-request budget. This is an idealized simulator study, not real assay validation.
+
+Every original recording ending was visually inspected, every submitted scientific record independently replayed, and both cohort exports passed exact coverage/hash-bound evidence gates before publication. Plot, JSON and report tables/prose were reproduced from public data without private evidence or credentials. Source releases exclude private evidence, browser profiles, account/service traces and report working files. Older release archives are immutable.

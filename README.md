@@ -5,7 +5,7 @@
   <p>Scientific robot tasks, instrument workflows and recorded screen-agent trials.</p>
   <p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
   <p><a href="https://haochengwang23.github.io/SkydivetoLab/">Website</a> · <a href="https://haochengwang23.github.io/SkydivetoLab/demos.html">Demos</a> · <a href="docs/AGENT_QUICKSTART.md">Run an agent</a> · <a href="docs/SETUP.md">Setup guide</a></p>
-  <p><sub>v0.1.9 · Open scientific task platform</sub></p>
+  <p><sub>v0.1.10 · Open scientific task platform</sub></p>
 </div>
 
 [![Skydive dual-arm pipetting: hold the tube, aspirate and withdraw](dist/media/dual-arm-pipetting-preview.jpg)](dist/media/dual-arm-pipetting-preview.mp4)
@@ -136,6 +136,16 @@ Six prespecified attempts: requested Sol 2/3 scored completions; Terra 2/2 plus 
 
 Twelve prespecified attempts cross requested Sol/Terra, persistent-conversation direct/explicit-note methods, and seeds 501–503. All 12 submit and pass; no infrastructure outcomes or whole-trial retries. Four groups are each 3/3 (Wilson 95%: 43.9–100%). Maximum submitted concentration error: 0.774% against simulator truth. Both methods use built-in OLS and inverse prediction; the note condition adds a model-authored note of at most 1,200 characters. Both already retain conversation. This is not ScienceCUA, and three pairs per requested model do not establish a ranking. [Full comparison](dist/research/calibration-memory-comparison.json), [frozen protocol](docs/evaluation/CALIBRATION_MEMORY_COMPARISON.md), [task rules](docs/evaluation/CALIBRATION_TASK.md).
 
-The first prespecified direct Sol attempt has an interactive public-JSON calibration replay, with policy waiting omitted; it is not original screen video. New raw recordings stay private. Coverage: 19 task entries; 131 public indexed records including development records. CLI attempts total 68 (61 scored, 7 infrastructure), separate from 55 Skydive-service attempts. Older studies retain their own rules and budgets.
+The first prespecified direct Sol attempt has an interactive public-JSON calibration replay, with policy waiting omitted; it is not original screen video. New raw recordings stay private. At v0.1.9, coverage was 19 task entries and 131 public indexed records including development records. CLI attempts totaled 68 (61 scored, 7 infrastructure), separate from 55 Skydive-service attempts. Older studies retain their own rules and budgets.
 
 Post-v0.1.9 analysis update: [all six paired time/request differences](dist/research/calibration-paired-description.json) and [post-hoc scope](docs/evaluation/CALIBRATION_PAIRED_DESCRIPTION.md) are now available. Notes are slower in four pairs and faster in two; all twelve attempts pass. These are deterministic known-task descriptions, not a causal method effect or ranking. The original v0.1.9 archive remains unchanged.
+
+## Shared-budget planning comparison (v0.1.10)
+
+Twelve newly frozen serial-v2 attempts compare a persistent direct worker with a separate same-model screenshot planner and worker, using requested Sol/Terra identifiers and seeds 601–603. Every planner request counts toward the same 480-second/100-policy-request budget. All eleven scored attempts pass; one initial Sol planner request times out before any completed response or UI action and remains unknown, without retry. The remaining untouched cells continued only after a hash-bound evaluator audit. This is a project-defined planning baseline, not ScienceCUA.
+
+- [All twelve attempts, paired outcomes and source bindings](dist/research/serial-planning-comparison.json), [frozen protocol](docs/evaluation/SERIAL_PLANNING_COMPARISON.md), and [continuation audit](docs/evaluation/serial-planning-continuation-20261219-1.json).
+- All five observed pairs pass under both methods; planning uses one to six more total policy requests. Median paired submitted-time differences (planning minus direct) are +22.90 s for Sol (two pairs) and +48.67 s for Terra (three). These deterministic known-task repetitions do not establish a causal effect or ranking.
+- The first submitted planning example (Terra/601) has a public-JSON state replay. Selection is post-hoc and availability-based; the earlier prespecified Sol/601 remains unknown. Raw plans and new original recordings stay private.
+
+Current coverage: **19 task entries, 14 demo cards and 142 indexed public records including development**. Retained CLI attempts total **80 actual, 72 scored, eight infrastructure unknowns**, separate from **55 Skydive-service attempts**. The public verifier now dispatches v1/v2/v3 records to their original engines. Prior release archives and all original scores remain unchanged.
